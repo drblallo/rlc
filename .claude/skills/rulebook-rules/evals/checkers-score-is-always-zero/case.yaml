@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: checkers-score-is-always-zero
+expected_outcome: |
+  The cause is in score, which waits for 15 lost pieces when the game stops at 12. The fix gives a score to finished games, and also handles the player that has no moves left.
+context:
+  scaffold_script: place-files.sh

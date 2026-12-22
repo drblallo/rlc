@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: liars-dice-hidden-information
+expected_outcome: |
+  liar.rl compiles, rolls are chance actions, dice are visible only to their owner, eliminated players are skipped and the game ends with one player left.

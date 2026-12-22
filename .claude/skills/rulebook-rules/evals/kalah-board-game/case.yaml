@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: kalah-board-game
+expected_outcome: |
+  kalah.rl compiles and plays Kalah(6,4), with extra turns, captures, end of the game and collection of the remaining seeds, and a test of known positions.

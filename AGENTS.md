@@ -247,3 +247,13 @@ written in Rulebook (`rl:choose`) are covered on both backends by
 interface is one file for both backends. With 155 spots plus 3100 candidate
 two-argument actions, a pygame frame takes about 1.3 ms, and 7 ms after a
 move.
+
+## Skill for writing rules
+
+`.claude/skills/rulebook-rules` teaches Claude to write the rules of games,
+without interfaces. Update it when the syntax or the traps it lists change.
+`assets/check_rules.rl` is compiled together with a game, plays random legal
+moves and reports states without moves, games that do not end, actions that
+are never legal and scores that are always 0. `rulebook_rules_skill.rl` in the
+lit tests runs it on the example of the skill. `evals` holds test prompts, and
+is not part of the package.
