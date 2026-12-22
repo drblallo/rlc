@@ -43,6 +43,10 @@ fun<Ctx, G, K, V, P> inspect_branch(SceneInspector<G> inspector, K kind, V value
             inspect_children(inspector, kind, value)
 
 fun<G, K, V, C, P> inspect_simulation(SceneInspector<G> inspector, K kind, V value, Cursor<C, P> pending):
+    let origin : RootTag<path_root(C)>
+    if origin is DetachedRoot:
+        inspect_kind(inspector, kind, value, pending)
+        return
     enter_simulation(inspector.scope, pending.path, value)
     let active : Cursor<C, pending_events(C, P)>
     inspect_kind(inspector, kind, value, active)
@@ -63,7 +67,7 @@ fun<G, V, C, P> inspect_value(SceneInspector<G> inspector, V value, Cursor<C, P>
 fun<Ctx, G, P, K, V> inspect_element(SceneInspector<G> inspector, K kind, V value, Cursor<Ctx, P> pending):
     let given = false
     for name, child of kind:
-        if !(child is UIIndex):
+        if !(child is UIIndex) and !(child is StackAtPoint):
             if given:
                 error_at(inspector.scope.scene_location, "only one element widget can be given")
             inspect_simulation(inspector, child, value, pending)
@@ -141,7 +145,8 @@ fun<Ctx, G, P, V, K, Otherwise...> inspect_children(SceneInspector<G> inspector,
 
 fun<Ctx, G, P, V, Function F, K> inspect_children(SceneInspector<G> inspector, Computed<F, K> kind, V value, Cursor<Ctx, P> pending):
     let result : function_result(F)
-    inspect_kind(inspector, kind.child, result, pending)
+    let detached : Cursor<Path<ComputedRoot<function_result(F)>, "result">, P>
+    inspect_kind(inspector, kind.child, result, detached)
 
 fun<Ctx, G, P, V, Function X, Function Y, Kinds...> inspect_children(SceneInspector<G> inspector, Placed<X, Y, Kinds...> kind, V value, Cursor<Ctx, P> pending):
     inspect_collection(inspector, kind, value, 1, pending)
