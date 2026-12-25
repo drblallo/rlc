@@ -1582,18 +1582,6 @@ mlir::LogicalResult mlir::rlc::interpretOperation(
 			.Case([&](TemplateInstantiationOp op) -> Result {
 				return interpretTemplateInstantiation(op, evaluator);
 			})
-			.Case([&](FunctionParameterOp op) -> Result {
-				auto parameter = evaluator.instantiate(op.getParameter(), op.getLoc());
-				auto type = evaluator.instantiate(op.getType(), op.getLoc());
-				if (mlir::failed(parameter) or mlir::failed(type))
-					return mlir::failure();
-				auto fun = resolveFunctionParameter(
-						op, *parameter, mlir::cast<mlir::FunctionType>(*type));
-				if (not fun)
-					return mlir::failure();
-				evaluator.setValue(op.getResult(), CtValue::function(fun, nullptr));
-				return mlir::success();
-			})
 			.Case([&](StorageCast op) -> Result {
 				auto slot = evaluator.getSlot(op.getOperand());
 				if (mlir::failed(slot))

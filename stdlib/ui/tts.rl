@@ -1,9 +1,13 @@
 # Writes the start of a game as a saved object of Tabletop Simulator: tiles
 # that lie on each other in the order in which the scene of the game draws
-# them, with no script. tabletop(game) returns the text of the file, and
-# ui/tts_entry.rl is the program that rlc --interpret runs to write it:
+# them, with no script. tabletop(game) returns the text of the file.
 #
-#     rlc game_ui.rl stdlib/ui/tts_entry.rl -i stdlib --interpret=emit_ui -o game.json
+# As the other interfaces, a table is made in two steps: ui/tts_entry.rl writes
+# a program with the calls of the functions of the scene, and that program
+# writes the table.
+#
+#     rlc game_ui.rl stdlib/ui/tts_entry.rl -i stdlib --interpret=emit_ui -o table.rl
+#     rlc game_ui.rl table.rl -i stdlib --interpret=emit_table -o game.json
 #
 # The format is described in
 # https://kb.tabletopsimulator.com/custom-content/save-file-format.
@@ -199,71 +203,47 @@ fun<T, Int N> tabletop_elements(BoundedVector<T, N> value, Vector<T> out):
         i = i + 1
 
 # ---- calling the functions of the scene
+#
+# A template cannot call a function that is its argument, so ui.tts_calls
+# writes these two functions for each function of the scene.
 
 cls<Function F> TabletopFunction:
     Bool unused
 
-fun takes_ints(type F, type G, Int count) -> Bool:
-    return arity_after_game(F, G) == count
+# whether the precondition of the function K stands for holds for about, and
+# as many of numbers as it takes
+trait<A, K> TabletopCall:
+    fun tabletop_holds(K function, A about, Vector<Int> numbers) -> Bool
 
-# result = given, for templates, which do not know that they have one type
-fun<R, S> keep(R result, S given):
-    if given is R:
-        result = given
+trait<A, R, K> TabletopAnswer:
+    fun tabletop_answer(K function, A about, Vector<Int> numbers, R result)
 
-# Whether F has a result about value, or about the game if it takes that.
+# Whether the function has a result about value, or about the game if it takes
+# that.
 fun<G, V, Function F> can_ask(TabletopMaker<G> maker, TabletopFunction<F> function, V value) -> Bool:
-    if asks_about(F, V):
-        if asks_viewer(F):
-            return can F(value, maker.viewer)
-        else:
-            return can F(value)
-    else:
-        if asks_viewer(F):
-            return can F(maker.game, maker.viewer)
-        else:
-            return can F(maker.game)
+    let numbers : Vector<Int>
+    numbers.append(maker.viewer)
+    if function is TabletopCall<V>:
+        return tabletop_holds(function, value, numbers)
+    return can_ask_at(maker, function, numbers)
 
 fun<G, V, R, Function F> ask(TabletopMaker<G> maker, TabletopFunction<F> function, V value, R result):
-    if asks_about(F, V):
-        if asks_viewer(F):
-            keep(result, F(value, maker.viewer))
-        else:
-            keep(result, F(value))
+    let numbers : Vector<Int>
+    numbers.append(maker.viewer)
+    if function is TabletopAnswer<V, R>:
+        tabletop_answer(function, value, numbers, result)
     else:
-        if asks_viewer(F):
-            keep(result, F(maker.game, maker.viewer))
-        else:
-            keep(result, F(maker.game))
+        ask_at(maker, function, numbers, result)
 
-# Whether F has a result for the game and the first of numbers, of which it
-# takes at most four.
 fun<G, Function F> can_ask_at(TabletopMaker<G> maker, TabletopFunction<F> function, Vector<Int> numbers) -> Bool:
-    if takes_ints(F, G, 1):
-        return can F(maker.game, numbers.get(0))
-    else:
-        if takes_ints(F, G, 2):
-            return can F(maker.game, numbers.get(0), numbers.get(1))
-        else:
-            if takes_ints(F, G, 3):
-                return can F(maker.game, numbers.get(0), numbers.get(1), numbers.get(2))
-            else:
-                if takes_ints(F, G, 4):
-                    return can F(maker.game, numbers.get(0), numbers.get(1), numbers.get(2), numbers.get(3))
+    if function is TabletopCall<G>:
+        return tabletop_holds(function, maker.game, numbers)
+    error_at(source_location(to_scene(G)), "no call of "s + s(function_name(F)) + ". Write the calls of this scene again with ui/tts_entry.rl"s)
     return false
 
 fun<G, R, Function F> ask_at(TabletopMaker<G> maker, TabletopFunction<F> function, Vector<Int> numbers, R result):
-    if takes_ints(F, G, 1):
-        keep(result, F(maker.game, numbers.get(0)))
-    else:
-        if takes_ints(F, G, 2):
-            keep(result, F(maker.game, numbers.get(0), numbers.get(1)))
-        else:
-            if takes_ints(F, G, 3):
-                keep(result, F(maker.game, numbers.get(0), numbers.get(1), numbers.get(2)))
-            else:
-                if takes_ints(F, G, 4):
-                    keep(result, F(maker.game, numbers.get(0), numbers.get(1), numbers.get(2), numbers.get(3)))
+    if function is TabletopAnswer<G, R>:
+        tabletop_answer(function, maker.game, numbers, result)
 
 # ---- walking the scene
 

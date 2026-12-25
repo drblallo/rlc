@@ -1,6 +1,7 @@
-# RUN: rlc %s %stdlib/ui/tts_entry.rl -i %stdlib --interpret=emit_ui -o %t.json
+# RUN: rlc %s %stdlib/ui/tts_entry.rl -i %stdlib --interpret=emit_ui -o %t.table.rl
+# RUN: rlc %s %t.table.rl -i %stdlib --interpret=emit_table -o %t.json
 # RUN: FileCheck %s --input-file %t.json
-# RUN: cd %S && not rlc tts_address.rl %stdlib/ui/tts_entry.rl -i %stdlib --interpret=emit_ui -o %t.none 2>&1 | FileCheck %s --check-prefix=ERROR
+# RUN: cd %S && not rlc tts_address.rl %t.table.rl -i %stdlib --interpret=emit_table -o %t.none 2>&1 | FileCheck %s --check-prefix=ERROR
 # UNSUPPORTED: interpret
 
 # Without a to_tabletop the pictures are next to this file, whose directory is

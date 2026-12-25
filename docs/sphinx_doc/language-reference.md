@@ -363,13 +363,7 @@ fun main() -> Int:
 
 The reference supplies compile-time metadata without adding a field to
 `Handler`. A generator can inspect the signature and emit a call using
-`function_name(F)`.
-
-A template can also call `F(value)`, and check its precondition with
-`can F(value)`. The type of the result is `function_result(F)`. The arguments
-are checked when the template is instantiated, so a branch that is not taken
-for a function, as in `if accepts_numbers(F):`, can call it with others. `F`
-must return a value.
+`function_name(F)`. Calling an unconstrained `F` directly is unsupported.
 
 ##### Variadic types and pack expansion
 

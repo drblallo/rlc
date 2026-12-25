@@ -970,8 +970,13 @@ the board and the pieces, which people move by hand. There are no scripts, so
 nothing checks the rules.
 
 ```bash
-rlc $PWD/game_ui.rl stdlib/ui/tts_entry.rl -i stdlib --interpret=emit_ui -o game.json
+rlc game_ui.rl stdlib/ui/tts_entry.rl -i stdlib --interpret=emit_ui -o table.rl
+rlc $PWD/game_ui.rl table.rl -i stdlib --interpret=emit_table -o game.json
 ```
+
+As for the window and the browser, the first command writes a program that
+calls the functions of the scene, here in Rulebook. The second one runs it.
+Write `table.rl` again when the scene names other functions.
 
 Put `game.json` in `Tabletop Simulator/Saves/Saved Objects`, and it is in the
 game under Objects > Saved Objects. It is the state after the action `play`

@@ -181,8 +181,6 @@ namespace
 				continue;
 			if (mlir::isa<mlir::rlc::TemplateInstantiationOp>(op))
 				continue;
-			if (mlir::isa<mlir::rlc::FunctionParameterOp>(op))
-				continue;
 			if (mlir::isa<mlir::rlc::IsOp>(op))
 				continue;
 			if (mlir::isa<mlir::rlc::StorageCast>(op))
@@ -829,12 +827,6 @@ void mlir::rlc::TemplateInstantiationOp::serialize(
 		llvm::raw_ostream& OS, mlir::rlc::SerializationContext& ctx)
 {
 	serializeExpression(getInputTemplate(), OS, ctx);
-}
-
-void mlir::rlc::FunctionParameterOp::serialize(
-		llvm::raw_ostream& OS, mlir::rlc::SerializationContext& ctx)
-{
-	OS << getName();
 }
 
 void mlir::rlc::FreeOp::serialize(

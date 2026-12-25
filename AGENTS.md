@@ -250,23 +250,21 @@ move.
 
 ## Tabletop Simulator
 
-`stdlib/ui/tts.rl` writes the start of a game as a saved object, without
-scripts, and `stdlib/ui/tts_entry.rl` is the entry for `rlc --interpret`. It
-walks the scene once, with a third copy of the layout rules of `base.py` and
-`base.mjs`: a change to a layout must reach it too. It only runs under the
-interpreter, which takes about 8 us to append a character, so each text is
-written once at the end of the output. Space Hulk, with 838 objects, takes
-about 3 s. Nothing was loaded in Tabletop Simulator yet: the constants
-`TABLETOP_*` and the rotations are not documented by it, and must be checked
-there. The test is `tool/rlc/test/ui/tts`.
+The start of a game as a saved object, without scripts, is made in two steps,
+as the other interfaces are. `stdlib/ui/tts_entry.rl` (`tts_calls.rl`) writes
+a program with a call of each function the scene names, which `inspect.rl`
+collects, because a template cannot call its `Function` parameters. That
+program runs `stdlib/ui/tts.rl`, which walks the scene once, with a third copy
+of the layout rules of `base.py` and `base.mjs`: a change to a layout must
+reach it too. It only runs under the interpreter, which takes about 8 us to
+append a character, so each text is written once at the end of the output.
+Space Hulk, with 838 objects, takes about 3 s. Nothing was loaded in Tabletop
+Simulator yet: the constants `TABLETOP_*` and the rotations are not documented
+by it, and must be checked there. The test is `tool/rlc/test/ui/tts`.
 
-The generator calls the functions of the scene through their `Function`
-parameters. `F(value)` in a template is an `rlc.function_parameter` of type
-`function_result(F)`, which `InstantiateTemplatesPass.cpp` and the interpreter
-replace with the function (`resolveFunctionParameter`). A template that
-returns its own argument, as `fun<T> f(T value) -> String` does with
-`if value is String: return value`, frees it twice, interpreted and compiled.
-This was so before, and `tts.rl` copies the text instead.
+A template that returns its own argument, as `fun<T> f(T value) -> String`
+does with `if value is String: return value`, frees it twice, interpreted and
+compiled. `tts.rl` copies the text instead.
 
 ## Windows
 

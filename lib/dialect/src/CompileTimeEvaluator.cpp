@@ -1514,14 +1514,6 @@ mlir::LogicalResult TemplateInstantiationOp::evaluate(
 	return mlir::success();
 }
 
-mlir::LogicalResult FunctionParameterOp::evaluate(
-		CompileTimeEvaluator& evaluator)
-{
-	if (evaluator.isInterpreting())
-		return interpretOperation(getOperation(), evaluator);
-	return mlir::success();
-}
-
 mlir::LogicalResult StaticPrintOp::evaluate(CompileTimeEvaluator& evaluator)
 {
 	// the compiler printed it already, programs do not print it when they run

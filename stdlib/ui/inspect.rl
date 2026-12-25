@@ -7,9 +7,37 @@ cls SceneTarget:
     Vector<String> indices
     Vector<ResolvedClick> clicks
 
+# A function that the scene names: what it is about, the shown value or the
+# game, how many Ints it takes after that, and what it returns.
+cls SceneFunction:
+    StringLiteral name
+    StringLiteral about
+    Int numbers
+    StringLiteral result
+
+# the name of the type of the first argument of F
+fun first_input(type F) -> StringLiteral:
+    for A in function_inputs(F):
+        return type_name(A)
+    return ""
+
+fun result_name(type F) -> StringLiteral:
+    return type_name(function_result(F))
+
+fun input_count(type F) -> Int:
+    let count = 0
+    for A in function_inputs(F):
+        count = count + 1
+    return count
+
 cls<G> SceneInspector:
     UIScope<G> scope
     Vector<SceneTarget> targets
+    # those that say what is shown and where, once each
+    Vector<SceneFunction> functions
+    # whether to go through the elements of a DeckOf and of a BagOf, which
+    # nobody can click
+    Bool piles
 
 trait<G, V, K> SceneContainer:
     fun inspect_children(SceneInspector<G> inspector, K kind, V value)
@@ -23,6 +51,47 @@ fun<G, K> record_target(SceneInspector<G> inspector, K kind, Vector<ResolvedClic
     target.clicks = clicks
     inspector.targets.append(target)
 
+# the kinds with functions that say what they show and where
+trait<G, K> SceneFunctions:
+    fun record_functions(SceneInspector<G> inspector, K kind)
+
+fun<G, Function F> record_function(SceneInspector<G> inspector, Call<F> function):
+    for known in inspector.functions:
+        if s(known.name) == s(function_name(F)):
+            return
+    let found : SceneFunction
+    found.name = function_name(F)
+    found.about = first_input(F)
+    found.numbers = input_count(F) - 1
+    found.result = result_name(F)
+    inspector.functions.append(found)
+
+fun<G, Function F, K, Otherwise...> record_functions(SceneInspector<G> inspector, When<F, K, Otherwise...> kind):
+    let function : Call<F>
+    record_function(inspector, function)
+
+fun<G, Function F, K> record_functions(SceneInspector<G> inspector, Computed<F, K> kind):
+    let function : Call<F>
+    record_function(inspector, function)
+
+fun<G, Function F, Circle C, K> record_functions(SceneInspector<G> inspector, Disc<F, C, K> kind):
+    let function : Call<F>
+    record_function(inspector, function)
+
+fun<G, Function F, Stroke S> record_functions(SceneInspector<G> inspector, Polygon<F, S> kind):
+    let function : Call<F>
+    record_function(inspector, function)
+
+fun<G, Function X, Function Y, Kinds...> record_functions(SceneInspector<G> inspector, Placed<X, Y, Kinds...> kind):
+    let across : Call<X>
+    record_function(inspector, across)
+    let down : Call<Y>
+    record_function(inspector, down)
+
+fun<G, Function F, Kinds...> record_functions(SceneInspector<G> inspector, PlacedAt<F, Kinds...> kind):
+    let function : Call<F>
+    record_function(inspector, function)
+
 trait<G, V, P, K> TraversalContainer:
     fun inspect_children(SceneInspector<G> inspector, K kind, V value, P pending)
 
@@ -32,6 +101,8 @@ fun<G, K, V> inspect_kind(SceneInspector<G> inspector, K kind, V value):
 
 fun<G, K, V, C, P> inspect_kind(SceneInspector<G> inspector, K kind, V value, Cursor<C, P> pending):
     record_target(inspector, kind, kind_events(inspector.scope, kind, pending.handlers))
+    if kind is SceneFunctions<G>:
+        record_functions(inspector, kind)
     let rest : Cursor<C, child_events(K, P)>
     inspect_branch(inspector, kind, value, rest)
 
@@ -86,10 +157,12 @@ fun<Ctx, G, P, V, Kinds...> inspect_children(SceneInspector<G> inspector, List<K
     inspect_collection(inspector, kind, value, 1, pending)
 
 fun<Ctx, G, P, V, StringLiteral Back, Kinds...> inspect_children(SceneInspector<G> inspector, DeckOf<Back, Kinds...> kind, V value, Cursor<Ctx, P> pending):
-    return
+    if inspector.piles:
+        inspect_collection(inspector, kind, value, 0, pending)
 
 fun<Ctx, G, P, V, StringLiteral Title, Kinds...> inspect_children(SceneInspector<G> inspector, BagOf<Title, Kinds...> kind, V value, Cursor<Ctx, P> pending):
-    return
+    if inspector.piles:
+        inspect_collection(inspector, kind, value, 0, pending)
 
 fun<Ctx, G, P, V, StringLiteral X, StringLiteral Y, Kinds...> inspect_children(SceneInspector<G> inspector, Scatter<X, Y, Kinds...> kind, V value, Cursor<Ctx, P> pending):
     inspect_collection(inspector, kind, value, 1, pending)

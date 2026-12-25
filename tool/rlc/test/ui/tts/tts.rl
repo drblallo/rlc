@@ -2,7 +2,9 @@
 # RUN: FileCheck %s --check-prefix=CODE --input-file %t.py
 # RUN: rlc %s %stdlib/ui/canvas_entry.rl -i %stdlib --interpret=emit_ui -o %t.mjs
 # RUN: FileCheck %s --check-prefix=CANVAS --input-file %t.mjs
-# RUN: rlc %s %stdlib/ui/tts_entry.rl -i %stdlib --interpret=emit_ui -o %t.json
+# RUN: rlc %s %stdlib/ui/tts_entry.rl -i %stdlib --interpret=emit_ui -o %t.table.rl
+# RUN: FileCheck %s --check-prefix=TABLE --input-file %t.table.rl
+# RUN: rlc %s %t.table.rl -i %stdlib --interpret=emit_table -o %t.json
 # RUN: python %S/tts_test.py %pyscript %s %stdlib %t.json
 # REQUIRES: has_pygame
 # UNSUPPORTED: interpret
@@ -17,6 +19,12 @@
 # CODE: buttons = (1,)
 # CODE: class VectorBagOf(BagOf):
 # CODE-NEXT: title = "coins"
+
+# TABLE: return can unit_at(about, numbers.get(0))
+# TABLE: result = unit_at(about, numbers.get(0))
+# TABLE: fun tabletop_answer(TabletopFunction<coin_value> function, Money about, Vector<Int> numbers, Int result):
+# TABLE-NEXT: result = coin_value(about)
+# TABLE: fun emit_table() -> String:
 
 # CANVAS: class DeckValueDeckOf extends DeckOf {
 # CANVAS-NEXT: static file = "card back.png";
@@ -68,10 +76,16 @@ fun unit_at(Game game, Int unit) -> Pixel { unit != 2 }:
     pixel.y = 100
     return pixel
 
-fun coins(Game game) -> Vector<Int>:
-    let values : Vector<Int>
-    values.append(1)
-    values.append(5)
+cls Money:
+    Int worth
+
+fun coins(Game game) -> Vector<Money>:
+    let values : Vector<Money>
+    let coin : Money
+    coin.worth = 1
+    values.append(coin)
+    coin.worth = 5
+    values.append(coin)
     return values
 
 fun goal(Game game) -> String:
@@ -87,7 +101,11 @@ fun border(Game game, Int viewer) -> Vector<Pixel>:
     corners.append(corner)
     return corners
 
-using Coin = Layers<Filled<Rectangle{width: 20, height: 20, color: yellow}>, Label<Text{}>>
+# only used by what is in a bag
+fun coin_value(Money coin) -> Int:
+    return coin.worth
+
+using Coin = Layers<Filled<Rectangle{width: 20, height: 20, color: yellow}>, Computed<coin_value, Label<Text{}>>>
 
 map to_scene:
     Game -> Row<
