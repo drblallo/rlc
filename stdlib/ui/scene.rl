@@ -285,6 +285,22 @@ cls<Int Columns, Kinds...> Grid:
 cls<Kinds...> List:
     Kinds children...
 
+# The elements of a vector or an array as the cards of a pile that lies face
+# down: the picture in the file Back, as large as the largest card, and how
+# many there are. Without a file it has the color of the cells of the theme.
+# An empty pile takes no space. As in List, the face of a card is the kind of
+# the type of the elements, or the kind given after Back, as in
+# DeckOf<"back.png", PictureOf<"cards/{}.png", 120, 190>>. Only rlc-tts shows
+# the faces, which it makes the cards of a deck of Tabletop Simulator.
+cls<StringLiteral Back, Kinds...> DeckOf:
+    Kinds children...
+
+# The elements of a vector or an array as pieces in a bag: its Title and how
+# many there are, as in BagOf<"tokens", Ring<Circle{radius: 12}>>. The pieces are
+# shown only by rlc-tts, which puts them in a bag of Tabletop Simulator.
+cls<StringLiteral Title, Kinds...> BagOf:
+    Kinds children...
+
 # the elements of a vector or an array, each drawn on the square of a grid
 # at the column and row its fields X and Y hold, so that over a Grid in
 # Layers they appear on the squares of the grid. As in Grid, a kind given
@@ -647,6 +663,8 @@ map behaviours:
     for<Function F, Circle C, K> Disc<F, C, K> -> ClickTarget
     for<K> Framed<K> -> ClickTarget
     for<StringLiteral P, Int W, Int H> PictureOf<P, W, H> -> ClickTarget
+    for<StringLiteral Back, Kinds...> DeckOf<Back, Kinds...> -> ClickTarget
+    for<StringLiteral Title, Kinds...> BagOf<Title, Kinds...> -> ClickTarget
 
 # A matrix is an outer array of rows. Keep both simulation steps so
 # row-level events and cell paths work just as in two explicit grids.

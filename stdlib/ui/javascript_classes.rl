@@ -104,7 +104,7 @@ gen module_text(JavaScript language, String declared, Child root, String theme):
     // The canvas interface of the game, written by stdlib/ui/javascript_classes.rl.
     import {
       Node, Label, Paragraph, EnumLabel, Caption, Unseen, Cell, Ring, Filled, Picture, PictureOf, Button, Framed, FaceButton, LegalRow,
-      Column, Row, Wrap, Titled, Layers, Styled, Boxed, Unmarked, Tooltip, When, OwnerOnly, Computed, ComputedFor, Disc, Polygon, Animation, Lasts, Delayed, Travels, Rises, Follows, Expands, Root, Grid, List, Scatter, Placed,
+      Column, Row, Wrap, Titled, Layers, Styled, Boxed, Unmarked, Tooltip, When, OwnerOnly, Computed, ComputedFor, Disc, Polygon, Animation, Lasts, Delayed, Travels, Rises, Follows, Expands, Root, Grid, List, DeckOf, BagOf, Scatter, Placed,
       Spots, Spot,
       as_text, as_number, items, call, pixel, callback, resultOf, select, look, selected,
     } from "./base.mjs";
@@ -291,6 +291,18 @@ gen grid_body(JavaScript language, Int columns, Int count, Child item):
 
 gen list_body(JavaScript language, Child item):
     """
+    static item = @js_child(item)@;
+    """
+
+gen deck_body(JavaScript language, StringLiteral back, Child item):
+    """
+    static file = @js_string(back)@;
+    static item = @js_child(item)@;
+    """
+
+gen bag_body(JavaScript language, StringLiteral title, Child item):
+    """
+    static title = @js_string(title)@;
     static item = @js_child(item)@;
     """
 

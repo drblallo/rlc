@@ -1,5 +1,7 @@
 # Showing games with pygame and in a browser
 
+The same description also gives [a table of Tabletop Simulator](#tabletop-simulator).
+
 To try a complete example, run the following commands from the repository root with `rlc-pygame` on your path. Click an empty square to make a move. Press A to toggle the list of legal actions.
 
 ```bash
@@ -960,3 +962,52 @@ and the interface finds it as `score`.
 `module.mjs` is the program compiled by emcc, and `tool/rlc/test/wasm_build.py`
 builds it with its wrapper. `tool/rlc/test/canvas_drive.cjs` plays such a
 page in headless Chromium.
+
+## Tabletop Simulator
+
+`rlc-tts` writes the start of a game as a saved object of Tabletop
+Simulator: the board and the pieces, which people move by hand. There are no
+scripts, so nothing checks the rules.
+
+```bash
+rlc-tts game_ui.rl -o "Documents/My Games/Tabletop Simulator/Saves/Saved Objects"
+```
+
+This writes `game_ui.json`, its preview `game_ui.png` and the pictures in
+`game_ui_pictures`. In the game it is under Objects > Saved Objects. It is
+drawn with pygame from the same scene as the window:
+
+* what the interface draws is the picture of the board, a tile that stays in
+  its place;
+* each element of a `Placed`, a `PlacedAt` or a `Scatter` is a flat tile,
+  round for a `Ring` or a `Disc`. A tile that is drawn over others lies on
+  them;
+* an element that has no place yet, because the precondition of its function
+  does not hold, is put beside the board;
+* `DeckOf` is a deck and `BagOf` a bag, with the elements in it;
+* buttons, action spots and tooltips are left out.
+
+```rl
+map to_scene:
+    Game -> Row<
+        Map,
+        Field<"deck", Field<"value", DeckOf<"back.png", PictureOf<"cards/{}.png", 120, 190>>>>,
+        Computed<spare_tokens, BagOf<"tokens", Ring<Circle{radius: 12, color: red}>>>
+    >
+```
+
+In the window and in the browser both kinds only show how many elements there
+are, so a deck that is `Hidden` can be shown with them. In Tabletop Simulator
+the cards have their faces, also those that nobody sees in the game, and are
+in the order of the game: shuffle the deck before playing.
+
+The state of the game may not have all of its pieces at the start. A function
+used with `Computed` can return a vector of the others, as `spare_tokens`
+does above. Since texts such as the current player would stay on the board
+as they are at the start, a game can have another file with the `to_scene` for
+the table, next to that for the window.
+
+`--width` is the longer side of the board, in units of Tabletop Simulator.
+The file refers to the pictures where they were written, which only that
+computer has. Others see them after "Upload All" in the Cloud Manager of
+Tabletop Simulator, or with `--pictures-url`, the address where you put them.

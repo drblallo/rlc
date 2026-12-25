@@ -118,6 +118,11 @@ class Pictures:
         return self.scaled[key]
 
     def load(self, file, size):
+        picture = self.original(file)
+        return picture and pygame.transform.smoothscale(picture, size)
+
+    def original(self, file):
+        """The picture in file as large as it is, or None."""
         try:
             image = pygame.image.load(os.path.join(self.assets, file))
         except (OSError, pygame.error):
@@ -125,7 +130,7 @@ class Pictures:
         # smoothscale only takes pictures without a palette
         picture = pygame.Surface(image.get_size(), pygame.SRCALPHA, 32)
         picture.blit(image, (0, 0))
-        return pygame.transform.smoothscale(picture, size)
+        return picture
 
 
 class Clock:
@@ -169,6 +174,10 @@ class Context:
         self.marks = True
         self.font = load_font(theme, self.pictures.assets)
         self.styles = {}
+        # who takes widgets out of the frame, as the pieces of rlc-tts: it has
+        # leaves_out(node), before node is measured, and
+        # takes(node, surface, value, ctx), before it is drawn
+        self.lifter = None
 
     def look(self, state):
         """Says to state who looks, for the functions of the game that take
@@ -186,6 +195,7 @@ class Context:
         styled.state, styled.targets, styled.viewer = self.state, self.targets, self.viewer
         styled.marks, styled.tooltips = self.marks, self.tooltips
         styled.animations, styled.clock = self.animations, self.clock
+        styled.lifter = self.lifter
         return styled
 
     def render(self, text):
@@ -547,7 +557,9 @@ class Layout(Node):
     def measure(self, value, ctx):
         self.gap = ctx.theme.gap
         parts = self.parts(value, ctx)
-        sizes = [child.measure(part, ctx) for child, part in parts]
+        if ctx.lifter is not None:
+            parts = [(None if ctx.lifter.leaves_out(child) else child, part) for child, part in parts]
+        sizes = [child and child.measure(part, ctx) for child, part in parts]
         # the positions in parts of the children that are shown
         self.kept = [i for i, size in enumerate(sizes) if size is not None]
         self.shown = [parts[i] for i in self.kept]
@@ -1193,6 +1205,53 @@ class List(Elements, Column):
     """The elements one under the other."""
 
 
+class Pile(Elements, Layout):
+    """The elements in one place, of which only the number is shown."""
+
+    hides = True
+
+    def arrange(self):
+        return tuple(max(size[a] for size in self.sizes) for a in (0, 1))
+
+
+class DeckOf(Pile):
+    """Cards face down: the picture in file, or a rectangle without one, and
+    how many there are."""
+
+    file = ""
+
+    def draw(self, surface, value, ctx):
+        picture = self.file and ctx.pictures.get(self.file, self.rect.size)
+        if picture:
+            surface.blit(picture, self.rect)
+        else:
+            rounded(surface, ctx.theme.cell, self.rect, 4)
+        number = ctx.render(str(len(self.shown)))
+        place = number.get_rect(center=self.rect.center)
+        # the number can be read over any picture
+        rounded(surface, ctx.theme.background, place.inflate(8, 4), 4)
+        surface.blit(number, place)
+
+
+class BagOf(Pile):
+    """A bag called title, and how many pieces are in it."""
+
+    title = ""
+
+    def measure(self, value, ctx):
+        if super().measure(value, ctx) is None:
+            return None
+        return tuple(n + 2 * ctx.theme.padding for n in ctx.font.size(self.text(len(self.shown))))
+
+    def text(self, count):
+        return f"{self.title} {count}".strip()
+
+    def draw(self, surface, value, ctx):
+        rounded(surface, ctx.theme.cell, self.rect, 4)
+        words = ctx.render(self.text(len(self.shown)))
+        surface.blit(words, words.get_rect(center=self.rect.center))
+
+
 class Scatter(Elements, Layout):
     """The elements on the squares of a grid of cells of the theme, at the
     column and row their fields x and y hold. It takes no space, so that in
@@ -1261,6 +1320,8 @@ class Placed(Elements, Centered):
 
     def parts(self, value, ctx):
         self.at = []
+        # those without a place now
+        self.unplaced = []
         if ctx.state is None:
             return []
         shown = []
@@ -1269,6 +1330,8 @@ class Placed(Elements, Centered):
             if None not in position:
                 self.at.append(position)
                 shown.append(part)
+            else:
+                self.unplaced.append(part)
         return shown
 
 
@@ -1421,6 +1484,8 @@ class WithActionList(Row):
 
 def draw_child(child, surface, value, ctx):
     """Draws child, then marks it if a click on it is legal now."""
+    if ctx.lifter is not None and ctx.lifter.takes(child, surface, value, ctx):
+        return
     child.draw(surface, value, ctx)
     if ctx.state is not None and child.is_selected(ctx.state):
         child.outline(surface, ctx.theme.selected, 3)

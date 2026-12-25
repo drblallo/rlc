@@ -1269,6 +1269,62 @@ function elements(base) {
 // The elements one under the other.
 export class List extends elements(Column) {}
 
+// The elements in one place, of which only the number is shown.
+class Pile extends elements(Layout) {
+  static hides = true;
+
+  arrange() {
+    return [0, 1].map((a) => Math.max(...this.sizes.map((size) => size[a])));
+  }
+}
+
+// Cards face down: the picture in file, or a rectangle without one, and how
+// many there are.
+export class DeckOf extends Pile {
+  static file = "";
+
+  draw(value, ctx) {
+    const { file } = this.constructor;
+    const { x, y, w, h } = this.rect;
+    const { image, status } = file ? ctx.pictures.get(file) : {};
+    if (status === "ready") ctx.g.drawImage(image, x, y, w, h);
+    else {
+      ctx.g.fillStyle = ctx.theme.cell;
+      roundedRect(ctx.g, this.rect, 4);
+      ctx.g.fill();
+    }
+    const number = `${this.shown.length}`;
+    // the number can be read over any picture
+    const [across, down] = ctx.textSize(number);
+    ctx.g.fillStyle = ctx.theme.background;
+    roundedRect(ctx.g, { x: x + (w - across) / 2 - 4, y: y + (h - down) / 2 - 2, w: across + 8, h: down + 4 }, 4);
+    ctx.g.fill();
+    ctx.write(number, x + w / 2, y + h / 2, "center");
+  }
+}
+
+// A bag called title, and how many pieces are in it.
+export class BagOf extends Pile {
+  static title = "";
+
+  text(count) {
+    return `${this.constructor.title} ${count}`.trim();
+  }
+
+  measure(value, ctx) {
+    if (super.measure(value, ctx) === null) return null;
+    return ctx.textSize(this.text(this.shown.length)).map((n) => n + 2 * ctx.theme.padding);
+  }
+
+  draw(value, ctx) {
+    const { x, y, w, h } = this.rect;
+    ctx.g.fillStyle = ctx.theme.cell;
+    roundedRect(ctx.g, this.rect, 4);
+    ctx.g.fill();
+    ctx.write(this.text(this.shown.length), x + w / 2, y + h / 2, "center");
+  }
+}
+
 // The elements on the squares of a grid of cells of the theme, at the column
 // and row their fields x and y hold. It takes no space, so that in Layers
 // the elements appear over a grid.

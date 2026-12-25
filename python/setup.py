@@ -130,6 +130,7 @@ setup(
                 "solve.py",
                 "probs.py",
                 "play_ui.py",
+                "export_tts.py",
             ],
         )
     ],
@@ -143,6 +144,7 @@ setup(
             "rlc-random=impl.solve:main",
             "rlc-probs=impl.probs:main",
             "rlc-pygame=impl.play_ui:main",
+            "rlc-tts=impl.export_tts:main",
         ],
     },
     classifiers=[

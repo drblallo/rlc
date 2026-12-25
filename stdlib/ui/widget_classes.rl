@@ -201,6 +201,8 @@ trait<L> Language:
     fun result_body(L language, String name, Vector<String> arguments, Vector<Child> children) -> String
     fun grid_body(L language, Int columns, Int count, Child item) -> String
     fun list_body(L language, Child item) -> String
+    fun deck_body(L language, StringLiteral back, Child item) -> String
+    fun bag_body(L language, StringLiteral title, Child item) -> String
     fun scatter_body(L language, String x, String y, Child item) -> String
     fun click_body(L language, ResolvedClick click, Vector<String> arguments, Vector<Bool> optional) -> String
     fun clicks_body(L language, Vector<Int> buttons, Vector<String> clicks) -> String
@@ -870,13 +872,24 @@ fun<Ctx, G, Language L, P, T, Int Columns, Int Rows> widget_of(Grid2D kind, T[Co
     return widget_of(matrix_layout(value), value, out, expr, pending)
 
 fun<Ctx, G, Language L, P, T, K> list_widget(K kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted:
-    let element_expr = vector_element(out.language, expr, index_value(out.language, out.elements.size()))
-    let item = item_of(kind, element, out, element_expr, pending)
-    return widget_class("List"s, list_body(out.language, item), "list"s)
+    return widget_class("List"s, list_body(out.language, vector_item(kind, element, out, expr, pending)), "list"s)
 
 fun<Ctx, G, Language L, P, V, Kinds...> widget_of(List<Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted:
     let element : scene_element(V)
     return list_widget(kind, element, out, expr, pending)
+
+# the widget of an element of a vector or an array
+fun<Ctx, G, Language L, P, T, K> vector_item(K kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Child:
+    let element_expr = vector_element(out.language, expr, index_value(out.language, out.elements.size()))
+    return item_of(kind, element, out, element_expr, pending)
+
+fun<Ctx, G, Language L, P, V, StringLiteral Back, Kinds...> widget_of(DeckOf<Back, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted:
+    let element : scene_element(V)
+    return widget_class("DeckOf"s, deck_body(out.language, Back, vector_item(kind, element, out, expr, pending)), "deck"s)
+
+fun<Ctx, G, Language L, P, V, StringLiteral Title, Kinds...> widget_of(BagOf<Title, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted:
+    let element : scene_element(V)
+    return widget_class("BagOf"s, bag_body(out.language, Title, vector_item(kind, element, out, expr, pending)), "bag"s)
 
 fun<Ctx, G, Language L, P, T, StringLiteral X, StringLiteral Y, Kinds...> scatter_widget(Scatter<X, Y, Kinds...> kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted:
     assert(has_field(element, X) and has_field(element, Y), "Scatter names a field the elements do not have")

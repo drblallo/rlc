@@ -27,6 +27,13 @@ kind `Animation`, in the window and in the browser. See
 video, and `--show-clicks` draws the mouse that would make their moves. It needs
 the program `ffmpeg`. See [the interface](docs/pygame_ui.md#run-a-game).
 
+## Tabletop Simulator
+
+`rlc-tts game_ui.rl` writes the board and the pieces of a game as a saved object
+of Tabletop Simulator, to play by hand. The kinds `DeckOf` and `BagOf` say what
+is a deck and what is a bag. See
+[the interface](docs/pygame_ui.md#tabletop-simulator).
+
 ## Traces of actions
 
 `parse_actions` no longer drops the last action of a binary trace when it has no

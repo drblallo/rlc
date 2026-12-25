@@ -248,6 +248,16 @@ interface is one file for both backends. With 155 spots plus 3100 candidate
 two-argument actions, a pygame frame takes about 1.3 ms, and 7 ms after a
 move.
 
+## Tabletop Simulator
+
+`rlc-tts` (`python/export_tts.py`, `python/rlc/pygame_ui/tts.py`) writes the
+start of a game as a saved object, without scripts. The `Lifter` of a
+`Context` takes the pieces out of the frame while `base.py` draws the picture
+of the board. `DeckOf` and `BagOf` are kinds of both runtimes, which show only
+a count. Nothing was loaded in Tabletop Simulator yet: `TILE_SIDE`,
+`CARD_HEIGHT` and the rotation of 180 degrees are not documented by it, and
+must be checked there. The test is `tool/rlc/test/ui/tts`.
+
 ## Windows
 
 `.github/workflows/windows.yml` builds on a GitHub runner and runs ctest and

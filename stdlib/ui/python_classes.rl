@@ -242,6 +242,18 @@ gen list_body(Python language, Child item):
     item = @py_child(item)@
     """
 
+gen deck_body(Python language, StringLiteral back, Child item):
+    """
+    file = @py_string(back)@
+    item = @py_child(item)@
+    """
+
+gen bag_body(Python language, StringLiteral title, Child item):
+    """
+    title = @py_string(title)@
+    item = @py_child(item)@
+    """
+
 gen scatter_body(Python language, String x, String y, Child item):
     """
     x, y = @py_string(x)@, @py_string(y)@

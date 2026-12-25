@@ -85,6 +85,12 @@ fun<Ctx, G, P, V, Int C, Kinds...> inspect_children(SceneInspector<G> inspector,
 fun<Ctx, G, P, V, Kinds...> inspect_children(SceneInspector<G> inspector, List<Kinds...> kind, V value, Cursor<Ctx, P> pending):
     inspect_collection(inspector, kind, value, 1, pending)
 
+fun<Ctx, G, P, V, StringLiteral Back, Kinds...> inspect_children(SceneInspector<G> inspector, DeckOf<Back, Kinds...> kind, V value, Cursor<Ctx, P> pending):
+    return
+
+fun<Ctx, G, P, V, StringLiteral Title, Kinds...> inspect_children(SceneInspector<G> inspector, BagOf<Title, Kinds...> kind, V value, Cursor<Ctx, P> pending):
+    return
+
 fun<Ctx, G, P, V, StringLiteral X, StringLiteral Y, Kinds...> inspect_children(SceneInspector<G> inspector, Scatter<X, Y, Kinds...> kind, V value, Cursor<Ctx, P> pending):
     inspect_collection(inspector, kind, value, 1, pending)
 
