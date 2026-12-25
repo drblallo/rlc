@@ -106,7 +106,7 @@ gen module_text(JavaScript language, String declared, Child root, String theme):
       Node, Label, Paragraph, EnumLabel, Caption, Unseen, Cell, Ring, Filled, Picture, PictureOf, Button, Framed, FaceButton, LegalRow,
       Column, Row, Wrap, Titled, Layers, Styled, Boxed, Unmarked, Tooltip, When, OwnerOnly, Computed, ComputedFor, Disc, Polygon, Animation, Lasts, Delayed, Travels, Rises, Follows, Expands, Root, Grid, List, Scatter, Placed,
       Spots, Spot,
-      as_text, as_number, items, call, pixel, callback, resultOf, select, look, selected,
+      as_text, as_number, items, call, pixel, resultOf, select, look, selected,
     } from "./base.mjs";
 
     @declared@// the whole game
@@ -396,23 +396,10 @@ gen face_body(JavaScript language, Child content, StringLiteral action, String f
 
 # ---- clicks
 
-# the arguments of a call, where those that read a selection are in the
-# variables arg0, arg1 and so on
-fun js_arguments(Vector<String> arguments, Vector<Bool> optional) -> String:
-    let out = ""s
-    let i = 0
-    while i < arguments.size():
-        if optional.get(i):
-            out.append(", arg"s + to_string(i))
-        else:
-            out.append(", "s + arguments.get(i))
-        i = i + 1
-    return out
-
 # A Select click selects its argument. A click on a function of the game
-# calls it, after its precondition. A click on an action builds the
-# action, which the runtime applies when it is legal. Each is not legal
-# while an argument that reads a selection has nothing selected.
+# has the action that it returns, and one on an action builds it. The runtime
+# applies the action when it is legal. Each is not legal while an argument
+# that reads a selection has nothing selected.
 gen click_body(JavaScript language, ResolvedClick click, Vector<String> arguments, Vector<Bool> optional):
     """
     if (button === @click.button@) {
@@ -422,16 +409,10 @@ gen click_body(JavaScript language, ResolvedClick click, Vector<String> argument
       @if click.select and click.button != 0:
       return select(state, @js_string(click.name)@, @arguments.get(0)@);
       @end
-      @if click.callback:
-      @for i in range(arguments.size()):
-      @if optional.get(i):
-      const arg@i@ = @arguments.get(i)@;
-      if (arg@i@ === null) return null;
+      @if click.returned:
+      return @named_call("resultOf"s, js_string(click.name), arguments)@;
       @end
-      @end
-      return callback(state, @js_string(click.name)@@js_arguments(arguments, optional)@);
-      @end
-      @if !click.callback and !click.select:
+      @if !click.returned and !click.select:
       @for i in range(arguments.size()):
       const @click.fields.get(i)@ = @arguments.get(i)@;
       @if optional.get(i):

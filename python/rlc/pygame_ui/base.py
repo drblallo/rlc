@@ -288,22 +288,12 @@ def ask(state, name, *args):
     return getattr(state.module, name)(*args)
 
 
-def callback(state, name, *args):
-    """A click that calls the function name of the game, or None when its
-    precondition, if it has one, does not hold."""
-    module = state.module
-    if not allowed(module, name, (state.state,) + args):
-        return None
-    return lambda: getattr(module, name)(state.state, *args)
-
-
 def call(state, name, *args):
     """What the function name of the game returns, or None when one of args
     is None or the precondition of the function does not hold."""
     if None in args:
         return None
-    effect = callback(state, name, *args)
-    return None if effect is None else effect()
+    return ask(state, name, state.state, *args)
 
 
 def pixel(state, name, *args):

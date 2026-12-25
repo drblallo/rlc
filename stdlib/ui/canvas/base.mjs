@@ -229,18 +229,11 @@ export function ask(state, name, ...args) {
   return allowed(state.rl, name, args) ? state.rl[name](...args) : null;
 }
 
-// A call of the function name of the game, or null when its precondition,
-// if it has one, does not hold.
-export function callback(state, name, ...args) {
-  if (!allowed(state.rl, name, [state.game, ...args])) return null;
-  return () => state.rl[name](state.game, ...args);
-}
-
 // What the function name of the game returns, or null when one of args is
 // null or the precondition of the function does not hold.
 export function resultOf(state, name, ...args) {
-  const effect = args.includes(null) ? null : callback(state, name, ...args);
-  return effect === null ? null : effect();
+  if (args.includes(null) || !allowed(state.rl, name, [state.game, ...args])) return null;
+  return state.rl[name](state.game, ...args);
 }
 
 // The same for a function that returns a number.

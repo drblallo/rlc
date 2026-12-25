@@ -276,7 +276,7 @@ map to_scene:
     Game -> Computed<orders, Field<"list", List<Framed<Field<"text">>>>>
 
 map simulation_events:
-    for<I> Orders.list[I] -> OnClick<Callback<give_order>, I>
+    for<I> Orders.list[I] -> OnClick<ActionFrom<order_of>, I>
 ```
 
 `When` and `Computed` call a function of the interface file, or of the
@@ -439,30 +439,41 @@ legal right clicks. Hovering over an enabled target shows a blue outline.
 Buttons with no legal click are dimmed. The UI checks legality again when
 you click.
 
-The renderer evaluates callback preconditions while drawing. Keep them
-free of side effects and include any conditions that should disable the
-target. A callback without a precondition stays available until the game
-ends. The renderer cannot infer legality from checks inside its body.
 When drawing directly from Python, pass the game state wrapper as
 `draw(surface, root, state.state, ctx, state)` to enable feedback.
 
-For custom logic, define a function in the UI file and attach it directly
-to a widget. This example keeps `Mark`, replaces the cell rule in `to_scene`
-and omits the `simulation_events` map.
+A click on the same thing can mean a different action from time to time, as
+moving a unit in one phase and shooting with it in another. `ActionFrom<F>`
+makes the action that the function `F` of the UI file returns:
 
 ```rl
-fun click_tile(Game game, Int row, Int col) {game.score == 10}:
-    game.score = 10 * row + col
+fun action_on(Game game, Int row, Int col) -> AnyGameAction {is_playing(game)}:
+    let chosen : AnyGameAction
+    if can game.move(row, col):
+        let move : GameMove
+        move.row = row
+        move.col = col
+        chosen = move
+    else:
+        ...
+    return chosen
 
 map to_scene:
-    for<X, Y> Game.board.slots[Y][X] -> WithEvents<Mark, OnRightClick<Callback<click_tile>, Y, X>>
+    for<X, Y> Game.board.slots[Y][X] -> WithEvents<Mark, OnRightClick<ActionFrom<action_on>, Y, X>>
 ```
 
-The compiler resolves the free function named in `Callback<click_tile>`.
-Overloads and template functions are rejected. The generator checks the
-signature: it must take the game followed by one Int per argument and
-return nothing. Dispatch checks the function precondition. Inside the
-function, check each game action with `can` before applying it.
+The function takes the game followed by one Int per argument. It returns an
+`AnyGameAction`, or one of the actions of the game, as `GameMove`. The
+interface applies the action, as it does with that of any other click, so
+animations and whatever else follows the actions of the game see it.
+
+The function is called while drawing, to mark the clicks that are legal, and
+not only when the user clicks. It must not change the game. The click is
+legal when the precondition of the function holds, if it has one, and the
+action it returns is legal. Give it a precondition when there may be no
+action to return, since an `AnyGameAction` always holds one.
+
+Overloads and template functions cannot be named in `ActionFrom`.
 
 ## Selecting, then acting
 
@@ -606,8 +617,8 @@ These kinds change with the time since the animation started:
 The game does not wait: the next moves can be made while an animation plays,
 several can play together, and clicks go through them. They are kept by the
 interface and not by the game, so playing without an interface, or on a copy
-of the game, makes none. An action that a `Callback` makes inside the game is
-not seen, only those of clicks, chance and players.
+of the game, makes none. They see the actions of
+clicks, chance and players.
 
 `rlc-pygame --no-animations`, `run(..., animations=False)` in Python and
 `run(build, state, canvas, { animations: false })` in JavaScript show none.
@@ -880,7 +891,7 @@ must be an Int or BInt. The widget reads it again on each click,
 including after a reset or a change in collection order.
 
 `Constant<N>` supplies an integer and `Add<A, B>` sums two expressions.
-They can be nested and work with both actions and function callbacks.
+They can be nested and work with both actions and `ActionFrom`.
 
 `Call<F, args...>` supplies what the function `F` of the UI file returns. It
 takes the game followed by one Int per argument and returns an Int:

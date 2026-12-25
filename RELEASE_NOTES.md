@@ -109,6 +109,11 @@ A list type of the game is shown as a list after a rule for its elements in
 `ActionSpots` and `ActionSpotsAt` look at their targets only while the game
 waits for their action. `State.waits_for` tells the same to Python programs.
 
+`ActionFrom<function>` replaces `Callback<function>`. The function now returns
+the action that the click makes, instead of applying it to the game. The
+interface applies it, so animations and recordings see it. The function must
+leave the game as it is, since it is called while drawing too.
+
 `Tooltip` shows a kind beside the mouse while it rests on a widget with
 `OnHover`.
 

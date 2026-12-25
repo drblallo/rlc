@@ -26,7 +26,7 @@
 # ARITY-NEXT: for<X> Game.values[X] -> OnClick<GamePick, X, X>
 # WRONG: wrong.rl:6:30: error: UI index requires an Int, BInt, Bool or enum action argument
 # OWNER: owner.rl:6:30: error: UI action cannot be applied to this game
-# SIGNATURE: error: select_item must return Void and take Game, Int
+# SIGNATURE: error: select_item must return an action and take Game, Int
 # FIELD: field.rl:6:30: error: expected an Int or BInt field named id on the element of the path
 # MISSING: missing.rl:5:13: error: unbound UI index "y" in GamePick. Available indices: x
 # MISSING-NEXT: Item -> OnClick<GamePick, Y>
@@ -109,7 +109,7 @@ map to_scene:
     Game -> Field<"values", Grid<3>>
     Game.values[Int] -> Button<"value">
 map simulation_events:
-    for<X> Game.values[X] -> OnClick<Callback<select_item>, X>
+    for<X> Game.values[X] -> OnClick<ActionFrom<select_item>, X>
 
 #--- field.rl
 import base

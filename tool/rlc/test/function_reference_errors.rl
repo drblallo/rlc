@@ -5,7 +5,7 @@
 
 #--- unknown.rl
 import ui.scene
-using Handler = Callback<missing>
+using Handler = ActionFrom<missing>
 # UNKNOWN: unknown free function missing
 
 #--- overload.rl
@@ -14,12 +14,12 @@ fun update(Int i):
     return
 fun update(Bool b):
     return
-using Handler = Callback<update>
+using Handler = ActionFrom<update>
 # OVERLOAD: overloaded function update cannot be a template argument
 
 #--- template.rl
 import ui.scene
 fun<T> update(T t):
     return
-using Handler = Callback<update>
+using Handler = ActionFrom<update>
 # TEMPLATE: template function update cannot be a template argument

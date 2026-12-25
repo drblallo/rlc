@@ -38,7 +38,8 @@ cls BindingExpression:
 cls ResolvedClick:
     Int button
     StringLiteral name
-    Bool callback
+    # a click whose action is what the function called name returns
+    Bool returned
     # a Select click, which stores its argument under name
     Bool select
     Vector<BindingExpression> arguments
@@ -53,10 +54,6 @@ cls ResolvedClick:
     # the event, where errors about the click point
     StringLiteral location
 
-cls UIScopeCallback:
-    StringLiteral name
-    Int arity
-
 cls EventMatch:
     StringLiteral location
     StringLiteral simulation
@@ -68,7 +65,6 @@ cls<G> UIScope:
     Vector<String> names
     Vector<Vector<String>> fields
     Bool interactive
-    Vector<UIScopeCallback> callbacks
     StringLiteral scene_location
     StringLiteral event_location
 
@@ -131,11 +127,11 @@ fun<Int Lo, Int Hi> ui_bounds(LinearlyDistributedInt<Lo, Hi> value) -> ArgumentB
     bounds.high = Hi
     return bounds
 
-trait<G, T> UICallback:
-    fun check_callback(UIScope<G> scope, T callback, Int count)
-    fun callback_name(T callback) -> StringLiteral
+trait<G, T> UIActionSource:
+    fun check_action_source(UIScope<G> scope, T source, Int count)
+    fun action_source_name(T source) -> StringLiteral
 
-fun<Function F> callback_name(Callback<F> callback) -> StringLiteral:
+fun<Function F> action_source_name(ActionFrom<F> source) -> StringLiteral:
     return function_name(F)
 
 # the number of Int arguments F takes after the game, or -1 when it takes
@@ -151,11 +147,6 @@ fun arity_after_game(type F, type G) -> Int:
                 return -1
         count = count + 1
     return count
-
-fun callback_arity(type F, type G) -> Int:
-    if !(function_result(F) is Void):
-        return -1
-    return arity_after_game(F, G)
 
 fun call_arity(type F, type G) -> Int:
     if !(function_result(F) is Int):
@@ -196,9 +187,21 @@ fun<G> signature_error(UIScope<G> scope, StringLiteral function, StringLiteral r
         i = i + 1
     error_at(scope.event_location, message)
 
-fun<G, Function F> check_callback(UIScope<G> scope, Callback<F> callback, Int count):
-    if callback_arity(F, G) != count:
-        signature_error(scope, function_name(F), "Void", count)
+# names what a function returns, since that can only be written where a type is
+cls<A> Returned:
+    Bool unused
+
+# whether A is an action of G, or one of several
+fun is_action_of(type A, type G) -> Bool:
+    return A is ApplicableTo<G>
+
+fun<G, A> returns_action(UIScope<G> scope, Returned<A> result) -> Bool:
+    return is_action_of(A, G)
+
+fun<G, Function F> check_action_source(UIScope<G> scope, ActionFrom<F> source, Int count):
+    let result : Returned<function_result(F)>
+    if !returns_action(scope, result) or arity_after_game(F, G) != count:
+        signature_error(scope, function_name(F), "an action", count)
 
 fun<G> require_index(UIScope<G> scope, StringLiteral name, StringLiteral action) -> Int:
     let position = lookup_index(scope, name)
@@ -408,14 +411,10 @@ fun<G, A> click_with(UIScope<G> scope, A action, Vector<BindingExpression> argum
             error_at(scope.event_location, "Select expects one argument, the value to select")
         click.select = true
         click.name = selection_name(action)
-    else if action is UICallback<G>:
-        check_callback(scope, action, count)
-        click.callback = true
-        click.name = callback_name(action)
-        let callback : UIScopeCallback
-        callback.name = click.name
-        callback.arity = count
-        scope.callbacks.append(callback)
+    else if action is UIActionSource<G>:
+        check_action_source(scope, action, count)
+        click.returned = true
+        click.name = action_source_name(action)
     else:
         if action is ApplicableTo<G>:
             for name, argument of action:

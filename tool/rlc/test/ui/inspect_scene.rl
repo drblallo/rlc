@@ -1,5 +1,5 @@
 # RUN: rlc %S/../examples/space_hulk/ui.rl %s -i %stdlib -i %S/../examples/space_hulk --interpret=inspect_board -o %t
-# RUN: rlc %S/callback.rl %s -i %stdlib -i %S/.. --interpret=inspect_inline -o %t
+# RUN: rlc %S/action_from.rl %s -i %stdlib -i %S/.. --interpret=inspect_inline -o %t
 # RUN: rlc %S/dual_traversal.rl %s -i %stdlib -i %S/.. --interpret=inspect_dual -o %t
 # RUN: rlc %S/action_buttons.rl %s -i %stdlib --interpret=inspect_buttons -o %t
 # RUN: rlc %S/harbor/harbor_ui.rl %s -i %stdlib -i %S/harbor --interpret=inspect_spots -o %t

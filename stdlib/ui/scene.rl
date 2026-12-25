@@ -508,8 +508,12 @@ cls<Handlers...> Events:
 cls<Handlers...> FirstLegal:
     Handlers handlers...
 
-# An exported function taking the game followed by Int arguments.
-cls<Function F> Callback:
+# The action that a function returns, for a click that means a different action
+# from time to time. The function takes the game followed by Int arguments, and
+# returns an action of the game or an AnyGameAction. It is called to know
+# whether the click is legal, so it must leave the game as it is: the interface
+# applies the action.
+cls<Function F> ActionFrom:
     Bool unused
 
 cls<StringLiteral Title, Handlers...> Button:

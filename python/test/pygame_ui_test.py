@@ -14,7 +14,7 @@ pygame = pytest.importorskip("pygame")
 from rlc.pygame_ui import base
 from rlc.pygame_ui.base import (
     ActionList, Button, Cell, Column, Context, Grid, Label, Layers, Row, Scatter, Styled,
-    Theme, WithActionList, callback, dispatch, draw, hit, prepare, select, selected, window_size,
+    Theme, WithActionList, call, dispatch, draw, hit, prepare, select, selected, window_size,
 )
 
 
@@ -188,13 +188,15 @@ def test_select_toggles_and_selected_reads_it():
     assert selected(state, "unit") is None
 
 
-def test_callback_checks_the_precondition_before_calling():
+def test_call_checks_the_precondition_before_calling():
     calls = []
     module = SimpleNamespace(
         can_put=lambda game, x: x < 2, put=lambda game, x: calls.append((game, x)))
     state = SimpleNamespace(module=module, state="game")
-    assert callback(state, "put", 2) is None
-    callback(state, "put", 1)()
+    assert call(state, "put", 2) is None
+    assert call(state, "put", None) is None
+    assert calls == []
+    call(state, "put", 1)
     assert calls == [("game", 1)]
 
 
