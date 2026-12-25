@@ -2,25 +2,24 @@
 # RUN: FileCheck %s --check-prefix=CODE --input-file %t.py
 # RUN: rlc %s %stdlib/ui/canvas_entry.rl -i %stdlib --interpret=emit_ui -o %t.mjs
 # RUN: FileCheck %s --check-prefix=CANVAS --input-file %t.mjs
-# RUN: python %pyscript/export_tts.py %s --stdlib %stdlib --rlc rlc --name game --width 10 -o %t.out
-# RUN: python %pyscript/export_tts.py %s --stdlib %stdlib --rlc rlc --name game --width 10 -o %t.web --pictures-url https://example.com/game/
-# RUN: python %S/tts_test.py %pyscript %s %stdlib %t.out %t.web
+# RUN: rlc %s %stdlib/ui/tts_entry.rl -i %stdlib --interpret=emit_ui -o %t.json
+# RUN: python %S/tts_test.py %pyscript %s %stdlib %t.json
 # REQUIRES: has_pygame
 # UNSUPPORTED: interpret
 
 # The start of a game as a saved object of Tabletop Simulator: a board with
 # pieces over each other, one that has no place yet, a deck that nobody can
-# look at in the game, and a bag.
+# look at in the game, one without pictures, a bag, a text and a line.
 
 # CODE: class DeckValueDeckOf(DeckOf):
-# CODE-NEXT: file = "missing.png"
-# CODE-NEXT: item = (DeckValueLayers, "")
+# CODE-NEXT: file = "card back.png"
+# CODE-NEXT: item = (DeckValueNumberPictureOf, "number")
 # CODE: buttons = (1,)
 # CODE: class VectorBagOf(BagOf):
 # CODE-NEXT: title = "coins"
 
 # CANVAS: class DeckValueDeckOf extends DeckOf {
-# CANVAS-NEXT: static file = "missing.png";
+# CANVAS-NEXT: static file = "card back.png";
 # CANVAS: class VectorBagOf extends BagOf {
 # CANVAS-NEXT: static title = "coins";
 
@@ -75,6 +74,19 @@ fun coins(Game game) -> Vector<Int>:
     values.append(5)
     return values
 
+fun goal(Game game) -> String:
+    return "stop"s
+
+fun border(Game game, Int viewer) -> Vector<Pixel>:
+    let corners : Vector<Pixel>
+    let corner : Pixel
+    corners.append(corner)
+    corner.x = 10
+    corners.append(corner)
+    corner.y = 10
+    corners.append(corner)
+    return corners
+
 using Coin = Layers<Filled<Rectangle{width: 20, height: 20, color: yellow}>, Label<Text{}>>
 
 map to_scene:
@@ -83,11 +95,17 @@ map to_scene:
             Filled<Rectangle{width: 384, height: 184, color: green}>,
             Field<"units", PlacedAt<unit_at, StackAtPoint, Ring<Circle{radius: 15, color: red}>>>
         >,
-        Field<"deck", Field<"value", DeckOf<"missing.png">>>,
+        Field<"deck", Field<"value", DeckOf<"card back.png">>>,
         Computed<coins, BagOf<"coins", Coin>>,
+        Computed<coins, DeckOf<"", Coin>>,
+        Titled<"to \"win\" ", Computed<goal, Label<Text{suffix: "!"}>>>,
+        Polygon<border, Stroke{width: 2, color: blue}>,
         ActionButtons<GameStop>
     >
-    Card -> Layers<Filled<Rectangle{width: 60, height: 90, color: white}>, Field<"number">>
+    Card -> Field<"number", PictureOf<"cards/{}.png", 60, 90>>
+
+map to_tabletop:
+    Game -> Tabletop<"https://example.com/game/", 10>
 
 map simulation_events:
     Game.deck.value -> OnClick<GameDrawCard>

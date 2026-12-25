@@ -965,27 +965,30 @@ page in headless Chromium.
 
 ## Tabletop Simulator
 
-`rlc-tts` writes the start of a game as a saved object of Tabletop
-Simulator: the board and the pieces, which people move by hand. There are no
-scripts, so nothing checks the rules.
+`rlc` can write the start of a game as a saved object of Tabletop Simulator:
+the board and the pieces, which people move by hand. There are no scripts, so
+nothing checks the rules.
 
 ```bash
-rlc-tts game_ui.rl -o "Documents/My Games/Tabletop Simulator/Saves/Saved Objects"
+rlc $PWD/game_ui.rl stdlib/ui/tts_entry.rl -i stdlib --interpret=emit_ui -o game.json
 ```
 
-This writes `game_ui.json`, its preview `game_ui.png` and the pictures in
-`game_ui_pictures`. In the game it is under Objects > Saved Objects. It is
-drawn with pygame from the same scene as the window:
+Put `game.json` in `Tabletop Simulator/Saves/Saved Objects`, and it is in the
+game under Objects > Saved Objects. It is the state after the action `play`
+starts, and what the same scene shows in a window, made of flat tiles:
 
-* what the interface draws is the picture of the board, a tile that stays in
-  its place;
-* each element of a `Placed`, a `PlacedAt` or a `Scatter` is a flat tile,
-  round for a `Ring` or a `Disc`. A tile that is drawn over others lies on
-  them;
+* what is drawn later lies on what is under it. The board is locked;
+* the elements of a `Placed`, a `PlacedAt` or a `Scatter` are pieces that can
+  be moved. What lies on a piece follows it, and its texts become its name;
 * an element that has no place yet, because the precondition of its function
-  does not hold, is put beside the board;
-* `DeckOf` is a deck and `BagOf` a bag, with the elements in it;
-* buttons, action spots and tooltips are left out.
+  does not hold, is beside the board;
+* `DeckOf` is a deck face down and `BagOf` a bag, with the elements in it. A
+  card needs a picture for its face and for its back, and otherwise the deck
+  is a bag too;
+* pictures are tiles, rectangles are blocks, filled circles are checkers, and
+  other lines are drawn on the table. A `Polygon` is not filled;
+* buttons, action spots, tooltips and animations are left out, and so are
+  labels with a `method`. Use a `Computed` for those.
 
 ```rl
 map to_scene:
@@ -994,6 +997,9 @@ map to_scene:
         Field<"deck", Field<"value", DeckOf<"back.png", PictureOf<"cards/{}.png", 120, 190>>>>,
         Computed<spare_tokens, BagOf<"tokens", Ring<Circle{radius: 12, color: red}>>>
     >
+
+map to_tabletop:
+    Game -> Tabletop<"https://example.com/my_game/", 30>
 ```
 
 In the window and in the browser both kinds only show how many elements there
@@ -1001,13 +1007,15 @@ are, so a deck that is `Hidden` can be shown with them. In Tabletop Simulator
 the cards have their faces, also those that nobody sees in the game, and are
 in the order of the game: shuffle the deck before playing.
 
+`to_tabletop` gives the address of the directory with the pictures, and the
+longer side of the board in units of Tabletop Simulator. Without it the board
+is 20 units long and the pictures are read from the directory of `game_ui.rl`,
+which only works on that computer, and only if `rlc` is given its whole path,
+as above. "Upload All" in the Cloud Manager of Tabletop Simulator then shares
+them with others.
+
 The state of the game may not have all of its pieces at the start. A function
 used with `Computed` can return a vector of the others, as `spare_tokens`
 does above. Since texts such as the current player would stay on the board
 as they are at the start, a game can have another file with the `to_scene` for
 the table, next to that for the window.
-
-`--width` is the longer side of the board, in units of Tabletop Simulator.
-The file refers to the pictures where they were written, which only that
-computer has. Others see them after "Upload All" in the Cloud Manager of
-Tabletop Simulator, or with `--pictures-url`, the address where you put them.

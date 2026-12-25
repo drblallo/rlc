@@ -29,10 +29,16 @@ the program `ffmpeg`. See [the interface](docs/pygame_ui.md#run-a-game).
 
 ## Tabletop Simulator
 
-`rlc-tts game_ui.rl` writes the board and the pieces of a game as a saved object
-of Tabletop Simulator, to play by hand. The kinds `DeckOf` and `BagOf` say what
-is a deck and what is a bag. See
+`rlc --interpret` with `stdlib/ui/tts_entry.rl` writes the board and the pieces
+of a game as a saved object of Tabletop Simulator, to play by hand. The kinds
+`DeckOf` and `BagOf` say what is a deck and what is a bag. See
 [the interface](docs/pygame_ui.md#tabletop-simulator).
+
+## Function parameters
+
+A template can call the function given to a `Function` parameter `F`, as in
+`F(value)`, and check its precondition with `can F(value)`. See
+[Function references](docs/value_template_arguments.md#function-references).
 
 ## Traces of actions
 

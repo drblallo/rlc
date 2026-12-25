@@ -159,5 +159,17 @@ fun<Function F> handler_name(Handler<F> handler) -> StringLiteral:
 The function name contributes to the identity of the specialization.
 Compile-time code can inspect `function_inputs(F)` in declaration order
 and `function_result(F)` for the return type. The reference supplies
-metadata for generation and has no runtime storage. Direct calls through
-an unconstrained F are unsupported.
+metadata for generation and has no runtime storage.
+
+A template can call F, and check its precondition. The type of the result is
+`function_result(F)`. The arguments are checked when the template is
+instantiated, in the branches that are kept for that function. F must return
+a value.
+
+```rl
+fun<Function F> run(Handler<F> handler, Int value) -> Int:
+    if can F(value):
+        let result : function_result(F)
+        result = F(value)
+    return 0
+```

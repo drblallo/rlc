@@ -1,10 +1,8 @@
-"""Checks the saved objects that rlc-tts wrote for tts.rl."""
+"""Checks the saved object that stdlib/ui/tts.rl wrote for tts.rl."""
 import json
 import os
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
-from urllib.request import url2pathname
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 sys.path.insert(0, sys.argv[1])
@@ -14,28 +12,22 @@ from command_line import load_program_from_args, make_rlc_argparse
 from play_ui import build_ui
 from rlc.pygame_ui import Context, Theme, dispatch, draw, window_size
 
-source, stdlib, local, web = sys.argv[2:]
-text = Path(local, "game.json").read_text(encoding="utf-8")
-objects = json.loads(text)["ObjectStates"]
-board, first, second, deck, bag, waiting = objects
+source, stdlib, written = sys.argv[2:]
+file = json.loads(Path(written).read_text(encoding="utf-8"))
+objects = file["ObjectStates"]
+table, board, first, second, waiting, deck, bag, plain, title, goal = objects
 
 
 def close(a, b):
-    return abs(a - b) < 1e-6
+    return abs(a - b) < 1e-4
 
 
-def load(url):
-    path = url2pathname(urlparse(url).path)
-    return pygame.image.load(path)
-
-
-def place(entry):
-    return entry["Transform"]["posX"], entry["Transform"]["posZ"]
+def at(entry, axis):
+    return entry["Transform"]["pos" + axis]
 
 
 def color(entry):
-    picture = load(entry["CustomImage"]["ImageURL"])
-    return picture.get_at(picture.get_rect().center)[:3]
+    return tuple(entry["ColorDiffuse"][channel] for channel in "rgb")
 
 
 # nothing is scripted
@@ -45,57 +37,57 @@ def scripts(entry):
         scripts(inner)
 
 
-scripts(json.loads(text))
+scripts(file)
 
-# the board is as wide as asked, stays where it is, and has no pieces on it
-assert board["Name"] == "Custom_Tile" and board["Locked"]
-assert close(board["Transform"]["scaleX"] * 2, 10)
-picture = load(board["CustomImage"]["ImageURL"])
-unit = 10 / picture.get_width()
-assert picture.get_at((8 + 50, 8 + 100))[:3] == pygame.Color("green")[:3]
-assert Path(local, "game.png").exists()
+# the table is as wide as asked, and what lies on it stays where it is
+assert table["Name"] == board["Name"] == "BlockSquare" and table["Locked"] and board["Locked"]
+assert table["Transform"]["scaleX"] == 10 and at(table, "X") == at(table, "Z") == 0
+assert color(board) == (0, 1, 0)
+unit = board["Transform"]["scaleX"] / 384
+assert close(board["Transform"]["scaleZ"], 184 * unit)
+left = at(board, "X") - 192 * unit
+top = at(board, "Z") + 92 * unit
 
-# the units lie on it, the second on the first
+# the units are at their pixels, the second over the first
 for i, piece in enumerate((first, second)):
-    assert piece["Name"] == "Custom_Tile" and not piece["Locked"]
-    assert piece["CustomImage"]["CustomTile"]["Type"] == 2
-    assert close(piece["Transform"]["scaleX"] * 2, 30 * unit)
-    x = (8 + 50 + 10 * i - picture.get_width() // 2) * unit
-    z = (picture.get_height() // 2 - 8 - 100) * unit
-    assert abs(place(piece)[0] - x) <= unit and abs(place(piece)[1] - z) <= unit
-    assert color(piece) == pygame.Color("red")[:3]
-thickness = board["CustomImage"]["CustomTile"]["Thickness"]
-heights = [entry["Transform"]["posY"] for entry in (board, first, second)]
-assert heights[0] + thickness < heights[1] and heights[1] + thickness < heights[2]
+    assert piece["Name"] == "Checker_white" and not piece["Locked"] and color(piece) == (1, 0, 0)
+    assert close(piece["Transform"]["scaleX"], 30 * unit)
+    assert close(at(piece, "X"), left + (50 + 10 * i) * unit) and close(at(piece, "Z"), top - 100 * unit)
+heights = [at(entry, "Y") for entry in (table, board, first, second)]
+assert all(low + 0.1 < high for low, high in zip(heights, heights[1:]))
 
 # that without a place is beside the board
-assert waiting["CustomImage"] == first["CustomImage"]
-assert place(waiting)[0] - 15 * unit > 5
+assert color(waiting) == (1, 0, 0) and at(waiting, "X") - 15 * unit > 5
 
-# the deck lies face down with every card, on two sheets
-assert deck["Name"] == "DeckCustom" and deck["Transform"]["rotZ"] == 180
-assert len(deck["DeckIDs"]) == 80 and sorted(deck["CustomDeck"]) == ["1", "2"]
-assert deck["DeckIDs"][:8] == [100, 100, 101, 101, 102, 102, 103, 104] and deck["DeckIDs"][-1] == 206
+# the deck lies face down with every card, and equal cards share a sheet
+assert deck["Name"] == "DeckCustom" and deck["Transform"]["rotZ"] == 180 and color(deck) == (1, 1, 1)
+assert deck["DeckIDs"][:8] == [100, 100, 200, 200, 300, 300, 400, 500]
+assert len(deck["DeckIDs"]) == 80 and len(deck["CustomDeck"]) == 77
 assert [card["CardID"] for card in deck["ContainedObjects"]] == deck["DeckIDs"]
-for sheet in deck["CustomDeck"].values():
-    faces = load(sheet["FaceURL"])
-    assert faces.get_size() == (sheet["NumWidth"] * 60, sheet["NumHeight"] * 90)
-    assert faces.get_at((55, 85))[:3] == (255, 255, 255)
-    assert load(sheet["BackURL"]).get_at((30, 45))[:3] == Theme().cell
+for card in deck["ContainedObjects"]:
+    number = str(card["CardID"] // 100)
+    assert card["CustomDeck"] == {number: deck["CustomDeck"][number]}
+assert deck["CustomDeck"]["77"] == {
+    "FaceURL": "https://example.com/game/cards/79.png",
+    "BackURL": "https://example.com/game/card%20back.png",
+    "NumWidth": 1, "NumHeight": 1, "BackIsHidden": True,
+}
 
-# the bag has the coins
-assert bag["Name"] == "Bag" and bag["Nickname"] == "coins"
-assert [entry["Name"] for entry in bag["ContainedObjects"]] == ["Custom_Tile"] * 2
-assert bag["ContainedObjects"][0]["CustomImage"] != bag["ContainedObjects"][1]["CustomImage"]
+# the bag has the coins, named after their texts, and so has the deck without
+# pictures
+assert bag["Name"] == plain["Name"] == "Bag" and bag["Nickname"] == "coins"
+for entry in (bag, plain):
+    assert [coin["Name"] for coin in entry["ContainedObjects"]] == ["BlockSquare"] * 2
+    assert [coin["Nickname"] for coin in entry["ContainedObjects"]] == ["1", "5"]
 
-ids = [entry["GUID"] for entry in objects + deck["ContainedObjects"] + bag["ContainedObjects"]]
+assert title["Text"]["Text"] == 'to "win" ' and goal["Text"]["Text"] == "stop!"
+line, = file["VectorLines"]
+assert line["loop"] and line["color"] == {"r": 0, "g": 0, "b": 1} and close(line["thickness"], 2 * unit)
+corners = [(corner["x"], corner["z"]) for corner in line["points3"]]
+assert close(corners[1][0] - corners[0][0], 10 * unit) and close(corners[1][1] - corners[2][1], 10 * unit)
+
+ids = [entry["GUID"] for outer in objects for entry in [outer] + outer.get("ContainedObjects", [])]
 assert len(set(ids)) == len(ids)
-
-# the same files at another address
-hosted = json.loads(Path(web, "game.json").read_text(encoding="utf-8"))["ObjectStates"]
-url = hosted[0]["CustomImage"]["ImageURL"]
-assert url.startswith("https://example.com/game/")
-assert Path(web, "game_pictures", url.rsplit("/", 1)[1]).exists()
 
 # in a window the deck is a pile with a number, which a click draws from
 args = make_rlc_argparse("test", description="tts test").parse_args([source, "--stdlib", stdlib, "--rlc", "rlc"])

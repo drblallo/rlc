@@ -210,6 +210,24 @@ namespace mlir::rlc
 			if (failed(lowerCheckedFields(builder, clone)))
 				compileTimeEvaluationFailed = true;
 			lowerIsOperations(clone, symbolTable);
+			// after the branches that are not taken for these types are gone, as
+			// they can call the function with other arguments
+			llvm::SmallVector<mlir::rlc::FunctionParameterOp, 2> parameters;
+			clone->walk([&](mlir::rlc::FunctionParameterOp parameter) {
+				parameters.push_back(parameter);
+			});
+			for (auto parameter : parameters)
+			{
+				auto fun = mlir::rlc::resolveFunctionParameter(
+						parameter, parameter.getParameter(), parameter.getType());
+				if (not fun)
+				{
+					compileTimeEvaluationFailed = true;
+					continue;
+				}
+				parameter.replaceAllUsesWith(fun.getResult());
+				parameter.erase();
+			}
 			lowerAssignOps(builder, clone);
 			lowerConstructOps(builder, clone);
 			lowerDestructors(destructorsCache, builder, clone);

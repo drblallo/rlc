@@ -682,6 +682,14 @@ namespace mlir::rlc
 	TypeExpressionOp resolveCompileTimeTypeArgument(
 			UnresolvedReference reference, ModuleBuilder& builder);
 
+	// Returns the function op stands for once its template is instantiated,
+	// with parameter the name it was given and signature the type of the call.
+	// Reports an error and returns nullptr if it cannot be called that way.
+	FunctionOp resolveFunctionParameter(
+			FunctionParameterOp op,
+			mlir::Type parameter,
+			mlir::FunctionType signature);
+
 	// Returns true if op is in a template function and mentions its template
 	// parameters, so that it can only be evaluated once they are known.
 	bool dependsOnTemplateParameters(mlir::Operation* op);

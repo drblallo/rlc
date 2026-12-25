@@ -2595,6 +2595,24 @@ def RLC_TemplateInstantiationOp : RLC_Dialect<"template_instantiation", [Declare
   }];
 }
 
+def RLC_FunctionParameterOp : RLC_Dialect<"function_parameter", [DeclareOpInterfaceMethods<CompileTimeEvaluable>, DeclareOpInterfaceMethods<TypeCheckable>, DeclareOpInterfaceMethods<Serializable>]> {
+  let summary = "the function given to a Function template parameter.";
+  let description = [{
+	The callee of a call to a Function template parameter. The arguments of
+	the type are those of the call and the result is function_result of the
+	parameter, so it is known once the template is instantiated, and that is
+	when the operation is replaced with the function.
+  }];
+
+  let arguments = (ins StrAttr:$name, TypeAttr:$parameter);
+
+  let results = (outs FunctionType:$result);
+
+  let assemblyFormat = [{
+	$name $parameter type($result) attr-dict 
+  }];
+}
+
 def RLC_NullOp : RLC_Dialect<"null"> {
 
   let results = (outs RLC_OwningPtrType:$result);

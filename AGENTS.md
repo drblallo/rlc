@@ -250,13 +250,23 @@ move.
 
 ## Tabletop Simulator
 
-`rlc-tts` (`python/export_tts.py`, `python/rlc/pygame_ui/tts.py`) writes the
-start of a game as a saved object, without scripts. The `Lifter` of a
-`Context` takes the pieces out of the frame while `base.py` draws the picture
-of the board. `DeckOf` and `BagOf` are kinds of both runtimes, which show only
-a count. Nothing was loaded in Tabletop Simulator yet: `TILE_SIDE`,
-`CARD_HEIGHT` and the rotation of 180 degrees are not documented by it, and
-must be checked there. The test is `tool/rlc/test/ui/tts`.
+`stdlib/ui/tts.rl` writes the start of a game as a saved object, without
+scripts, and `stdlib/ui/tts_entry.rl` is the entry for `rlc --interpret`. It
+walks the scene once, with a third copy of the layout rules of `base.py` and
+`base.mjs`: a change to a layout must reach it too. It only runs under the
+interpreter, which takes about 8 us to append a character, so each text is
+written once at the end of the output. Space Hulk, with 838 objects, takes
+about 3 s. Nothing was loaded in Tabletop Simulator yet: the constants
+`TABLETOP_*` and the rotations are not documented by it, and must be checked
+there. The test is `tool/rlc/test/ui/tts`.
+
+The generator calls the functions of the scene through their `Function`
+parameters. `F(value)` in a template is an `rlc.function_parameter` of type
+`function_result(F)`, which `InstantiateTemplatesPass.cpp` and the interpreter
+replace with the function (`resolveFunctionParameter`). A template that
+returns its own argument, as `fun<T> f(T value) -> String` does with
+`if value is String: return value`, frees it twice, interpreted and compiled.
+This was so before, and `tts.rl` copies the text instead.
 
 ## Windows
 

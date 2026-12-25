@@ -100,6 +100,20 @@ cls<Colors C> Theme:
 map to_theme:
     for<T> T -> Theme<Colors{}>
 
+# How ui.tts writes a game for Tabletop Simulator: the address of the directory
+# where the pictures are, and the length of the longer side of the board in its
+# units, which are about an inch.
+cls<StringLiteral Pictures, Int Width> Tabletop:
+    Bool unused
+
+# Without an address the pictures are read from the directory of the file with
+# the scene, which works on the computer where it was written:
+#
+#     map to_tabletop:
+#         Game -> Tabletop<"https://example.com/harbor/", 30>
+map to_tabletop:
+    for<T> T -> Tabletop<"", 20>
+
 # ---- showing one value
 
 # The text of a label: the shown value, or the result of calling its method
@@ -290,14 +304,14 @@ cls<Kinds...> List:
 # many there are. Without a file it has the color of the cells of the theme.
 # An empty pile takes no space. As in List, the face of a card is the kind of
 # the type of the elements, or the kind given after Back, as in
-# DeckOf<"back.png", PictureOf<"cards/{}.png", 120, 190>>. Only rlc-tts shows
-# the faces, which it makes the cards of a deck of Tabletop Simulator.
+# DeckOf<"back.png", PictureOf<"cards/{}.png", 120, 190>>. Only
+# ui.tts shows the faces, as the cards of a deck of Tabletop Simulator.
 cls<StringLiteral Back, Kinds...> DeckOf:
     Kinds children...
 
 # The elements of a vector or an array as pieces in a bag: its Title and how
 # many there are, as in BagOf<"tokens", Ring<Circle{radius: 12}>>. The pieces are
-# shown only by rlc-tts, which puts them in a bag of Tabletop Simulator.
+# shown only by ui.tts, which puts them in a bag of Tabletop Simulator.
 cls<StringLiteral Title, Kinds...> BagOf:
     Kinds children...
 

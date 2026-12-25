@@ -2259,6 +2259,78 @@ static mlir::LogicalResult maybeInstantiateAction(
 	return mlir::failure();
 }
 
+mlir::LogicalResult mlir::rlc::FunctionParameterOp::typeCheck(
+		mlir::rlc::ModuleBuilder &builder)
+{
+	return mlir::success();
+}
+
+mlir::rlc::FunctionOp mlir::rlc::resolveFunctionParameter(
+		mlir::rlc::FunctionParameterOp op,
+		mlir::Type parameter,
+		mlir::FunctionType signature)
+{
+	auto literal = mlir::cast<mlir::rlc::ValueLiteralType>(parameter);
+	auto name = mlir::cast<mlir::rlc::NameLiteralAttr>(literal.getValue())
+									.getName()
+									.getValue();
+	for (auto fun :
+			 op->getParentOfType<mlir::ModuleOp>().getOps<mlir::rlc::FunctionOp>())
+	{
+		if (fun.getIsMemberFunction() or fun.getUnmangledName() != name)
+			continue;
+		if (fun.getFunctionType().getNumResults() == 0)
+		{
+			mlir::emitError(op.getLoc())
+					<< name << " returns nothing, it cannot be called through "
+					<< op.getName();
+			return nullptr;
+		}
+		if (fun.getFunctionType().getInputs() == signature.getInputs())
+			return fun;
+		auto error = mlir::emitError(op.getLoc())
+								 << name << ", given as " << op.getName()
+								 << ", cannot be called with (";
+		llvm::interleaveComma(signature.getInputs(), error, [&](mlir::Type type) {
+			error << prettyType(type);
+		});
+		error << ")";
+		error.attachNote(fun.getLoc()) << "it is declared here";
+		return nullptr;
+	}
+	llvm_unreachable("a Function argument always names a function");
+}
+
+// If reference is a Function parameter of the template it is in, returns the
+// function it stands for when it is called with arguments.
+static mlir::Value functionParameterCallee(
+		mlir::rlc::UnresolvedReference reference,
+		mlir::ValueRange arguments,
+		mlir::rlc::ModuleBuilder &builder)
+{
+	auto *context = reference.getContext();
+	auto name = reference.getName();
+	if (not builder.getSymbolTable().get(name).empty())
+		return nullptr;
+	// not a type either, the caller reports the missing function
+	mlir::ScopedDiagnosticHandler silence(
+			context, [](mlir::Diagnostic &) { return mlir::success(); });
+	auto parameter = mlir::dyn_cast_or_null<mlir::rlc::TemplateParameterType>(
+			builder.getConverter().convertType(
+					mlir::rlc::ScalarUseType::get(context, name, 0, {})));
+	if (not parameter or not parameter.isValueParameter() or
+			not mlir::isa<mlir::FunctionType>(parameter.getValueType()))
+		return nullptr;
+	auto result = mlir::rlc::TypeCallType::get(
+			context, "function_result", { mlir::Type(parameter) }, nullptr);
+	return builder.getRewriter().create<mlir::rlc::FunctionParameterOp>(
+			reference.getLoc(),
+			mlir::FunctionType::get(
+					context, arguments.getTypes(), { mlir::Type(result) }),
+			name,
+			parameter);
+}
+
 mlir::LogicalResult mlir::rlc::CallOp::typeCheck(
 		mlir::rlc::ModuleBuilder &builder)
 {
@@ -2293,11 +2365,19 @@ mlir::LogicalResult mlir::rlc::CallOp::typeCheck(
 	if (unresolvedCallee)
 	{
 		rewriter.setInsertionPoint(getOperation());
-		newCall = builder.emitCall(
-				unresolvedCallee,
-				getIsMemberCall(),
-				unresolvedCallee.getName(),
-				getArgs());
+		mlir::Value parameter =
+				getIsMemberCall()
+						? nullptr
+						: functionParameterCallee(unresolvedCallee, getArgs(), builder);
+		if (parameter)
+			newCall = rewriter.create<mlir::rlc::CallOp>(
+					getLoc(), parameter, false, getArgs());
+		else
+			newCall = builder.emitCall(
+					unresolvedCallee,
+					getIsMemberCall(),
+					unresolvedCallee.getName(),
+					getArgs());
 		if (newCall == nullptr)
 			return mlir::failure();
 	}
