@@ -428,7 +428,7 @@ fun<G, Language L> snake_case(Emitter<G, L> out, String text) -> String:
         i = i + 1
     return result
 
-# The name of a type up to its template arguments: Cell for Cell<3, [...]>.
+# The name of a type up to its template arguments: Grid for Grid<3>.
 fun<G, Language L> short_name(Emitter<G, L> out, StringLiteral name) -> String:
     let text = s(name)
     let result = ""s

@@ -49,11 +49,16 @@ the same, but some names in the rules changed:
 | `Placed<x, y, StackAtPoint, widget>` | `Stacked<Placed<x, y, widget>>` |
 | `PlacedAt<at, EveryIndex, widget>` | `EveryIndex<PlacedAt<at, widget>>` |
 | `Portrait -> ClickTarget` in `map behaviours` | `fun is_clickable(Portrait kind)` |
-| `Cell<[Face{text: "X"}]>` | `Cell<[Style{text: "X"}]>` |
+| `Cell<[Face{}, Face{text: "X"}]>` | `Switch<Square<Style{}>, Square<Style{text: "X"}>>` |
 | `Style<Sizes{font: 20}, widget>` | `WithSizes<Sizes{font: 20}, widget>` |
 | `map button_face` | `map button_content` |
+| `Sizes{cell: 40}` | `Sizes{square: 40}` |
 | `Sizes{face: "map.ttf"}` | `Sizes{font_name: "map.ttf"}` |
 | `Index<"x">` | `for<X> Game.board[X] -> ...` |
+
+`Switch` can hold any widgets, not only squares, and it is an error if their number is
+not the number of values that the variable can have. In Python and JavaScript, the
+`cell_size` of a theme is `square_size`.
 
 `PassiveWidget` is gone. The modules `ui.python_classes` and
 `ui.javascript_classes` are now `ui.interface`, and `ui.scene_theme` is

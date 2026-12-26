@@ -188,7 +188,7 @@ The value may be shown by several widgets, one inside the other. The click goes 
 the first that can take it. If there is none, or more than one side by side, RLC
 reports an error at your rule. Use `WithEvents` to choose one.
 
-`Cell`, `Ring`, `Filled`, `Disc`, `PictureOf`, `Framed` and `Button` take clicks. To
+`Switch`, `Square`, `Ring`, `Filled`, `Disc`, `PictureOf`, `Framed` and `Button` take clicks. To
 let another widget take them, write a function `is_clickable` for it. Here
 `Portrait` is a widget named with `using`:
 

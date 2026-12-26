@@ -10,7 +10,11 @@ writes the interface. These rules are enough for tic-tac-toe:
 ```rl
 import ui.scene
 
-using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: blue}]>
+using Mark = Switch<
+    Square<Style{}>,
+    Square<Style{text: "X", color: red}>,
+    Square<Style{text: "O", color: blue}>
+>
 
 map to_scene:
     Game.board -> Grid2D

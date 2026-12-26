@@ -32,7 +32,7 @@ fun is_drawable(HealthBar kind):
     return
 ```
 
-**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`EveryIndex`](#everyindex), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Stacked`](#stacked), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`WithSizes`](#withsizes), [`Wrap`](#wrap).
+**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`EveryIndex`](#everyindex), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Square`](#square), [`Stacked`](#stacked), [`Switch`](#switch), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`WithSizes`](#withsizes), [`Wrap`](#wrap).
 
 ## Clickable
 
@@ -42,7 +42,7 @@ trait<T> Clickable:
 ```
 
 A widget that can take the clicks of a rule of `simulation_events`, such as
-`Cell` and `Button`. If the part of the game in the rule is drawn by several
+`Square` and `Button`. If the part of the game in the rule is drawn by several
 widgets, one inside of the other, the first of these takes the click.
 
 `Row`, `Label` and most of the others do not take clicks. Write this function
@@ -57,7 +57,7 @@ fun is_clickable(Score kind):
     return
 ```
 
-**Satisfied by:** [`Button`](#button), [`Cell`](#cell), [`Disc`](#disc), [`Filled`](#filled), [`Framed`](#framed), [`PictureOf`](#pictureof), [`Ring`](#ring).
+**Satisfied by:** [`Button`](#button), [`Disc`](#disc), [`Filled`](#filled), [`Framed`](#framed), [`PictureOf`](#pictureof), [`Ring`](#ring), [`Square`](#square), [`Switch`](#switch).
 
 ## Showing one variable
 
@@ -152,40 +152,31 @@ cls Style:
     Color color
 ```
 
-A text and a background color. It is one of the drawings that a `Cell` can
-show. Leave out what you do not need: `Style{}` is an empty square with the
-usual color.
+The text and the background color of a `Square`. Leave out what you do not
+need: `Style{}` is an empty square with the usual color.
 
 **Example:**
 
 ```rl
-using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
+map to_scene:
+    Game -> Row<Square<Style{text: "X", color: red}>, Field<"turn">>
 ```
 
-### Cell
+### Square
 
 ```rlc
-cls<Int Count, Style[Count] Styles> Cell
+cls<Style S> Square
 ```
 
-Draws a number of the game as a colored square. You write a `Style` for each
-number that the variable can be, and the number picks one of them.
-
-In the example, each square of `board` is a `BInt<0, 3>`, so it is 0, 1 or
-2. When it is 0 you see an empty square, when it is 1 a red X, and when it
-is 2 an O.
-
-The variable must be a `BInt` or an enum. The first style is for the
-smallest number, or for the first name of the enum. There is no need to
-write `Count`.
+Draws a colored square with a text in the middle. It is always the same, and
+shows no variable of the game. In a `Switch`, a variable chooses which square
+you see.
 
 **Example:**
 
 ```rl
-using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
-
 map to_scene:
-    Game.board[Int][Int] -> Mark
+    Game -> Row<Square<Style{text: "X", color: red}>, Field<"turn">>
 ```
 
 **Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
@@ -276,7 +267,7 @@ cls Rectangle:
 ```
 
 A rectangle, with its size in pixels. Without a color, it has the color of
-an empty cell.
+an empty `Square`.
 
 **Example:**
 
@@ -441,6 +432,37 @@ map to_scene:
 ```
 
 **Satisfies:** [`Drawable`](#drawable).
+
+### Switch
+
+```rlc
+cls<Drawable... Kinds> Switch:
+    Kinds children...
+```
+
+Shows one of its widgets. A variable of the game chooses which one.
+
+In the example, each square of `board` is a `BInt<0, 3>`, so it is 0, 1 or 2.
+When it is 0 you see the first widget, an empty square. When it is 1 you see the
+second, a red X, and when it is 2 the third, an O.
+
+The variable must be a `BInt` or an enum. Write one widget for each number that
+it can be, starting from the smallest, or for each name of the enum, in order.
+
+**Example:**
+
+```rl
+using Mark = Switch<
+    Square<Style{}>,
+    Square<Style{text: "X", color: red}>,
+    Square<Style{text: "O"}>
+>
+
+map to_scene:
+    Game.board[Int][Int] -> Mark
+```
+
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ### Computed
 
@@ -1012,7 +1034,7 @@ map to_scene:
         Field<"units">,
         Tooltip<"looked", ComputedFor<health_of, Label<Text{}>, Selected<"looked">>>
     >
-    Unit -> Field<"color", Cell<[Style{text: "R"}, Style{text: "B"}]>>
+    Unit -> Field<"color", Switch<Square<Style{text: "R"}>, Square<Style{text: "B"}>>>
 
 map simulation_events:
     for<I> Game.units[I] -> OnHover<Select<"looked">, I>

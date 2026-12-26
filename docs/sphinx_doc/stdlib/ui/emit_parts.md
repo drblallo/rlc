@@ -144,6 +144,12 @@ fun<G, Language L, V, C, P, Function F, K, Otherwise...> emit(
     V value,
     Cursor<C, P> cursor
 ) -> Emitted
+fun<G, Language L, V, C, P, Kinds...> emit(
+    Emitter<G, L> out,
+    Switch<Kinds...> widget,
+    V value,
+    Cursor<C, P> cursor
+) -> Emitted
 fun<G, Language L, V, C, P, K, Otherwise...> emit(
     Emitter<G, L> out,
     OwnerOnly<K, Otherwise...> widget,

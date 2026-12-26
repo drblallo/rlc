@@ -98,7 +98,7 @@
 <text x="90" y="643" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[2, 0, 1]</text>
 <rect x="442" y="702" width="270" height="118" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
 <circle cx="458" cy="718" r="10" fill="#1a7f37"/><text x="458" y="723" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
-<text x="476" y="723" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsCell(Cell)</text>
+<text x="476" y="723" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsSwitch(Switch)</text>
 <rect x="450" y="750" width="254" height="18" fill="#dbeafe" stroke="none" stroke-width="1" rx="3"/>
 <text x="454" y="745" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">self</text>
 <text x="514" y="745" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">indices: (0, 0)</text>
@@ -107,13 +107,13 @@
 <text x="454" y="781" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">ctx</text>
 <text x="514" y="781" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">targets: []</text>
 <path d="M442 791H712" stroke="#8a949e"/>
-<text x="454" y="810" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">draws an orange square with O</text>
+<text x="454" y="810" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">chooses the orange square with O</text>
 <rect x="102" y="735" width="112" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
 <text x="112" y="755" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">slots[0][0]</text>
 <text x="112" y="773" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">2</text>
 <rect x="442" y="832" width="270" height="118" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
 <circle cx="458" cy="848" r="10" fill="#1a7f37"/><text x="458" y="853" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
-<text x="476" y="853" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsCell(Cell)</text>
+<text x="476" y="853" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsSwitch(Switch)</text>
 <rect x="450" y="880" width="254" height="18" fill="#dbeafe" stroke="none" stroke-width="1" rx="3"/>
 <text x="454" y="875" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">self</text>
 <text x="514" y="875" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">indices: (0, 1)</text>
@@ -122,7 +122,7 @@
 <text x="454" y="911" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">ctx</text>
 <text x="514" y="911" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">targets: [square (0, 0)]</text>
 <path d="M442 921H712" stroke="#8a949e"/>
-<text x="454" y="940" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">draws an empty square</text>
+<text x="454" y="940" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">chooses the empty square</text>
 <rect x="102" y="865" width="112" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
 <text x="112" y="885" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">slots[0][1]</text>
 <text x="112" y="903" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">0</text>

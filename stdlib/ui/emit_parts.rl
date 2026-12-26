@@ -57,7 +57,7 @@ fun<G, Language L> add_pixels(Emitter<G, L> out, Vector<String> entries, StringL
 fun<G, Language L, V, C, P, Sizes S, K> emit(Emitter<G, L> out, WithSizes<S, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
     let made = widget_class(out, "WithSizes", "with_sizes")
     let entries : Vector<String>
-    add_pixels(out, entries, "cell_size", S.cell)
+    add_pixels(out, entries, "square_size", S.square)
     add_pixels(out, entries, "font_size", S.font)
     add_pixels(out, entries, "gap", S.gap)
     if s(S.font_name) != "":
@@ -124,6 +124,22 @@ fun<G, Language L, V, C, P, Function F, K, Otherwise...> emit(Emitter<G, L> out,
     let asked : Call<F>
     add_function(out, made, value, asked)
     add_one_or_other(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Kinds...> emit(Emitter<G, L> out, Switch<Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Switch", "switch")
+    let children = widgets_in(out, widget, value, cursor)
+    let range = value_range(value)
+    if !range.bounded:
+        error_at(out.scene_location, "Switch needs a BInt or an enum to choose a widget, not "s + s(type_name(V)))
+    if children.size() != range.high - range.low:
+        let widgets = " widgets"s
+        if children.size() == 1:
+            widgets = " widget"s
+        error_at(out.scene_location, "this Switch has "s + to_string(children.size()) + widgets + ", but "s + s(type_name(V)) + " has "s + to_string(range.high - range.low) + " values"s)
+    add_children(out, made, children)
+    if range.low != 0:
+        add_field(out, made, "first", to_string(range.low))
     return made
 
 fun<G, Language L, V, C, P, K, Otherwise...> emit(Emitter<G, L> out, OwnerOnly<K, Otherwise...> widget, V value, Cursor<C, P> cursor) -> Emitted:

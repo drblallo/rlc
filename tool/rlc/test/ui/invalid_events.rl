@@ -19,6 +19,8 @@
 # RUN: not rlc %t/element.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=ELEMENT
 # RUN: not rlc %t/hover.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=HOVER
 # RUN: not rlc %t/index.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=INDEX
+# RUN: not rlc %t/switch.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=SWITCH
+# RUN: not rlc %t/switch_int.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=SWITCH-INT
 # RUN: not rlc %t/stacked.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=STACKED
 # UNSUPPORTED: interpret
 
@@ -45,6 +47,8 @@
 # HOVER: hover.rl:3:5: error: GamePick is not a Select, so it cannot be an argument of OnHover
 # INDEX: index.rl:5:5: error: Position is not a PathIndex, so it cannot be an argument of Get
 # STACKED: stacked.rl:3:5: error: Label<Text{}> is not a Placement, so it cannot be an argument of Stacked
+# SWITCH: error: this Switch has 1 widget, but BInt<0, 2> has 2 values
+# SWITCH-INT: error: Switch needs a BInt or an enum to choose a widget, not Int
 
 #--- base.rl
 import ui.scene
@@ -199,3 +203,17 @@ map to_scene:
 import base
 map to_scene:
     Int[3] -> Stacked<Item>
+
+#--- switch.rl
+import ui.scene
+@classes
+act play() -> Game:
+    frm few : BInt<0, 2>
+    act pick(Int position)
+map to_scene:
+    Game -> Field<"few", Switch<Caption<"zero">>>
+
+#--- switch_int.rl
+import base
+map to_scene:
+    Game -> Field<"values", List<Switch<Caption<"zero">>>>

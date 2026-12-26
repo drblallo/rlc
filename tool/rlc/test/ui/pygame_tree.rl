@@ -16,18 +16,18 @@ enum Side:
     left
     right
 
-using Slot = Cell<[
-    Style{},
-    Style{text: "X", color: red},
-    Style{text: "O", color: Rgb{120, 150, 230}}
-]>
+using Slot = Switch<
+    Square<Style{}>,
+    Square<Style{text: "X", color: red}>,
+    Square<Style{text: "O", color: Rgb{120, 150, 230}}>
+>
 
 map to_scene:
     BInt<0, 3> -> Slot
-    BInt<0, 3>[4] -> WithSizes<Sizes{cell: 40, gap: 0}, Grid<2>>
+    BInt<0, 3>[4] -> WithSizes<Sizes{square: 40, gap: 0}, Grid<2>>
     Board -> Column<Label<Text{prefix: "player ", method: "player"}>, Row<Field<"slots">, Field<"turn">>>
-    Side -> Cell<[Style{text: "<"}, Style{text: ">", color: gray}]>
-    BInt<1, 3> -> Cell<[Style{text: "1"}, Style{text: "2"}]>
+    Side -> Switch<Square<Style{text: "<"}>, Square<Style{text: ">", color: gray}>>
+    BInt<1, 3> -> Switch<Square<Style{text: "1"}>, Square<Style{text: "2"}>>
 
 @classes
 act play() -> Game:
@@ -47,8 +47,8 @@ fun show() -> Int:
     # TREE-NEXT: {{^}}        Label<Text{prefix: "player ", method: "player"}>,
     # TREE-NEXT: {{^}}        Row<Field<"slots">, Field<"turn">>
     # TREE-NEXT: {{^}}    >,
-    # TREE-NEXT: {{^}}    Cell<2, [Style{text: "<"}, Style{text: ">", color: gray}]>,
-    # TREE-NEXT: {{^}}    Cell<2, [Style{text: "1"}, Style{text: "2"}]>,
+    # TREE-NEXT: {{^}}    Switch<Square<Style{text: "<"}>, Square<Style{text: ">", color: gray}>>,
+    # TREE-NEXT: {{^}}    Switch<Square<Style{text: "1"}>, Square<Style{text: "2"}>>,
     # TREE-NEXT: {{^}}    Label<Text{}>,
     # TREE-NEXT: {{^}}    Label<Text{}>
     # TREE-NEXT: {{^}}>
@@ -59,14 +59,23 @@ fun show() -> Int:
 # CHECK-LABEL: class BoardLabel(Label):
 # CHECK-NEXT: def text(self, value):
 # CHECK-NEXT: return "player " + as_text(value.player())
-# CHECK-LABEL: class BoardSlotsCell(Cell):
-# CHECK-NEXT: styles = [("", None), ("X", "red"), ("O", (120, 150, 230))]
+# CHECK-LABEL: class BoardSlotsSquare(Square):
+# CHECK-NEXT: text = "X"
+# CHECK-NEXT: color = "red"
+# CHECK-LABEL: class BoardSlotsSquare2(Square):
+# CHECK-NEXT: text = "O"
+# CHECK-NEXT: color = (120, 150, 230)
+# CHECK-LABEL: class BoardSlotsSwitch(Switch):
+# CHECK-NEXT: children = [
+# CHECK-NEXT: ("square", Square, ""),
+# CHECK-NEXT: ("square_1", BoardSlotsSquare, ""),
+# CHECK-NEXT: ("square_2", BoardSlotsSquare2, ""),
 # CHECK-LABEL: class BoardSlotsGrid(Grid):
 # CHECK-NEXT: columns = 2
 # CHECK-NEXT: count = 4
-# CHECK-NEXT: item = (BoardSlotsCell, "")
+# CHECK-NEXT: item = (BoardSlotsSwitch, "")
 # CHECK-LABEL: class BoardSlotsWithSizes(WithSizes):
-# CHECK-NEXT: style = dict(cell_size=40, gap=0)
+# CHECK-NEXT: style = dict(square_size=40, gap=0)
 # CHECK-LABEL: class BoardRow(Row):
 # CHECK-NEXT: children = [
 # CHECK-NEXT: ("slots", BoardSlotsWithSizes, "slots"),
@@ -75,10 +84,13 @@ fun show() -> Int:
 # CHECK-NEXT: children = [
 # CHECK-NEXT: ("label", BoardLabel, ""),
 # CHECK-NEXT: ("row", BoardRow, ""),
-# CHECK-LABEL: class SideCell(Cell):
-# CHECK-NEXT: styles = [("<", None), (">", "gray")]
-# CHECK-LABEL: class LevelCell(Cell):
-# CHECK-NEXT: styles = [("1", None), ("2", None)]
+# CHECK-LABEL: class SideSwitch(Switch):
+# CHECK-NEXT: children = [
+# CHECK-LABEL: class LevelSwitch(Switch):
+# CHECK-NEXT: children = [
+# CHECK-NEXT: ("square", LevelSquare, ""),
+# CHECK-NEXT: ("square_1", LevelSquare2, ""),
+# CHECK-NEXT: ]
 # CHECK-NEXT: first = 1
 # CHECK-LABEL: class ScoreTitled(Titled):
 # CHECK-NEXT: title = "score: "

@@ -15,7 +15,7 @@ fun mark_tile(Game game, Int row, Int col) -> AnyGameAction:
     chosen = mark
     return chosen
 
-using Tile = Cell<[Style{}, Style{"X"}, Style{"O"}]>
+using Tile = Switch<Square<Style{}>, Square<Style{"X"}>, Square<Style{"O"}>>
 
 map to_scene:
     Game -> Field<"board">

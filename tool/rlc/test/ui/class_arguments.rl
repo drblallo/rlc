@@ -80,7 +80,7 @@ fun spot_at(Game game, Int x, Int y) -> Pixel:
     pixel.y = 12 + (70 * y)
     return pixel
 
-using Marks = Cell<[Style{text: "0"}, Style{text: "1"}, Style{text: "2"}]>
+using Marks = Switch<Square<Style{text: "0"}>, Square<Style{text: "1"}>, Square<Style{text: "2"}>>
 
 map argument:
     UnitID -> Selected<"unit">
@@ -116,7 +116,7 @@ map simulation_events:
     for<X, Y> Game.squares[Y][X] -> FirstLegal<OnClick<GameMoveTo, X, Y>, OnClick<GameDeployAt, X, Y>>
     for<U, M> Game.units[U].models[M] -> OnClick<GameHit, U, M>
 
-# CHECK-LABEL: class SquaresCell(Cell):
+# CHECK-LABEL: class SquaresSwitch(Switch):
 # CHECK: buttons = (1,)
 # CHECK: def click0(self, state, button):
 # CHECK: where_x = self.indices[1]

@@ -2,7 +2,7 @@
 
 The generated module declares one class for each distinct widget of the
 scene of a game. Those classes say what they show: their children and the
-fields each child receives, the text of a label, the faces of a cell, and
+fields each child receives, the text of a label, the color of a square, and
 which action a click builds. This module only provides what does not depend
 on the game: building the children, the geometry of the layouts, drawing,
 and delivering clicks.
@@ -29,7 +29,7 @@ class Theme:
     text: tuple = (20, 20, 20)
     background: tuple = (250, 250, 250)
     cell: tuple = (220, 220, 220)
-    cell_size: int = 64
+    square_size: int = 64
     gap: int = 6
     padding: int = 8
     active: tuple = (0, 125, 96)
@@ -404,25 +404,21 @@ class EnumLabel(Label):
         return self.names[as_number(value)]
 
 
-class Cell(Node):
-    """A square showing the (text, color) pair of styles at the value minus
-    first, where color is a pygame color name, an (r, g, b) tuple or None
-    for the theme."""
+class Square(Node):
+    """A square with text in the middle, where color is a pygame color name, an
+    (r, g, b) tuple or None for the theme."""
 
-    styles = []
-    first = 0
-
-    def style(self, value):
-        return self.styles[as_number(value) - self.first]
+    text = ""
+    color = None
 
     def measure(self, value, ctx):
-        return (ctx.theme.cell_size, ctx.theme.cell_size)
+        return (ctx.theme.square_size, ctx.theme.square_size)
 
     def draw(self, surface, value, ctx):
-        text, color = self.style(value)
-        surface.fill(pygame.Color(color) if color else ctx.theme.cell, self.rect)
-        image = ctx.render(text)
-        surface.blit(image, image.get_rect(center=self.rect.center))
+        surface.fill(self.color or ctx.theme.cell, self.rect)
+        if self.text:
+            image = ctx.render(self.text)
+            surface.blit(image, image.get_rect(center=self.rect.center))
 
 
 class Unseen(Node):
@@ -687,6 +683,18 @@ class When(Layers):
     def parts(self, value, ctx):
         chosen = 0 if self.ask(value, ctx) else 1
         return [(node, read(value)) for node, read in self.nodes[chosen:chosen + 1]]
+
+
+class Switch(Layers):
+    """The child at the position of the value, a number or the member of an
+    enum. The first child is for the number first."""
+
+    first = 0
+    hides = True
+
+    def parts(self, value, ctx):
+        node, read = self.nodes[as_number(value) - self.first]
+        return [(node, read(value))]
 
 
 class Computed(When):
@@ -1193,8 +1201,8 @@ class Scatter(Elements, Layout):
 
     def measure(self, value, ctx):
         super().measure(value, ctx)
-        self.pitch = ctx.theme.cell_size + ctx.theme.gap
-        self.side = ctx.theme.cell_size
+        self.pitch = ctx.theme.square_size + ctx.theme.gap
+        self.side = ctx.theme.square_size
         self.at = [(as_number(getattr(e, self.x)), as_number(getattr(e, self.y)))
                    for e in items(value)]
         return (0, 0)

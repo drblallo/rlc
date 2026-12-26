@@ -8,7 +8,7 @@
 import tic_tac_toe
 import ui.inspect
 
-using Mark = Cell<[Style{}, Style{"X"}, Style{"O"}]>
+using Mark = Switch<Square<Style{}>, Square<Style{"X"}>, Square<Style{"O"}>>
 
 map to_scene:
     Game -> Field<"board">
@@ -20,7 +20,7 @@ map to_scene:
 map simulation_events:
     for<I> Game.board.slots[I][Int] -> OnClick<GameMark, I, Constant<0>>
 
-# CHECK-LABEL: class BoardSlotsCell(Cell):
+# CHECK-LABEL: class BoardSlotsSwitch(Switch):
 # CHECK: x = self.indices[0]
 # CHECK: y = 0
 # CHECK: action = state.module.GameMark()

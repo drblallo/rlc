@@ -13,7 +13,7 @@ pygame = pytest.importorskip("pygame")
 
 from rlc.pygame_ui import base
 from rlc.pygame_ui.base import (
-    ActionList, Button, Cell, Column, Context, Grid, Label, Layers, Row, Scatter, WithSizes,
+    ActionList, Button, Column, Context, Grid, Label, Layers, Row, Scatter, Square, Switch, WithSizes,
     Theme, WithActionList, call, dispatch, draw, hit, prepare, select, selected, window_size,
 )
 
@@ -22,7 +22,7 @@ from rlc.pygame_ui.base import (
 def ctx():
     pygame.display.init()
     pygame.font.init()
-    yield Context(Theme(cell_size=10, gap=2, padding=0))
+    yield Context(Theme(square_size=10, gap=2, padding=0))
     pygame.quit()
 
 
@@ -50,19 +50,24 @@ def frame(root, value, ctx, state=None):
     return surface
 
 
-class Square(Cell):
-    styles = [("", None), ("X", "red"), ("O", (0, 0, 255))]
+class Cross(Square):
+    text = "X"
+    color = "red"
+
+
+class Mark(Switch):
+    children = [("square", Square, ""), ("square_1", Cross, "")]
 
 
 class Squares(Grid):
     columns = 2
     count = 4
-    item = (Square, "")
+    item = (Mark, "")
 
 
-def test_grid_places_cells_in_rows(ctx):
+def test_grid_places_squares_in_rows(ctx):
     grid = Squares(())
-    frame(grid, [0, 1, 2, 0], ctx)
+    frame(grid, [0, 1, 1, 0], ctx)
     assert [tuple(item.rect) for item in grid.items] == [
         (0, 0, 10, 10), (12, 0, 10, 10), (0, 12, 10, 10), (12, 12, 10, 10)]
 
@@ -88,17 +93,17 @@ def test_column_and_row_stack_their_children_with_their_fields(ctx):
         assert second[axis] == first[axis] + first.size[axis] + 2
 
 
-def test_cell_styles_are_indexed_by_the_value_minus_first():
-    class Dice(Cell):
-        styles = [("1", None), ("2", None)]
+def test_switch_shows_the_child_of_the_value_minus_first(ctx):
+    class Dice(Mark):
         first = 1
 
-    assert Square(()).style(2) == ("O", (0, 0, 255))
-    assert Dice(()).style(2) == ("2", None)
+    for widget, value, name in ((Mark(()), 0, "square"), (Mark(()), 1, "square_1"), (Dice(()), 2, "square_1")):
+        frame(widget, value, ctx)
+        assert [child for child, _ in widget.shown] == [getattr(widget, name)]
 
 
-class Piece(Cell):
-    styles = [("P", None)]
+class Piece(Square):
+    text = "P"
     buttons = (1, 3)
 
     def action(self, state, button):
@@ -169,12 +174,12 @@ def test_dispatch_applies_only_legal_clicks(ctx):
 
 def test_styled_changes_the_sizes_of_its_children(ctx):
     class Big(WithSizes):
-        style = dict(cell_size=20, gap=0)
+        style = dict(square_size=20, gap=0)
         children = [("grid", Squares, "")]
 
     root = Big(())
     assert root.measure([0, 0, 0, 0], ctx) == (40, 40)
-    assert ctx.theme.cell_size == 10
+    assert ctx.theme.square_size == 10
 
 
 def test_select_toggles_and_selected_reads_it():

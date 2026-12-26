@@ -94,8 +94,8 @@ How thick a text is. `theme` is the usual thickness.
 
 ```rlc
 cls Sizes:
-    # the side of a cell
-    Size cell
+    # the side of a `Square`
+    Size square
     # the height of a text
     Size font
     # the space between widgets
@@ -127,7 +127,7 @@ cls Colors:
     # behind everything
     Color background
     Color text
-    # the background of buttons and cells
+    # the background of buttons, and of squares without a color
     Color button
     # the border of what you can click
     Color active

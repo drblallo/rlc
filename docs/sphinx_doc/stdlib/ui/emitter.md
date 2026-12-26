@@ -446,7 +446,7 @@ end_move for "End move"
 fun<G, Language L> short_name(Emitter<G, L> out, StringLiteral name) -> String
 ```
 
-The name of a type up to its template arguments: Cell for Cell\<3, \[...\]>.
+The name of a type up to its template arguments: Grid for Grid\<3>.
 
 ```rlc
 fun<G, Language L> joined(Emitter<G, L> out, String first, String second) -> String

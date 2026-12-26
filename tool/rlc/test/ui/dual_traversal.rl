@@ -7,7 +7,7 @@
 import tic_tac_toe
 import ui.scene
 
-using Mark = Cell<[Style{}, Style{text: "X"}, Style{text: "O"}]>
+using Mark = Switch<Square<Style{}>, Square<Style{text: "X"}>, Square<Style{text: "O"}>>
 
 # The positions of the row and of the column around a cell.
 using Row0 = PathIndex<Int, 0>
@@ -23,7 +23,7 @@ map simulation_events:
     Board -> OnClick<GameMark, Column1, Row0>
     BInt<0, 3> -> OnRightClick<GameMark, Row0, Column1>
 
-# CHECK-LABEL: class BoardSlotsCell(Cell):
+# CHECK-LABEL: class BoardSlotsSwitch(Switch):
 # CHECK: buttons = (3, 1)
 # CHECK: if button == 3:
 # CHECK-NEXT: x = self.indices[0]

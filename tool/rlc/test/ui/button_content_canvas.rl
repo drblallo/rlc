@@ -2,7 +2,7 @@
 # RUN: FileCheck %s --check-prefix=CODE --input-file %t.mjs
 # RUN: node --check %t.mjs
 # RUN: %wasm_build %S/button_content.rl %t.out %stdlib/learn.rl
-# RUN: %canvas_drive %t.out %t.mjs %stdlib/ui/canvas/base.mjs --click DrawCupsButton,1 --print "ui.game.last.value" --print "[...ui.ctx.pictures.loaded.keys()].sort()" --click SlotsCell:2,1 --click SwapSpot:0,1 --print "ui.game.slots.at(2).value" --random 60 | FileCheck %s
+# RUN: %canvas_drive %t.out %t.mjs %stdlib/ui/canvas/base.mjs --click DrawCupsButton,1 --print "ui.game.last.value" --print "[...ui.ctx.pictures.loaded.keys()].sort()" --click SlotsSwitch:2,1 --click SwapSpot:0,1 --print "ui.game.slots.at(2).value" --random 60 | FileCheck %s
 # REQUIRES: has_wasm, has_playwright
 # UNSUPPORTED: interpret
 
@@ -20,12 +20,12 @@
 # CHECK-NEXT: DrawCupsButton 1
 # CHECK-NEXT: RestButton 1
 # CHECK-NEXT: ShoutYesButton 1
-# CHECK-NEXT: SlotsCell 3
+# CHECK-NEXT: SlotsSwitch 3
 # CHECK-NEXT: legal 6
 # CHECK-NEXT: click DrawCupsButton {{[0-9]+}} 1: changed
 # CHECK-NEXT: ui.game.last.value = 1
 # CHECK-NEXT: = cards/coins.png,cards/cups.png
-# CHECK-NEXT: click SlotsCell {{[0-9]+}} 1: changed
+# CHECK-NEXT: click SlotsSwitch {{[0-9]+}} 1: changed
 # CHECK-NEXT: click SwapSpot {{[0-9]+}} 1: changed
 # CHECK-NEXT: ui.game.slots.at(2).value = 0
 # CHECK-NOT: FAIL

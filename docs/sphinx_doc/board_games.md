@@ -104,7 +104,7 @@ Create `board.rl` in the same folder. `import battleship` brings in your rules. 
 
 `Field` selects a field from the game. For example, `Field<"shots", Shots>` passes the bounded integer to `Shots`, which displays its number after the prefix.
 
-The first map, `to_scene`, stacks two counters and a grid in a column. Each `Square` chooses a style using the number stored in the board. A question mark means unexplored, a blue dot means water and a red X means a hit.
+The first map, `to_scene`, stacks two counters and a grid in a column. Each square of the board is drawn with `Tile`, a `Switch`, which chooses one of its three widgets by the number in that square. A question mark means unexplored, a blue dot means water and a red X means a hit.
 
 The second map, `simulation_events`, connects each square to `fire`. Notice the order. The board stores `[Y][X]`, but the action expects column first, so the click sends `X, Y`. All nine squares share this one rule.
 

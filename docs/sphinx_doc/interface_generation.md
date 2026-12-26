@@ -60,8 +60,12 @@ while True:
 RLC writes classes instead of functions. This is `draw_square` in `ui.py`:
 
 ```python
-class BoardSlotsCell(Cell):
-    styles = [("", None), ("X", "red"), ("O", "orange")]
+class BoardSlotsSwitch(Switch):
+    children = [
+        ("square", Square, ""),              # drawn when the slot is 0
+        ("square_1", BoardSlotsSquare, ""),  # 1: a red X
+        ("square_2", BoardSlotsSquare2, ""), # 2: an orange O
+    ]
 
     def action(self, state, button):
         row, column = self.indices
@@ -71,8 +75,17 @@ class BoardSlotsCell(Cell):
         return move
 ```
 
-This one is shortened a little. The code that fills the square and writes the text is
-missing because it is the same in every game. It is in the base class, `Cell`.
+Each of its three squares is a class too. This is the red X:
+
+```python
+class BoardSlotsSquare(Square):
+    text = "X"
+    color = "red"
+```
+
+They are shortened a little. The code that fills the square and writes the text is
+missing because it is the same in every game. It is in the base class, `Square`. The
+code that chooses the square is in `Switch`.
 
 And this is `draw_board`:
 
@@ -95,7 +108,7 @@ These are all the classes, and what each one draws:
 | `draw_text(...)` | `BoardLabel` |
 | `for row` | `BoardSlotsGrid2D` |
 | `for column` | `BoardSlotsGrid` |
-| `draw_square` | `BoardSlotsCell` |
+| `draw_square` | `BoardSlotsSwitch` |
 
 ## Where the data is
 
@@ -151,7 +164,7 @@ def draw(self, surface, value, ctx): # 3. draw them
         child.draw(...)
 ```
 
-A `Cell` is simpler. Its size is fixed, it remembers its place, and it draws a square.
+A `Square` is simpler. Its size is fixed, it remembers its place, and it draws itself.
 
 ## From the simulation to the UI classes
 
@@ -162,12 +175,12 @@ def draw(self, surface, value, ctx):
 ```
 
 **`value` is what to draw.** It is a piece of the game: the whole game for `Scene`, the
-board for `BoardColumn`, the number in one slot for `BoardSlotsCell`. Each class takes a
+board for `BoardColumn`, the number in one slot for `BoardSlotsSwitch`. Each class takes a
 smaller piece out of its `value` and passes it to the next class. This happens again for
 every frame, so what is drawn is always the current game.
 
 **`self` is the object that draws.** There is one for each thing in the window, so there
-are nine `BoardSlotsCell`. They are created once, when the window opens. Each one knows
+are nine `BoardSlotsSwitch`. They are created once, when the window opens. Each one knows
 its position in `self.indices`:
 
 | `self.indices` | Meaning |
@@ -185,9 +198,8 @@ square, so they are kept in one object, `ctx`, and every `draw` gets it:
 
 ```python
 def draw(self, surface, value, ctx):       # of a square
-    text, color = self.styles[value]
-    fill(self.rect, color or ctx.theme.cell)   # the gray of an empty square
-    write(text, ctx.font)                      # the font of the window
+    fill(self.rect, self.color or ctx.theme.cell)   # the gray of an empty square
+    write(self.text, ctx.font)                      # the font of the window
 ```
 
 The list is `ctx.targets`. After a square is drawn, it is added to the list:
@@ -220,12 +232,11 @@ This image shows the first seven calls of `draw` in a frame:
 
 ![Game, board, slots and the single slots on the left, each passed as value to the draw function of the UI class on the right](imgs/ui_simulation.svg)
 
-Look at step 6. The slot contains `2`, so `BoardSlotsCell` gets `value = 2`. It uses
+Look at step 6. The slot contains `2`, so `BoardSlotsSwitch` gets `value = 2`. It uses
 the number to choose what to draw:
 
 ```python
-styles = [("", None), ("X", "red"), ("O", "orange")]
-styles[2]    # ("O", "orange"): an orange square with an O
+self.children[2]    # BoardSlotsSquare2: an orange square with an O
 ```
 
 In step 7, `ctx.targets` contains the square of step 6, which has just been drawn.
@@ -240,24 +251,27 @@ They are in `rlc.pygame_ui.base`. This is which one extends which:
 ```text
 Node
     Label
-    Cell
+    Square
     Layout
         Grid
         Container
             Column
             Layers
+                Switch
                 Root
 ```
 
 | Class | What it is |
 | --- | --- |
 | `Node` | anything that can be drawn. It has `measure`, `place`, `draw` and `action` |
-| `Label`, `Cell` | draw one value |
+| `Label` | writes a variable of the game |
+| `Square` | draws a colored square with a text |
 | `Layout` | draws other widgets, its children |
 | `Grid` | a `Layout` with the same child for each element of an array: a `for` loop |
 | `Container` | a `Layout` with a list of different children |
 | `Column` | a `Container` that puts them one under the other |
 | `Layers` | a `Container` that puts them over each other |
+| `Switch` | shows only one of its children, chosen by a number |
 | `Root` | the whole window |
 
 ## See the tree before it is generated
@@ -325,7 +339,7 @@ For the tic-tac-toe of this page, this prints:
 | --- | --- |
 | `Game.board` | `Column<Label<Text{prefix: "player ", method: "current_player"}>, Field<"slots">>` |
 | `Game.board.slots` | `Grid2D` |
-| `Game.board.slots[Int][Int]` | `Cell<3, [Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>` |
+| `Game.board.slots[Int][Int]` | `Switch<Square<Style{}>, Square<Style{text: "X", color: red}>, Square<Style{text: "O", color: orange}>>` |
 
 ## See your own ui.py
 

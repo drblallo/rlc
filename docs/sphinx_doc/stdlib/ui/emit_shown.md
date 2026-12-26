@@ -31,9 +31,9 @@ fun<G, Language L, V, C, P> emit(
     V value,
     Cursor<C, P> cursor
 ) -> Emitted
-fun<G, Language L, V, C, P, Int Count, Style[Count] Styles> emit(
+fun<G, Language L, V, C, P, Style S> emit(
     Emitter<G, L> out,
-    Cell<Count, Styles> widget,
+    Square<S> widget,
     V value,
     Cursor<C, P> cursor
 ) -> Emitted

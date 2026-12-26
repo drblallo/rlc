@@ -278,6 +278,9 @@ walking the type or finding the trait each time is slow. The test is
 
 ## The library of interfaces
 
+`Switch` shows one of its widgets, chosen by a `BInt` or an enum, and `Square` is a
+colored square with a text. Together they replaced `Cell`, which did both.
+
 The user approved six traits: `Drawable` and `Clickable` (`ui.drawable`),
 `Event`, `UIValue`, and for the generator `Emittable` and `HasEvents`
 (`ui.emittable`). `Get` and `OnHover` use `Exactly` instead of a trait with a

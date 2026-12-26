@@ -1,13 +1,13 @@
 # Goes through the scene of a game and writes a class for each distinct widget.
 #
 # Each widget decides here what its class says: its children and the fields
-# each child receives, the styles of a cell, the text of a label. `ui.emitter`
+# each child receives, the color of a square, the text of a label. `ui.emitter`
 # writes that in the language of the interface. What the widgets write is in
 # `ui.emit_shown`, `ui.emit_parts`, `ui.emit_actions` and `ui.emit_animations`.
 #
 # A class is declared once for each distinct body. Two places of the scene
-# that produce the same body share it, so the cells of a board are one
-# class, while a cell that is clickable differs from one that is not.
+# that produce the same body share it, so the squares of a board are one
+# class, while a square that is clickable differs from one that is not.
 #
 # A widget is built with indices, the positions of the elements of the
 # enclosing collections, outermost first. The PathIndex<Int, N> that a

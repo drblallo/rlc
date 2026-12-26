@@ -13,9 +13,17 @@
 # CHECK-NEXT: class BoardLabel(Label):
 # CHECK-NEXT:     def text(self, value):
 # CHECK-NEXT:         return "player " + as_text(value.current_player())
-# CHECK: # Game.board.slots[i0][i1]: Cell
-# CHECK-NEXT: class BoardSlotsCell(Cell):
-# CHECK-NEXT:     styles = {{\[}}("", None), ("X", "red"), ("O", "blue")]
+# CHECK: # Game.board.slots[i0][i1]: Square
+# CHECK-NEXT: class BoardSlotsSquare(Square):
+# CHECK-NEXT:     text = "X"
+# CHECK-NEXT:     color = "red"
+# CHECK: # Game.board.slots[i0][i1]: Switch
+# CHECK-NEXT: class BoardSlotsSwitch(Switch):
+# CHECK-NEXT:     children = [
+# CHECK-NEXT:         ("square", Square, ""),
+# CHECK-NEXT:         ("square_1", BoardSlotsSquare, ""),
+# CHECK-NEXT:         ("square_2", BoardSlotsSquare2, ""),
+# CHECK-NEXT:     ]
 # CHECK-EMPTY:
 # CHECK-NEXT:     buttons = (1,)
 # CHECK-EMPTY:
@@ -47,7 +55,7 @@
 # CHECK: build = Scene
 
 # DRIVE: targets 9
-# DRIVE-NEXT:   BoardSlotsCell 9
+# DRIVE-NEXT:   BoardSlotsSwitch 9
 # DRIVE-NEXT: legal 9
 # DRIVE-NEXT: random clicks
-# DRIVE-NEXT: refused BoardSlotsCell 1
+# DRIVE-NEXT: refused BoardSlotsSwitch 1

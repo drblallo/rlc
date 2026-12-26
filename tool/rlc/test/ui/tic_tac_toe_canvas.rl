@@ -15,9 +15,12 @@
 # CODE-NEXT: class BoardLabel extends Label {
 # CODE-NEXT:   text(value) {
 # CODE-NEXT:     return "player " + as_text(value.current_player());
-# CODE: // Game.board.slots[i0][i1]: Cell
-# CODE-NEXT: class BoardSlotsCell extends Cell {
-# CODE-NEXT:   static styles = {{\[\["", null\], \["X", "red"\], \["O", "blue"\]\]}};
+# CODE: class BoardSlotsSquare extends Square {
+# CODE-NEXT:   static text = "X";
+# CODE-NEXT:   static color = "red";
+# CODE: // Game.board.slots[i0][i1]: Switch
+# CODE-NEXT: class BoardSlotsSwitch extends Switch {
+# CODE: ["square_2", BoardSlotsSquare2, ""],
 # CODE-EMPTY:
 # CODE-NEXT:   static buttons = [1];
 # CODE-EMPTY:
@@ -50,12 +53,12 @@
 # CODE: export const build = Scene;
 
 # CHECK: targets 9
-# CHECK-NEXT:   BoardSlotsCell 9
+# CHECK-NEXT:   BoardSlotsSwitch 9
 # CHECK-NEXT: legal 9
-# CHECK-NEXT: click BoardSlotsCell 5 1: changed
+# CHECK-NEXT: click BoardSlotsSwitch 5 1: changed
 # CHECK-NEXT: ui.game.board.slots.at(1).at(2).value = 1
-# CHECK-NEXT: click BoardSlotsCell 5 1: unchanged
-# CHECK-NEXT: refused BoardSlotsCell 1
+# CHECK-NEXT: click BoardSlotsSwitch 5 1: unchanged
+# CHECK-NEXT: refused BoardSlotsSwitch 1
 # CHECK-NEXT: random clicks
 # CHECK-NEXT: ui.game.is_done() = true
 # CHECK-NEXT: page errors 0

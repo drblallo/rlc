@@ -22,7 +22,7 @@ trait<T> Drawable:
     fun is_drawable(T kind)
 
 # A widget that can take the clicks of a rule of `simulation_events`, such as
-# `Cell` and `Button`. If the part of the game in the rule is drawn by several
+# `Square` and `Button`. If the part of the game in the rule is drawn by several
 # widgets, one inside of the other, the first of these takes the click.
 #
 # `Row`, `Label` and most of the others do not take clicks. Write this function
@@ -90,37 +90,28 @@ cls EnumLabel:
 fun is_drawable(EnumLabel kind):
     return
 
-# A text and a background color. It is one of the drawings that a `Cell` can
-# show. Leave out what you do not need: `Style{}` is an empty square with the
-# usual color.
+# The text and the background color of a `Square`. Leave out what you do not
+# need: `Style{}` is an empty square with the usual color.
 #
-#     using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
+#     map to_scene:
+#         Game -> Row<Square<Style{text: "X", color: red}>, Field<"turn">>
 cls Style:
     StringLiteral text
     Color color
 
-# Draws a number of the game as a colored square. You write a `Style` for each
-# number that the variable can be, and the number picks one of them.
-#
-# In the example, each square of `board` is a `BInt<0, 3>`, so it is 0, 1 or
-# 2. When it is 0 you see an empty square, when it is 1 a red X, and when it
-# is 2 an O.
-#
-# The variable must be a `BInt` or an enum. The first style is for the
-# smallest number, or for the first name of the enum. There is no need to
-# write `Count`.
-#
-#     using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
+# Draws a colored square with a text in the middle. It is always the same, and
+# shows no variable of the game. In a `Switch`, a variable chooses which square
+# you see.
 #
 #     map to_scene:
-#         Game.board[Int][Int] -> Mark
-cls<Int Count, Style[Count] Styles> Cell:
+#         Game -> Row<Square<Style{text: "X", color: red}>, Field<"turn">>
+cls<Style S> Square:
     Bool unused
 
-fun<Int Count, Style[Count] Styles> is_drawable(Cell<Count, Styles> kind):
+fun<Style S> is_drawable(Square<S> kind):
     return
 
-fun<Int Count, Style[Count] Styles> is_clickable(Cell<Count, Styles> kind):
+fun<Style S> is_clickable(Square<S> kind):
     return
 
 # Writes a text that is always the same.
@@ -173,7 +164,7 @@ fun<Circle C> is_clickable(Ring<C> kind):
     return
 
 # A rectangle, with its size in pixels. Without a color, it has the color of
-# an empty cell.
+# an empty `Square`.
 #
 #     map to_scene:
 #         Game -> Filled<Rectangle{width: 90, height: 40, color: green}>
@@ -291,6 +282,32 @@ cls<Function F, Drawable K, Drawable... Otherwise> When:
     Otherwise otherwise...
 
 fun<Function F, K, Otherwise...> is_drawable(When<F, K, Otherwise...> kind):
+    return
+
+# Shows one of its widgets. A variable of the game chooses which one.
+#
+# In the example, each square of `board` is a `BInt<0, 3>`, so it is 0, 1 or 2.
+# When it is 0 you see the first widget, an empty square. When it is 1 you see the
+# second, a red X, and when it is 2 the third, an O.
+#
+# The variable must be a `BInt` or an enum. Write one widget for each number that
+# it can be, starting from the smallest, or for each name of the enum, in order.
+#
+#     using Mark = Switch<
+#         Square<Style{}>,
+#         Square<Style{text: "X", color: red}>,
+#         Square<Style{text: "O"}>
+#     >
+#
+#     map to_scene:
+#         Game.board[Int][Int] -> Mark
+cls<Drawable... Kinds> Switch:
+    Kinds children...
+
+fun<Kinds...> is_drawable(Switch<Kinds...> kind):
+    return
+
+fun<Kinds...> is_clickable(Switch<Kinds...> kind):
     return
 
 # Shows what a function returns, using the widget `K`. If the function has a
@@ -675,7 +692,7 @@ fun<K> is_drawable(Unmarked<K> kind):
 #             Field<"units">,
 #             Tooltip<"looked", ComputedFor<health_of, Label<Text{}>, Selected<"looked">>>
 #         >
-#         Unit -> Field<"color", Cell<[Style{text: "R"}, Style{text: "B"}]>>
+#         Unit -> Field<"color", Switch<Square<Style{text: "R"}>, Square<Style{text: "B"}>>>
 #
 #     map simulation_events:
 #         for<I> Game.units[I] -> OnHover<Select<"looked">, I>

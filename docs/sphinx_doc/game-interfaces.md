@@ -71,13 +71,17 @@ board as a grid.
 
 ### 2. Draw X and O
 
-Each number in the board is 0, 1 or 2. A `Cell` draws one number as a square. It has
-a list of styles: the first is drawn when the number is 0, the second when it is 1,
-and the third when it is 2:
+Each number in the board is 0, 1 or 2. A `Switch` holds one widget
+for each number: the first is drawn when the number is 0, the second when it is 1, and
+the third when it is 2. Here all three are a `Square`:
 
 <!-- draw tic_marks -->
 ```rl
-using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>
+using Mark = Switch<
+    Square<Style{}>,
+    Square<Style{text: "X", color: red}>,
+    Square<Style{text: "O", color: orange}>
+>
 
 map to_scene:
     Game.board.slots -> Grid2D
@@ -96,7 +100,11 @@ out the score:
 
 <!-- draw tic_turn -->
 ```rl
-using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>
+using Mark = Switch<
+    Square<Style{}>,
+    Square<Style{text: "X", color: red}>,
+    Square<Style{text: "O", color: orange}>
+>
 using Turn = Label<Text{prefix: "Player ", method: "current_player"}>
 
 map to_scene:
@@ -187,11 +195,11 @@ soldiers are on top. `Scatter` puts each soldier on the square that its fields
 
 <!-- code battle_board -->
 ```rl
-using Tile = Cell<[
-    Style{color: Rgb{r: 190, g: 215, b: 160}},
-    Style{color: Rgb{r: 130, g: 180, b: 220}}
-]>
-using Piece = Cell<[Style{text: "A", color: red}, Style{text: "B", color: yellow}]>
+using Tile = Switch<
+    Square<Style{color: Rgb{r: 190, g: 215, b: 160}}>,
+    Square<Style{color: Rgb{r: 130, g: 180, b: 220}}>
+>
+using Piece = Switch<Square<Style{text: "A", color: red}>, Square<Style{text: "B", color: yellow}>>
 using Battlefield = Layers<Field<"map">, Field<"soldiers">>
 
 map to_scene:
@@ -429,7 +437,7 @@ map to_theme:
 
 map to_scene:
     Game -> Column<
-        WithSizes<Sizes{cell: 40, gap: 2}, Battlefield>,
+        WithSizes<Sizes{square: 40, gap: 2}, Battlefield>,
         Titled<"Round ", Field<"round">>,
         Button<"End turn", OnClick<GameEndTurn>>
     >

@@ -43,7 +43,8 @@ error: Circle is not a Drawable, so it cannot be an argument of Column
 | `Field<"number">` | ![7](imgs/ui/w_field.png) | one field |
 | `Field<"number", Label<Text{prefix: "Turn "}>>` | ![Turn 7](imgs/ui/w_label.png) | a text, with something before or after it (`prefix`, `suffix`). `method` shows what a method returns |
 | `Field<"color", EnumLabel>` | ![green](imgs/ui/w_enum.png) | the name of an enum value |
-| `Field<"mark", Mark>` | ![A red square with X](imgs/ui/w_cell.png) | a number as a square. `Mark` is a `Cell`, with a `Style` for each number |
+| `Square<Style{text: "X", color: red}>` | ![A red square with X](imgs/ui/w_square.png) | a colored square with a text, always the same |
+| `Field<"mark", Mark>` | ![A red square with X](imgs/ui/w_switch.png) | one of the widgets of a `Switch`, chosen by a number. `Mark` is a `Switch` with three squares |
 | `Field<"player", Fields<>>` | ![Score and coins](imgs/ui/w_fields.png) | every field, after its name |
 | `Field<"player", NamedFields<["coins"]>>` | ![Coins only](imgs/ui/w_named.png) | only the fields in the list |
 | `Field<"story", Paragraph<220>>` | ![A text on three lines](imgs/ui/w_paragraph.png) | a text that goes to a new line after that many pixels |
@@ -59,8 +60,8 @@ error: Circle is not a Drawable, so it cannot be an argument of Column
 | `Layers<Filled<Rectangle{width: 90, height: 40, color: yellow}>, Caption<"above">>` | ![A text on yellow](imgs/ui/w_layers.png) | one on top of the other, the first at the bottom |
 | `Field<"hand", Grid<3, Mark>>` | ![Two rows of three](imgs/ui/w_grid.png) | a list in rows of 3 |
 | `Field<"board", Grid2D>` | ![Two rows of four numbers](imgs/ui/w_grid2d.png) | an array of rows. Its cells follow their own rule |
-| `WithSizes<Sizes{cell: 32, font: 20}, Field<"hand", List<Mark>>>` | ![Six squares, one under the other](imgs/ui/w_list.png) | a list, one under the other |
-| `WithSizes<Sizes{cell: 32, font: 20}, Wrap<130, Field<"hand", List<Mark>>>>` | ![Six squares on two lines](imgs/ui/w_wrap.png) | side by side, with a new line after that many pixels |
+| `WithSizes<Sizes{square: 32, font: 20}, Field<"hand", List<Mark>>>` | ![Six squares, one under the other](imgs/ui/w_list.png) | a list, one under the other |
+| `WithSizes<Sizes{square: 32, font: 20}, Wrap<130, Field<"hand", List<Mark>>>>` | ![Six squares on two lines](imgs/ui/w_wrap.png) | side by side, with a new line after that many pixels |
 
 ## Things at a position
 
@@ -166,7 +167,11 @@ folder of the pictures. `font_name` can also list fonts of the computer, as
 
 <!-- code widgets_functions -->
 ```rl
-using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>
+using Mark = Switch<
+    Square<Style{}>,
+    Square<Style{text: "X", color: red}>,
+    Square<Style{text: "O", color: orange}>
+>
 
 cls Pixel:
     Int x

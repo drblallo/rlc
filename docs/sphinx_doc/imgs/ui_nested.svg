@@ -39,6 +39,6 @@
 <text x="400" y="250" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsGrid</text>
 <text x="560" y="250" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">one row</text>
 <rect x="394" y="284" width="14" height="14" fill="white" stroke="#cf222e" stroke-width="3" rx="0"/>
-<text x="416" y="296" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsCell</text>
+<text x="416" y="296" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsSwitch</text>
 <text x="560" y="296" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">one square</text>
 </svg>

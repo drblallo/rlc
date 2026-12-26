@@ -3,8 +3,8 @@
 //
 // The generated module declares one class for each distinct widget of the
 // scene of a game, with static fields that say what it shows: its children
-// and the fields each child receives, the text of a label, the styles of a
-// cell, and which action a click builds. This module only provides what does
+// and the fields each child receives, the text of a label, the color of a
+// square, and which action a click builds. This module only provides what does
 // not depend on the game: building the children, the geometry of the
 // layouts, drawing, and delivering clicks. It mirrors
 // python/rlc/pygame_ui/base.py.
@@ -18,7 +18,7 @@ export const defaultTheme = {
   text: "rgb(20, 20, 20)",
   background: "rgb(250, 250, 250)",
   cell: "rgb(220, 220, 220)",
-  cell_size: 64,
+  square_size: 64,
   gap: 6,
   padding: 8,
   active: "rgb(0, 125, 96)",
@@ -372,26 +372,21 @@ function roundedRect(g, rect, radius) {
   g.roundRect(rect.x, rect.y, rect.w, rect.h, radius);
 }
 
-// A square showing the [text, color] pair of styles at the value minus
-// first, where color is a CSS color or null for the theme.
-export class Cell extends Node {
-  static styles = [];
-  static first = 0;
-
-  style(value) {
-    return this.constructor.styles[as_number(value) - this.constructor.first];
-  }
+// A square with text in the middle. color is null for that of the theme.
+export class Square extends Node {
+  static text = "";
+  static color = null;
 
   measure(value, ctx) {
-    return [ctx.theme.cell_size, ctx.theme.cell_size];
+    return [ctx.theme.square_size, ctx.theme.square_size];
   }
 
   draw(value, ctx) {
-    const [text, color] = this.style(value);
+    const { text, color } = this.constructor;
     const { x, y, w, h } = this.rect;
     ctx.g.fillStyle = color ?? ctx.theme.cell;
     ctx.g.fillRect(x, y, w, h);
-    ctx.write(text, x + w / 2, y + h / 2, "center");
+    if (text) ctx.write(text, x + w / 2, y + h / 2, "center");
   }
 }
 
@@ -708,6 +703,18 @@ export class When extends Layers {
   parts(value, ctx) {
     const chosen = this.ask(value, ctx) ? 0 : 1;
     return this.nodes.slice(chosen, chosen + 1).map(([node, read]) => [node, read(value)]);
+  }
+}
+
+// The child at the position of the value, a number or the member of an enum. The
+// first child is for the number first.
+export class Switch extends Layers {
+  static first = 0;
+  static hides = true;
+
+  parts(value, ctx) {
+    const [node, read] = this.nodes[as_number(value) - this.constructor.first];
+    return [[node, read(value)]];
   }
 }
 
@@ -1272,8 +1279,8 @@ export class Scatter extends elements(Layout) {
 
   measure(value, ctx) {
     super.measure(value, ctx);
-    this.pitch = ctx.theme.cell_size + ctx.theme.gap;
-    this.side = ctx.theme.cell_size;
+    this.pitch = ctx.theme.square_size + ctx.theme.gap;
+    this.side = ctx.theme.square_size;
     const { x, y } = this.constructor;
     this.at = items(value).map((e) => [as_number(e[x]), as_number(e[y])]);
     return [0, 0];

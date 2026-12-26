@@ -81,7 +81,11 @@ map to_scene:
     Game -> Column<
         Field<"last", PictureOf<"cards/{}.png", 40, 60>>,
         Layers<
-            Field<"slots", Grid<3, Cell<3, [Style{text: "a"}, Style{text: "b"}, Style{text: "c"}]>>>,
+            Field<"slots", Grid<3, Switch<
+                Square<Style{text: "a"}>,
+                Square<Style{text: "b"}>,
+                Square<Style{text: "c"}>
+            >>>,
             ActionSpots<GameSwap, slot_x, slot_y, Ring<Circle{radius: 9, width: 3}>>
         >,
         Computed<half, Label<Text{prefix: "half "}>>,
