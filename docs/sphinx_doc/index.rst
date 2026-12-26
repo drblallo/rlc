@@ -12,7 +12,8 @@ Build a game
 ------------
 
 Follow a turn from the rules to the screen in :doc:`game-interfaces`.
-See :doc:`ui_gameplay` for ways to separate input and rendering from the
+See :doc:`interface_generation` for how that screen is made, step by step,
+and :doc:`ui_gameplay` for ways to separate input and rendering from the
 simulation, or explore a complete example in :doc:`4hammer`.
 
 Train an agent
@@ -35,6 +36,7 @@ illegal actions and compute rewards in Python.
    :caption: Games and interfaces
 
    game-interfaces
+   interface_generation
    ui_gameplay
    4hammer
    board_games

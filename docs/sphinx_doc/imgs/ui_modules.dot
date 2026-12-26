@@ -1,0 +1,15 @@
+digraph {
+  rankdir=TB; nodesep=0.45; ranksep=0.42; bgcolor="white";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=12, color="#8a949e", fillcolor="#f3f5f7", margin="0.16,0.09"];
+  edge [color="#57606a", arrowsize=0.7];
+  scene [label="ui.scene\nthe kinds and the rules", fillcolor="#dbeafe"];
+  bindings [label="ui.bindings\nwhat each click means", fillcolor="#fde7c8"];
+  widgets [label="ui.widget_classes\nwalks the game, one class for each widget", fillcolor="#fde7c8"];
+  py [label="ui.python_classes\nwrites Python", fillcolor="#d9f2df"];
+  js [label="ui.javascript_classes\nwrites JavaScript", fillcolor="#d9f2df"];
+  pye [label="ui.pygame_entry\nemit_ui()", fillcolor="#d9f2df"];
+  jse [label="ui.canvas_entry\nemit_ui()", fillcolor="#d9f2df"];
+  pyb [label="ui.py\nextends rlc.pygame_ui.base", fillcolor="#e9ddf5"];
+  jsb [label="ui.mjs\nextends ui/canvas/base.mjs", fillcolor="#e9ddf5"];
+  scene -> bindings -> widgets; widgets -> py -> pye -> pyb; widgets -> js -> jse -> jsb;
+}

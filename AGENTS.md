@@ -315,6 +315,9 @@ imports them. `hidden` and the action groups must not depend on machine
 learning, since interfaces and games use them. `Byte`, arrays and vectors are
 not enumerable. In `string`, numbers and lists that do not fit are not read,
 and `load_file` replaces the string; the interpreter does the same. Still to
-be decided is moving `ui.inspect` next to the tests. Enums have no `==` by
+be decided is whether `ui.inspect` stays, with a readable list of clicks, or
+moves next to the tests. `docs/sphinx_doc/interface_generation.md` explains how
+interfaces are generated; its diagrams are the `ui_*.dot` files in `imgs`,
+whose `.svg` must be written again after a change. Enums have no `==` by
 design. All tests passed after the review of `enum_utils`. The user asked not
 to run them between modules.

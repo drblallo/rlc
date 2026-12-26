@@ -99,6 +99,9 @@ choices such as `random % 6`. With the same `--seed` it receives the same
 numbers. The copy holds the hidden information of every player: a player
 that should not cheat must not read what it could not know.
 
+[How an interface is generated](sphinx_doc/interface_generation.md) follows a
+small game through the steps that this section sums up.
+
 The window is described by types. `stdlib/ui/scene.rl` describes a scene
 independently of the library that draws it: the `map to_scene` rules give
 each type of the game a kind, such as a label, a grid or a column. A
