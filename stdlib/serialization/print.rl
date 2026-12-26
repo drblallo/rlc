@@ -35,6 +35,6 @@ fun<T> print_indented(T to_print):
     if to_print is String:
         print_string(to_print.to_indented_lines())
     else if to_print is StringLiteral:
-        print_string_lit(to_print)
+        print_string(s(to_print).to_indented_lines())
     else:
         print_string(to_string(to_print).to_indented_lines()) 

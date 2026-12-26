@@ -25,4 +25,8 @@ fun main() -> Int:
   # CHECK-NEXT:a
   # CHECK-NEXT:)b
   print("a)b"s.to_indented_lines())
+  # CHECK-NEXT:(
+  # CHECK-NEXT:  c
+  # CHECK-NEXT:)
+  print_indented("(c)")
   return 0
