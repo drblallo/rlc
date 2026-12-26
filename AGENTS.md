@@ -327,4 +327,5 @@ to run them between modules.
 `docs/sphinx_doc` replaced `docs/pygame_ui.md`. `docs/interface_pictures.py`
 draws their pictures from the code in the pages; run it after changing that
 code. The user found the old page very hard to read. Write short sentences,
-show one thing at a time with a picture, and keep rare cases in the details.
+show one thing at a time with a picture, and keep rare cases in the details. Explain
+algorithms with pseudocode, not with prose.

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="850" height="204" viewBox="0 0 850 204">
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="186" viewBox="0 0 850 186">
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
-<rect x="0" y="0" width="850" height="204" fill="white" stroke="none" stroke-width="1" rx="0"/>
+<rect x="0" y="0" width="850" height="186" fill="white" stroke="none" stroke-width="1" rx="0"/>
 <rect x="10" y="20" width="126" height="150" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="4"/>
 <text x="19" y="42" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Player 2</text>
 <rect x="19" y="54" width="33" height="33" fill="orange" stroke="none" stroke-width="1" rx="0"/>
@@ -48,9 +48,4 @@
 <rect x="723" y="128" width="33" height="33" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
 <rect x="760" y="128" width="33" height="33" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
 <rect x="797" y="128" width="33" height="33" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
-<text x="73" y="192" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#57606a" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
-<text x="257" y="192" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#57606a" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
-<text x="446" y="192" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#57606a" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
-<text x="615" y="192" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#57606a" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
-<text x="777" y="192" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#57606a" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
 </svg>

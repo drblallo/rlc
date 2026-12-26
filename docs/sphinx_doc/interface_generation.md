@@ -81,8 +81,24 @@ There is one class for the squares, used nine times.
 
 ## How RLC finds the classes
 
-It starts from the whole game and goes inwards. At each step it asks: which rule is
-for this?
+RLC runs this function on the whole game:
+
+```text
+write_class(part, clicks):
+    widget = the rule for part in to_scene, or the standard one for its type
+    clicks = clicks + the rules for part in simulation_events
+
+    if widget can be clicked:
+        the class gets an action() made from clicks
+        clicks = nothing
+
+    for each inner part that widget shows:
+        write_class(inner part, clicks)
+
+    write the class of widget to ui.py, unless the same class is already there
+```
+
+For tic-tac-toe, the calls are:
 
 | RLC looks at | It finds the rule | So it writes |
 | --- | --- | --- |
@@ -127,79 +143,113 @@ A widget has four functions. A class redefines only those it needs:
 | `draw(surface, value, ctx)` | draws itself |
 | `action(state, button)` | returns the move that a click makes |
 
-To draw the window, RLC calls the first three on `Scene`, in this order. Each widget
-calls them on those inside it. `measure` comes first because a column can't place its
-widgets before it knows how large they are.
+## How the window is drawn
 
-## What each widget receives
+When the window opens, the widgets are created once:
 
-Three things travel from a widget to those inside it. This is the way down to the
-square at the top right:
+```text
+create(class, indices):
+    widget = new class
+    widget.indices = indices
 
-![The value gets smaller at each step, the indices get longer, and ctx stays the same](imgs/ui_passed.svg)
+    if class is a Container:
+        for each child class:
+            create(child class, indices)
 
-### `value`: what to draw
-
-Each widget takes a part of its value and passes that on. A square gets one slot and
-can't see the rest of the board. This is what a `Container` does, a little shortened:
-
-```python
-for child, field in self.children:
-    child.draw(surface, getattr(value, field), ctx)
+    if class is a Grid:
+        for i in 0 .. count - 1:
+            create(item class, indices + [i])
 ```
 
-A widget gets its value again every time the window is drawn.
+A square is inside two grids, so its `indices` are `[row, column]`.
 
-### `indices`: where it is
+Then this runs for every frame:
 
-A widget gets its position once, when it is created. A grid adds a number for each
-widget it creates:
-
-```python
-self.items = [make(indices + (i,)) for i in range(self.count)]
+```text
+draw_frame(state, ctx):
+    game = state.state
+    size = scene.measure(game, ctx)
+    scene.place(rectangle of that size)
+    ctx.targets = []
+    scene.draw(surface, game, ctx)
 ```
 
-Here one grid adds the row and the next one adds the column, so the square gets
-`(0, 2)`. Other widgets pass the position on as it is. It is used for clicks.
+`draw` calls itself on the inner widgets, and so does `measure`. Shortened, it is:
 
-### `ctx`: everything else
+```text
+Container.draw(surface, value, ctx):
+    for each child, field:
+        draw_child(child, value.field, ctx)
 
-There is one `Context` for the window. It holds what any widget may need:
+Grid.draw(surface, value, ctx):
+    for i in 0 .. count - 1:
+        draw_child(items[i], value[i], ctx)
 
-| In `ctx` | What it is |
+Cell.draw(surface, value, ctx):
+    text, color = faces[value]
+    fill the square with color, write text
+
+draw_child(child, value, ctx):
+    child.draw(surface, value, ctx)
+    if child can be clicked:
+        add child to ctx.targets
+        if its move is legal now:
+            draw a green border
+```
+
+These are the values when the square at the top right is drawn. Each row is called by
+the one above it:
+
+![The value, the indices and ctx in each widget, from Scene to BoardSlotsCell](imgs/ui_passed.svg)
+
+| Name | What it is | Who sets it |
+| --- | --- | --- |
+| `value` | the part of the game to draw | the caller, in every frame |
+| `indices` | the position in the grids | `create`, only once |
+| `ctx` | what all widgets share | the window. All widgets get the same one |
+
+### What is in `ctx`
+
+| Field | What it is |
 | --- | --- |
-| `ctx.state` | the running game |
+| `ctx.state` | the running game, see below |
 | `ctx.viewer` | who looks, to hide secrets |
 | `ctx.theme`, `ctx.font` | colors, sizes and the font |
 | `ctx.pictures` | the pictures already read from files |
-| `ctx.targets` | the widgets that can be clicked, in the order they were drawn |
-| `ctx.tooltips`, `ctx.animations` | what to show over the rest |
+| `ctx.targets` | the widgets that can be clicked, filled by `draw_child` |
+| `ctx.tooltips`, `ctx.animations` | the tooltips and animations of this frame |
 | `ctx.clock` | the time, for animations |
 
-Two of these work in a special way:
+`Style` is the only widget that changes the sizes and the font. It gives a changed
+copy to its children:
 
-* **Information also comes back through `ctx`.** While it is drawn, a widget that
-  takes clicks is added to `ctx.targets`. That is how the window later finds what is
-  under the mouse. The last one drawn is on top, so it is tried first.
-* **`Style` changes `ctx` for what is inside it.** It passes on a copy with other
-  sizes. The copy shares everything else, so clicks still work.
+```text
+Style.draw(surface, value, ctx):
+    copy = ctx with other sizes, and the same state, targets and viewer
+    for each child, field:
+        draw_child(child, value.field, copy)
+```
 
-### `state`: the running game
+### What is in `state`
 
-`ctx.state` is not only the game. It also has what goes with it:
-
-| In `state` | What it is |
+| Field | What it is |
 | --- | --- |
-| `state.state` | the game itself, which is the `value` of `Scene` |
+| `state.state` | the game |
 | `state.module` | the functions and actions of the game, such as `GameMark` |
-| `state.can_apply(move)`, `state.step(move)` | ask if a move is legal, and make it |
+| `state.can_apply(move)` | whether a move is legal |
+| `state.step(move)` | makes a move |
 | `state.ui_selection` | what the player selected, by name |
-| `state.viewer` | who looks, as a number that the functions of the game can take |
-| `state.version` | goes up after each move or selection, to know when to compute the legal moves again |
+| `state.viewer` | who looks, as a number for the functions of the game |
+| `state.version` | a counter of moves and selections. When it changes, the legal moves are computed again |
 
-This is how a widget can use more than its own value. `Computed` calls your function
-through `state.module` and passes the result on as the `value` of what is inside it.
-`Selected<"mine">` reads `state.ui_selection`.
+`Computed` uses it to call your function:
+
+```text
+Computed.draw(surface, value, ctx):
+    result = ctx.state.module.your_function(value or the whole game)
+    for each child, field:
+        draw_child(child, result.field, ctx)
+```
 
 ## What happens on a click
 
@@ -226,15 +276,20 @@ Here player 2 clicks the square at the top, in the middle:
 
 ![A click becomes a position, then a move, and the game applies it](imgs/ui_click.svg)
 
-1. The window finds the square under the mouse.
-2. The square knows its row and column.
-3. Its function `action` makes the move.
-4. The window asks the game whether the move is legal. If it is, the game applies it.
-   If it isn't, nothing happens.
-5. The window draws the new game.
+```text
+click(position, button):
+    for widget in ctx.targets, the last drawn first:
+        if position is inside widget:
+            move = widget.action(state, button)
+            if state.can_apply(move):
+                state.step(move)
+                return
+```
 
-The window is drawn again many times a second, always from the current game. So
-nothing has to be updated after a move.
+A click that selects something runs the same loop. It changes `state.ui_selection`
+instead of calling `state.step`.
+
+The next frame draws the changed game.
 
 ## See it yourself
 
