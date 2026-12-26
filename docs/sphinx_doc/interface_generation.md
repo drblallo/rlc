@@ -155,22 +155,39 @@ A `Cell` is simpler. Its size is fixed, it remembers its place, and it draws a s
 
 ## From the simulation to the UI classes
 
-Every class has a function that draws:
+Every class has a function that draws one part of the game:
 
 ```python
 def draw(self, surface, value, ctx):
 ```
 
-| Argument | What it is |
-| --- | --- |
-| `self` | the object that draws. `self.indices` is its row and column |
-| `surface` | the window to paint on |
-| `value` | the part of the game to draw |
-| `ctx` | what all classes share. `ctx.targets` is the list of squares that can be clicked |
+**`value` is what to draw.** It is a piece of the game: the whole game for `Scene`, the
+board for `BoardColumn`, the number in one slot for `BoardSlotsCell`. Each class takes a
+smaller piece out of its `value` and passes it to the next class. This happens again for
+every frame, so what is drawn is always the current game.
 
-This image shows the calls, in order from 1 to 7. What never changes, such as
-`surface`, is in the box at the bottom. The blue box is
-passed as `value` to the green box beside it. The base class is in parentheses:
+**`self` is the object that draws.** There is one for each thing in the window, so there
+are nine `BoardSlotsCell`. They are created once, when the window opens. Each one knows
+its position in `self.indices`:
+
+| `self.indices` | Meaning |
+| --- | --- |
+| `()` | not inside a grid |
+| `(0,)` | row 0 |
+| `(0, 2)` | row 0, column 2 |
+
+Drawing doesn't use the position. A click does: it has to know which square to mark.
+
+**`ctx` is what all the objects share.** There is only one. Most of it never changes
+while a frame is drawn, such as the running game and the colors. One part does:
+`ctx.targets`, the list of the objects that can be clicked. It is empty when a frame
+starts, and each square is added to it after it is drawn. When the player clicks, the
+window looks in this list for the square under the mouse.
+
+**`surface` is the window**, to paint on.
+
+This image shows the first seven calls of `draw` in a frame. The blue box is passed as
+`value` to the green box beside it. The base class is in parentheses:
 
 ![Game, board, slots and the single slots on the left, each passed as value to the draw function of the UI class on the right](imgs/ui_simulation.svg)
 
@@ -182,12 +199,8 @@ faces = [("", None), ("X", "red"), ("O", "orange")]
 faces[2]    # ("O", "orange"): an orange square with an O
 ```
 
-Two other things change between the calls:
-
-* `self.indices` gets the row in step 5 and the column in step 6. A click needs them to
-  make the move.
-* `ctx.targets` gets each square after it is drawn. That is why step 7 finds the square
-  of step 6 in it. After the last square there are nine.
+In step 7, `ctx.targets` contains the square of step 6, which has just been drawn.
+After the last square it contains all nine.
 
 The rest of the board repeats steps 5 to 7 with other numbers.
 
