@@ -4,7 +4,6 @@
 | [`algorithms.equal`](algorithms/equal.md) | Comparing values of any type |
 | [`bounded_arg`](bounded_arg.md) | Integers with bounds |
 | [`collections.dictionary`](collections/dictionary.md) | Values found by their key |
-| [`collections.pair`](collections/pair.md) | Two values together, and vectors of them |
 | [`collections.vector`](collections/vector.md) | Sequences of elements whose size can change |
 | [`diagnostics`](diagnostics.md) | Errors that generators report about the program they read |
 | [`enum_utils`](enum_utils.md) | What all the enums have in common, and loops over their members |

@@ -309,7 +309,7 @@ The modules are being reviewed one by one with the user. `collections.graph`
 was removed: only its test used it, and removing nodes or edges was broken.
 `serialization.key_equal` was merged into `algorithms.equal`, whose trait is
 now `CustomEqual`. Traits see functions and not methods, so `equal` cannot use
-the `equal` method that a type has for `==`. Still to be decided are merging
-`collections.pair` into `collections.vector` and moving `ui.inspect` next to
-the tests. The user asked to run the tests only when the review is over: the
+the `equal` method that a type has for `==`. `collections.pair` was removed
+because only its test used it. Still to be decided is moving `ui.inspect` next
+to the tests. The user asked to run the tests only when the review is over: the
 changes since the removal of `collections.graph` were compiled, not run.
