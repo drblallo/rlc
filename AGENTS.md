@@ -328,4 +328,6 @@ to run them between modules.
 draws their pictures from the code in the pages; run it after changing that
 code. The user found the old page very hard to read. Write short sentences,
 show one thing at a time with a picture, and keep rare cases in the details. Explain
-algorithms with pseudocode, not with prose.
+algorithms with pseudocode, not with prose. `interface_generation.md`
+starts from the program one would write by hand and maps RLC's classes to it,
+because descriptions of the internals alone were not understood.

@@ -21,24 +21,24 @@
 <rect x="46" y="261" width="66" height="60" fill="#dcdcdc" stroke="#cf222e" stroke-width="2" rx="0"/>
 <rect x="120" y="261" width="66" height="60" fill="#dcdcdc" stroke="#cf222e" stroke-width="2" rx="0"/>
 <rect x="194" y="261" width="66" height="60" fill="#dcdcdc" stroke="#cf222e" stroke-width="2" rx="0"/>
-<text x="330" y="30" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Widget</text>
-<text x="560" y="30" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">What it gets</text>
+<text x="330" y="30" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Class</text>
+<text x="560" y="30" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">What it draws</text>
 <rect x="330" y="54" width="14" height="14" fill="white" stroke="#6e40c9" stroke-width="3" rx="0"/>
 <text x="352" y="66" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Scene</text>
-<text x="560" y="66" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the game</text>
+<text x="560" y="66" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the window</text>
 <rect x="346" y="100" width="14" height="14" fill="white" stroke="#0969da" stroke-width="3" rx="0"/>
 <text x="368" y="112" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardColumn</text>
 <text x="560" y="112" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the board</text>
 <rect x="362" y="146" width="14" height="14" fill="white" stroke="#1a7f37" stroke-width="3" rx="0"/>
 <text x="384" y="158" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardLabel</text>
-<text x="560" y="158" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the board, to ask whose turn it is</text>
+<text x="560" y="158" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the text</text>
 <rect x="362" y="192" width="14" height="14" fill="white" stroke="#bf3989" stroke-width="3" rx="0"/>
 <text x="384" y="204" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsGrid2D</text>
-<text x="560" y="204" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the slots</text>
+<text x="560" y="204" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the three rows</text>
 <rect x="378" y="238" width="14" height="14" fill="white" stroke="#9a6700" stroke-width="3" rx="0"/>
 <text x="400" y="250" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsGrid</text>
-<text x="560" y="250" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">one row of slots</text>
+<text x="560" y="250" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">one row</text>
 <rect x="394" y="284" width="14" height="14" fill="white" stroke="#cf222e" stroke-width="3" rx="0"/>
 <text x="416" y="296" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsCell</text>
-<text x="560" y="296" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">one slot</text>
+<text x="560" y="296" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">one square</text>
 </svg>
