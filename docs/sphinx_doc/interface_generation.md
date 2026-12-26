@@ -72,7 +72,7 @@ class BoardSlotsCell(Cell):
 ```
 
 This one is shortened a little. The code that fills the square and writes the text is
-missing because it is the same in every game. It is in `Cell`, which comes with RLC.
+missing because it is the same in every game. It is in the base class, `Cell`.
 
 And this is `draw_board`:
 
@@ -153,10 +153,10 @@ def draw(self, surface, value, ctx): # 3. draw them
 
 A `Cell` is simpler. Its size is fixed, it remembers its place, and it draws a square.
 
-## The classes that come with RLC
+## The base classes
 
-They are in `rlc.pygame_ui.base`. The classes of `ui.py`, in green, extend them. Each
-green box also shows what the class has when it starts to draw:
+Every class in `ui.py` extends a base class. Each green box shows what the class has
+when it starts to draw:
 
 ![Each class of the game beside the one it extends, with its value, indices and ctx.targets](imgs/ui_hierarchy.svg)
 
@@ -214,7 +214,7 @@ To change it, these are the files:
 | [`ui.bindings`](stdlib/ui/bindings.md) | checks the clicks |
 | [`ui.python_classes`](stdlib/ui/python_classes.md), [`ui.javascript_classes`](stdlib/ui/javascript_classes.md) | the text of the classes in each language |
 | [`ui.pygame_entry`](stdlib/ui/pygame_entry.md), [`ui.canvas_entry`](stdlib/ui/canvas_entry.md) | `emit_ui` for each language |
-| `python/rlc/pygame_ui/base.py`, `stdlib/ui/canvas/base.mjs` | the classes that come with RLC |
+| `python/rlc/pygame_ui/base.py`, `stdlib/ui/canvas/base.mjs` | the base classes |
 
 To add a widget for one game, see [Your own widget](interface-details.md#your-own-widget).
 A widget for every game needs a change in all of these except `ui.bindings` and the
