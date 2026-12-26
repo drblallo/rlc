@@ -307,6 +307,9 @@ until then on games that use them have to be trained again.
 
 The modules are being reviewed one by one with the user. `collections.graph`
 was removed: only its test used it, and removing nodes or edges was broken.
-Still to be decided are merging `algorithms.equal` into
-`serialization.key_equal`, `collections.pair` into `collections.vector`, and
-moving `ui.inspect` next to the tests.
+`serialization.key_equal` was merged into `algorithms.equal`, whose trait is
+now `CustomEqual`. Traits see functions and not methods, so `equal` cannot use
+the `equal` method that a type has for `==`. Still to be decided are merging
+`collections.pair` into `collections.vector` and moving `ui.inspect` next to
+the tests. The user asked to run the tests only when the review is over: the
+changes since the removal of `collections.graph` were compiled, not run.

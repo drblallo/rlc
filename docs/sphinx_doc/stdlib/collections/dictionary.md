@@ -6,7 +6,7 @@ Values found by their key.
 import collections.dictionary
 ```
 
-It also imports [`serialization.to_hash`](../serialization/to_hash.md), [`serialization.print`](../serialization/print.md), [`serialization.key_equal`](../serialization/key_equal.md), [`collections.vector`](../collections/vector.md).
+It also imports [`serialization.to_hash`](../serialization/to_hash.md), [`serialization.print`](../serialization/print.md), [`algorithms.equal`](../algorithms/equal.md), [`collections.vector`](../collections/vector.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/collections/dictionary.rl)
 
@@ -29,8 +29,11 @@ cls<KeyType, ValueType> Dict
 ```
 
 A hash table, which finds the value of a key without looking at the others.
-Keys are compared with `compute_equal_of` and hashed with `compute_hash_of`,
-which work on any type.
+Keys are compared with `equal` and hashed with `compute_hash_of`, which work
+on any type. A key that implements `CustomEqual` must implement `Hashable`
+too, so that equal keys have the same hash.
+
+**Satisfies:** [`CustomEqual`](../algorithms/equal.md#customequal).
 
 ### Methods of Dict
 
@@ -107,3 +110,15 @@ fun drop()
 ```
 
 Destroys the entries and releases their memory.
+
+### Functions on Dict
+
+```rlc
+fun<KeyType, ValueType> custom_equal(
+    Dict<KeyType, ValueType> lhs,
+    Dict<KeyType, ValueType> rhs
+) -> Bool
+```
+
+Whether two dictionaries have the same keys with equal values, in whatever
+order they were inserted.

@@ -5,7 +5,13 @@ import string
 
 # A type that chooses when two of its values are equal. `equal` compares the
 # others through their fields.
-trait<T> Comparable:
+#
+# It is implemented by a function, not by a method. `equal` cannot see the
+# methods of a type, so one that gives its own meaning to `==` needs both:
+#
+#     fun custom_equal(Card lhs, Card rhs) -> Bool:
+#         return lhs == rhs
+trait<T> CustomEqual:
     fun custom_equal(T lhs, T rhs) -> Bool
 
 # Whether two values are the same.
@@ -47,7 +53,7 @@ fun<T> custom_equal(Vector<T> lhs, Vector<T> rhs) -> Bool:
 # Whether two values of any type are equal. Two alternatives are if they hold
 # the same type and equal values.
 fun<T> equal(T lhs, T rhs) -> Bool:
-    if lhs is Comparable:
+    if lhs is CustomEqual:
         return custom_equal(lhs, rhs)
     else if lhs is Alternative:
         for field of lhs:

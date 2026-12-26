@@ -10,17 +10,25 @@ It also imports [`collections.vector`](../collections/vector.md), [`string`](../
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/algorithms/equal.rl)
 
-## Comparable
+## CustomEqual
 
 ```rlc
-trait<T> Comparable:
+trait<T> CustomEqual:
     fun custom_equal(T lhs, T rhs) -> Bool
 ```
 
 A type that chooses when two of its values are equal. `equal` compares the
 others through their fields.
 
-**Satisfied by:** `Bool`, `Byte`, `Float`, `Int`, `StringLiteral`, [`Vector`](../collections/vector.md#vector).
+It is implemented by a function, not by a method. `equal` cannot see the
+methods of a type, so one that gives its own meaning to `==` needs both:
+
+```rl
+fun custom_equal(Card lhs, Card rhs) -> Bool:
+    return lhs == rhs
+```
+
+**Satisfied by:** `Bool`, `Byte`, [`Dict`](../collections/dictionary.md#dict), `Float`, `Int`, `StringLiteral`, [`Vector`](../collections/vector.md#vector).
 
 ## Functions
 

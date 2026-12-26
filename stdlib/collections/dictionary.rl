@@ -16,7 +16,7 @@
 
 import serialization.to_hash
 import serialization.print
-import serialization.key_equal
+import algorithms.equal
 import collections.vector
 
 # An entry of the table of a `Dict`, which is only for the dictionary itself.
@@ -27,8 +27,9 @@ cls<KeyType, ValueType> Entry:
     ValueType value
 
 # A hash table, which finds the value of a key without looking at the others.
-# Keys are compared with `compute_equal_of` and hashed with `compute_hash_of`,
-# which work on any type.
+# Keys are compared with `equal` and hashed with `compute_hash_of`, which work
+# on any type. A key that implements `CustomEqual` must implement `Hashable`
+# too, so that equal keys have the same hash.
 cls<KeyType, ValueType> Dict:
     # every entry of _entries is constructed, including those that are not
     # occupied, so all of them can be assigned and destroyed
@@ -106,7 +107,7 @@ cls<KeyType, ValueType> Dict:
                 entries[index] = entry  # Update the actual entry in entries
                 self._size = self._size + 1
                 return
-            else if entries[index].hash == current_hash and compute_equal_of(entries[index].key, current_key):
+            else if entries[index].hash == current_hash and equal(entries[index].key, current_key):
                 ref entry = entries[index]
                 entry.value = current_value
                 entries[index] = entry  # Update the actual entry in entries
@@ -149,7 +150,7 @@ cls<KeyType, ValueType> Dict:
             
             if !entry.occupied:
                 assert(false, "key not found")
-            else if entry.hash == hash and compute_equal_of(entry.key, key):
+            else if entry.hash == hash and equal(entry.key, key):
                 return entry.value
             else:
                 let existing_entry_distance = (index + self._capacity - (entry.hash % self._capacity)) % self._capacity
@@ -182,7 +183,7 @@ cls<KeyType, ValueType> Dict:
             
             if !entry.occupied:
                 break
-            else if entry.hash == hash and compute_equal_of(entry.key, key):
+            else if entry.hash == hash and equal(entry.key, key):
                 to_return = true
                 break
             else:
@@ -211,7 +212,7 @@ cls<KeyType, ValueType> Dict:
             
             if !entry.occupied:
                 break
-            else if entry.hash == hash and compute_equal_of(entry.key, key):
+            else if entry.hash == hash and equal(entry.key, key):
                 self._size = self._size - 1
                 
                 # Perform backward-shift operation
@@ -349,3 +350,19 @@ cls<KeyType, ValueType> Dict:
         while result < value:
             result = result * 2
         return result
+
+# Whether two dictionaries have the same keys with equal values, in whatever
+# order they were inserted.
+fun<KeyType, ValueType> custom_equal(Dict<KeyType, ValueType> lhs, Dict<KeyType, ValueType> rhs) -> Bool:
+    if lhs.size() != rhs.size():
+        return false
+    let index = 0
+    while index < lhs._capacity:
+        ref entry = lhs._entries[index]
+        if entry.occupied:
+            if !rhs.contains(entry.key):
+                return false
+            if !equal(entry.value, rhs.get(entry.key)):
+                return false
+        index = index + 1
+    return true

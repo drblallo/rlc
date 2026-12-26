@@ -15,7 +15,6 @@
 | [`python`](python.md) | Calls from Rulebook to Python, for programs that Python loads |
 | [`range`](range.md) | Loops over numbers |
 | [`rng`](rng.md) | Random numbers |
-| [`serialization.key_equal`](serialization/key_equal.md) | When two keys of a dictionary are the same |
 | [`serialization.print`](serialization/print.md) | Printing to the standard output |
 | [`serialization.to_byte_vector`](serialization/to_byte_vector.md) | How values are written as bytes and read back |
 | [`serialization.to_hash`](serialization/to_hash.md) | The hashes that dictionaries find keys with |

@@ -3,7 +3,7 @@
 
 import algorithms.equal
 import serialization.to_hash
-import serialization.key_equal
+import collections.dictionary
 import collections.vector
 import string
 
@@ -16,6 +16,13 @@ cls Take:
 cls Named:
   String name
   Int[2] numbers
+
+# equal to any other
+cls Loose:
+  Int n
+
+fun custom_equal(Loose lhs, Loose rhs) -> Bool:
+  return true
 
 fun main() -> Int:
   let first : Named
@@ -53,4 +60,38 @@ fun main() -> Int:
   two = give
   if equal(one, two):
     return 7
+
+  let left : Dict<Int, String>
+  let right : Dict<Int, String>
+  left.insert(1, "a"s)
+  if equal(left, right):
+    return 8
+  right.insert(1, "b"s)
+  if equal(left, right):
+    return 9
+  right.insert(1, "a"s)
+  if !equal(left, right):
+    return 10
+  # the order of the keys and the size of the table do not matter
+  let i = 2
+  while i != 20:
+    left.insert(i, "x"s)
+    i = i + 1
+  while i != 2:
+    i = i - 1
+    right.insert(i, "x"s)
+  right.insert(50, "x"s)
+  right.remove(50)
+  if !equal(left, right):
+    return 11
+  right.remove(5)
+  right.insert(50, "x"s)
+  if equal(left, right):
+    return 12
+
+  let loose : Loose
+  let other : Loose
+  other.n = 1
+  if !equal(loose, other):
+    return 13
   return 0

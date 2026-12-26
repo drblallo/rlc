@@ -65,11 +65,6 @@ cls LargeKey:
     # Only use content for hash - that's what matters for our benchmark
     return compute_hash_of(self.content)
 
-  # Explicitly implement compute_equal for better cross-platform compatibility
-  fun compute_equal(LargeKey other) -> Bool:
-    # Only compare content - that's what matters for our benchmark
-    return self.content == other.content
-
 cls DictLargeKeyInt:
   Dict<LargeKey, Int> dict
 
