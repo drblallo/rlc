@@ -14,10 +14,53 @@
 #limitations under the License.
 #
 
-# What `rlc-learn` adds to a game to train on it. It is not imported: the tool
-# compiles it with the game, which declares `Game`.
+# What Python and JavaScript need of a game, to train on it and to show it. It
+# is not imported: the tools compile it with the game, which declares `Game`.
 
 import action
+import algorithms.equal
+import observation
+import serialization.print
+import serialization.to_byte_vector
+
+# Uses every function that Python and JavaScript need, so that they are part
+# of the program and can be called. It is not meant to run.
+fun<FrameType, AllActionsVariant> gen_python_methods(FrameType state_var, AllActionsVariant variant):
+  let state : FrameType
+  let serialized = as_byte_vector(state)
+  from_byte_vector(state, serialized)
+  let x : AllActionsVariant
+  to_string(state)
+  to_string(x)
+  from_string(x, ""s)
+  from_string(state, ""s)
+  parse_actions(x, serialized)
+  from_byte_vector(x, serialized)
+  parse_action_optimized(x, serialized, 0)
+  enumerate(x).size()
+  equal(variant, variant)
+  # the type of each action, which python can build on its own
+  for field of variant:
+    using ActionType = type(field)
+    let action : ActionType
+    to_string(action)
+    print(action)
+  let v : Vector<Float>
+  to_observation_tensor(state, 0, v)
+  print(variant)
+  print(state)
+  v.resize(10)
+  v.size()
+  observation_tensor_size(state)
+  let vector : Vector<AllActionsVariant>
+  load_action_vector_file("dc"s, vector)
+  apply(vector, state)
+
+  let v_byte : Vector<Byte>
+  get_valid_actions(v_byte, vector, state)
+  make_valid_actions_vector(vector, state)
+  emit_observation_tensor_warnings(state)
+  print_enumeration_errors(variant)
 
 # Uses the functions that Python needs of the game, so that they are part of
 # the program.

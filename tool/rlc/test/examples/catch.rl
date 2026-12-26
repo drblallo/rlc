@@ -3,7 +3,6 @@
 import serialization.print
 import range
 import collections.vector
-import machine_learning
 import action
 
 # Constants for the game

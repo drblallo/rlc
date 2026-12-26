@@ -20,7 +20,7 @@ cls RNG:
 A generator of random numbers. The same seed always gives the same numbers,
 so a game that holds one can be replayed. Call `set_seed` before using it.
 
-**Satisfies:** [`Tensorable`](action.md#tensorable).
+**Satisfies:** [`Tensorable`](observation.md#tensorable).
 
 ### Methods of RNG
 
@@ -73,7 +73,7 @@ Chooses the seed of a generator with 64 actions, one for each bit, so that
 chance is a part of the actions of the game. `rng` is the generator once it
 is done.
 
-**Satisfies:** [`Tensorable`](action.md#tensorable).
+**Satisfies:** [`Tensorable`](observation.md#tensorable).
 
 ### Functions on ConfigureRNG
 

@@ -9,7 +9,8 @@ Use dotted module names in an ``import`` statement. For example,
 * **Read and replay actions** with :doc:`action`.
 * **Report errors in a generator** with :doc:`diagnostics`.
 * **Inspect and serialize state** with :doc:`serialization/print` and :doc:`serialization/to_byte_vector`.
-* **Build an environment** with :doc:`machine_learning` and :doc:`../gym_tutorial`.
+* **Hide information from players** with :doc:`hidden`.
+* **Build an environment** with :doc:`observation`, :doc:`enumeration` and :doc:`../gym_tutorial`.
 * **Generate an interface** with :doc:`ui/index` and the :doc:`game interface guide <../game-interfaces>`.
 
 .. toctree::

@@ -24,7 +24,7 @@
 import string
 import bounded_arg
 import collections.vector
-import machine_learning
+import hidden
 
 # ---- colors
 

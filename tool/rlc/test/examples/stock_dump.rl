@@ -1,6 +1,7 @@
 # RUN: python %pyscript/solve.py %s --stdlib %stdlib --rlc rlc
 # UNSUPPORTED: interpret
-import machine_learning
+import action
+import hidden
 
 using ExchangeCardStock = BInt<0, 9>
 using HandCardId = BInt<0, 10>

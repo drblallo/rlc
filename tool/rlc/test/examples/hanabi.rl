@@ -4,7 +4,7 @@
 import action
 import collections.vector
 import bounded_arg 
-import machine_learning 
+import hidden
 
 enum Suit:
     white

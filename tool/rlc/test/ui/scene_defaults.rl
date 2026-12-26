@@ -7,7 +7,7 @@
 # the kinds that ui.scene gives to the types no rule of the program names
 import ui.scene
 import action
-import machine_learning
+import hidden
 
 enum Phase:
     setup

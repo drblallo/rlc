@@ -1,7 +1,7 @@
 # RUN: python %pyscript/solve.py %s --stdlib %stdlib --rlc rlc
 # UNSUPPORTED: interpret
 import action
-import machine_learning
+import hidden
 
 using KitesCount = BInt<0, 3>
 using TowerValue = BInt<1, 11>

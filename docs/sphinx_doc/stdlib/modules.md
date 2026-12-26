@@ -1,16 +1,19 @@
 | Module | Description |
 | --- | --- |
-| [`action`](action.md) | What is needed to play a game from the outside: listing its actions, telling which are legal, applying them, reading them from texts and bytes, and showing the state to machine learning |
+| [`action`](action.md) | What is needed to play a game from the outside: listing its actions, telling which are legal, applying them, and reading them from texts and bytes |
 | [`algorithms.equal`](algorithms/equal.md) | Comparing values of any type |
 | [`bounded_arg`](bounded_arg.md) | Integers with bounds |
 | [`collections.dictionary`](collections/dictionary.md) | Values found by their key |
 | [`collections.vector`](collections/vector.md) | Sequences of elements whose size can change |
 | [`diagnostics`](diagnostics.md) | Errors that generators report about the program they read |
 | [`enum_utils`](enum_utils.md) | What all the enums have in common, and loops over their members |
-| [`learn`](learn.md) | What `rlc-learn` adds to a game to train on it |
-| [`machine_learning`](machine_learning.md) | Values that players and networks do not see |
+| [`enumeration`](enumeration.md) | Listing every value of a type, as all the moves that an action allows |
+| [`hidden`](hidden.md) | Values that players and networks do not see |
+| [`learn`](learn.md) | What Python and JavaScript need of a game, to train on it and to show it |
+| [`machine_learning`](machine_learning.md) | The old name of what is now in `hidden` and `observation` |
 | [`math.numeric`](math/numeric.md) | Functions on numbers |
 | [`none`](none.md) | Results that can be missing |
+| [`observation`](observation.md) | Turning values into the numbers that machine learning observes |
 | [`python`](python.md) | Calls from Rulebook to Python, for programs that Python loads |
 | [`range`](range.md) | Loops over numbers |
 | [`rng`](rng.md) | Random numbers |

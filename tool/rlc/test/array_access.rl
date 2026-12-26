@@ -1,7 +1,8 @@
 # RUN: rlc %s -o %t -i %stdlib 
 # RUN: %t%exeext
 
-import machine_learning
+import action
+import hidden
 import collections.vector
 
 const NODE_SIZE = 1024

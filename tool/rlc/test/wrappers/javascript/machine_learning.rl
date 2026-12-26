@@ -20,6 +20,7 @@
 
 #--- source.rl
 import action
+import observation
 import learn
 import string
 import serialization.print

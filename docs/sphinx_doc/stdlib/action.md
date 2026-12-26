@@ -1,8 +1,7 @@
 # action
 
 What is needed to play a game from the outside: listing its actions, telling
-which are legal, applying them, reading them from texts and bytes, and
-showing the state to machine learning.
+which are legal, applying them, and reading them from texts and bytes.
 
 An action marked with `@classes` has a type for each of its actions, and an
 alternative of all of them, as `AnyGameAction` for a game named `Game`. The
@@ -19,7 +18,7 @@ get_valid_actions(legal, choices, game)
 import action
 ```
 
-It also imports [`collections.vector`](collections/vector.md), [`serialization.to_byte_vector`](serialization/to_byte_vector.md), [`serialization.print`](serialization/print.md), [`bounded_arg`](bounded_arg.md), [`math.numeric`](math/numeric.md), [`algorithms.equal`](algorithms/equal.md), [`enum_utils`](enum_utils.md).
+It also imports [`collections.vector`](collections/vector.md), [`serialization.to_byte_vector`](serialization/to_byte_vector.md), [`serialization.print`](serialization/print.md), [`bounded_arg`](bounded_arg.md), [`math.numeric`](math/numeric.md), [`algorithms.equal`](algorithms/equal.md), [`enum_utils`](enum_utils.md), [`enumeration`](enumeration.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/action.rl)
 
@@ -42,34 +41,6 @@ An action that can be applied to a game of type `FrameType`. `@classes`
 makes one for each action of a game, as `GameMove`, and `AnyGameAction`,
 which holds any of them. `can apply(action, game)` tells whether the game
 allows it.
-
-## Enumerable
-
-```rlc
-trait<T> Enumerable:
-  fun enumerate(T obj, Vector<T> output)
-```
-
-A type that lists its own values: `enumerate` appends all of them to
-`output`. A Bool appends true and false.
-
-Types that are made only of enumerable ones do not need it. They are listed
-by `enumerate(value)`.
-
-**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), every [`Enum`](enum_utils.md#enum).
-
-## CustomEnumerationError
-
-```rlc
-trait<T> CustomEnumerationError:
-  fun enumeration_error(T x, String out, Vector<String> context)
-```
-
-A type that explains why it cannot be enumerated, or that looks for the
-reason in its elements. `context` has the names of the fields that lead to
-`x`.
-
-**Satisfied by:** `Byte`, `Float`, `Int`, [`Vector`](collections/vector.md#vector).
 
 ## ResumptionGroups
 
@@ -100,38 +71,6 @@ fun get(Int resume_index) -> ref Vector<AllActionsVariant>
 Returns the candidates of the group the game waits on at resume_index,
 or an empty vector when it waits on nothing. Candidates still need
 can apply to check their preconditions against the state.
-
-## Tensorable
-
-```rlc
-trait<T> Tensorable:
-  fun write_in_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int counter)
-  fun size_as_observation_tensor(T obj) -> Int
-```
-
-A type that chooses how machine learning observes it.
-`size_as_observation_tensor` returns how many numbers it takes, which must
-not depend on the value. `write_in_observation_tensor` writes that many from
-`counter` on, and moves `counter` after them. They should be from -1 to 1,
-and one-hot when they stand for a choice. `observer_id` is the player that
-observes, for what is not shown to everyone.
-
-Types that do not implement it are observed through their fields.
-
-**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, [`ConfigureRNG`](rng.md#configure_rng), `Float`, [`Hidden`](machine_learning.md#hidden), [`HiddenInformation`](machine_learning.md#hiddeninformation), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`RNG`](rng.md#rng-1), [`Vector`](collections/vector.md#vector).
-
-## CustomTensorWarnings
-
-```rlc
-trait<T> CustomTensorWarnings:
-  fun tensorable_warning(T x, String out, Vector<String> context)
-```
-
-A type that warns when machine learning would not observe it, or that looks
-for such types in its elements. `context` has the names of the fields that
-lead to `x`.
-
-**Satisfied by:** [`BoundedVector`](collections/vector.md#boundedvector), `Float`, `Int`, [`Vector`](collections/vector.md#vector).
 
 ## Functions
 
@@ -235,16 +174,6 @@ asks of the state alone, such as whether a nested action is the one that
 waits, is then the same in the whole loop, and optimized builds ask it once.
 
 ```rlc
-fun<FrameType, AllActionsVariant> gen_python_methods(
-    FrameType state_var,
-    AllActionsVariant variant
-)
-```
-
-Uses every function that `rlc-learn` needs, so that they are part of the
-program and Python can call them. It is not meant to run.
-
-```rlc
 fun<ActionType> load_action_vector_file(
     String file_name,
     Vector<ActionType> out
@@ -253,64 +182,6 @@ fun<ActionType> load_action_vector_file(
 
 Reads the actions written in a file, as `parse_actions` does with a text.
 Returns false if the file cannot be read.
-
-```rlc
-fun enumerate(Bool b, Vector<Bool> output)
-```
-
-Appends true and false.
-
-```rlc
-fun enumeration_error(Int x, String out, Vector<String> context)
-fun enumeration_error(Byte x, String out, Vector<String> context)
-fun enumeration_error(Float x, String out, Vector<String> context)
-fun<T> enumeration_error(OwningPtr<T> x, String out, Vector<String> context)
-fun<T, Int size> enumeration_error(T[size] x, String out, Vector<String> context)
-fun<T> enumeration_error(Vector<T> x, String out, Vector<String> context)
-```
-
-Appends to `out` why the type has no list of values. Those of an array would
-be too many, since they are the combinations of the values of its elements.
-
-```rlc
-fun<T> get_enumeration_errors_impl(T obj, String out, Vector<String> context)
-```
-
-Appends to `out` what `get_enumeration_errors` returns. `context` has the
-names of the fields that lead to `obj`.
-
-```rlc
-fun<T> get_enumeration_errors(T obj) -> String
-```
-
-Returns the fields of a type that prevent it from being enumerated, and why,
-or an empty string if there are none.
-
-```rlc
-fun<T> print_enumeration_errors(T obj) -> Bool
-```
-
-Prints what `get_enumeration_errors` returns. Returns true if there was
-nothing to print.
-
-```rlc
-fun<Enum T> enumerate(T b, Vector<T> output)
-```
-
-Appends the members of an enum, in order.
-
-```rlc
-fun<T> enumerate(T obj) -> Vector<T>
-```
-
-Returns every value of the type of `obj`. Those of a type that is not
-`Enumerable` are the combinations of the values of its fields, and those of
-an alternative are the values of each of its types.
-
-```rl
-let choice : BInt<0, 3>
-enumerate(choice).size() # 3
-```
 
 ```rlc
 fun<Group, AllActionsVariant> append_group_actions(
@@ -338,251 +209,3 @@ fun<Groups, AllActionsVariant> append_group_actions(
 
 Appends to out the candidate actions of the group at position target
 of a Resumption\*Action alternative.
-
-```rlc
-fun write_zeros_in_observation_tensor(Int count, Vector<Float> output, Int index)
-```
-
-Writes `count` zeros from `index` on and moves `index` after them. Whatever
-has nothing to show must still fill the room that size_as_observation_tensor
-declares: the tensor can hold the observation of another player.
-
-```rlc
-fun write_in_observation_tensor(
-    Int value,
-    Int min,
-    Int max,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes `value` as a one-hot vector: a number for each value from `min` to
-`max - 1`, all of them 0 but that of `value`, which is 1.
-
-```rlc
-fun write_in_observation_tensor(
-    Int obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes nothing. What an Int without bounds means is not known, so it is not
-observed, and `tensorable_warning` tells it.
-
-```rlc
-fun size_as_observation_tensor(Int obj) -> Int
-```
-
-An Int is not observed.
-
-```rlc
-fun write_in_observation_tensor(
-    Float obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes nothing, as for an Int.
-
-```rlc
-fun size_as_observation_tensor(Float obj) -> Int
-```
-
-A Float is not observed.
-
-```rlc
-fun write_in_observation_tensor(
-    Bool obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes 1 for true and 0 for false.
-
-```rlc
-fun size_as_observation_tensor(Bool obj) -> Int
-```
-
-A Bool is a number.
-
-```rlc
-fun write_in_observation_tensor(
-    Byte obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes a one-hot vector.
-
-```rlc
-fun size_as_observation_tensor(Byte obj) -> Int
-```
-
-A Byte has 256 values.
-
-```rlc
-fun<T, Int X> write_in_observation_tensor(
-    T[X] obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes the elements one after the other.
-
-```rlc
-fun<T, Int X> size_as_observation_tensor(T[X] obj) -> Int
-```
-
-An array takes the room of all of its elements.
-
-```rlc
-fun<T> write_in_observation_tensor(
-    Vector<T> obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes nothing, because a Vector can have any size. Use a `BoundedVector`
-for what must be observed.
-
-```rlc
-fun<T> size_as_observation_tensor(Vector<T> obj) -> Int
-```
-
-A Vector is not observed.
-
-```rlc
-fun<T, Int max_size> write_in_observation_tensor(
-    BoundedVector<T, max_size> obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes the elements one after the other, and zeros for those that are
-missing up to `max_size`.
-
-```rlc
-fun<T, Int max_size> size_as_observation_tensor(BoundedVector<T, max_size> obj) -> Int
-```
-
-A BoundedVector always takes the room of `max_size` elements.
-
-```rlc
-fun<Int min, Int max> write_in_observation_tensor(
-    BInt<min, max> obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes a one-hot vector.
-
-```rlc
-fun<Int min, Int max> size_as_observation_tensor(BInt<min, max> obj) -> Int
-```
-
-A BInt has a number for each of its values.
-
-```rlc
-fun<Int min, Int max> write_in_observation_tensor(
-    LinearlyDistributedInt<min, max> obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int index
-)
-```
-
-Writes a number, which is -0.5 for `min` and less than 0.5 for all the
-others.
-
-```rlc
-fun<Int min, Int max> size_as_observation_tensor(
-    LinearlyDistributedInt<min, max> obj
-) -> Int
-```
-
-A LinearlyDistributedInt is a single number.
-
-```rlc
-fun<T> to_observation_tensor(T obj, Int observer_id, Vector<Float> output)
-```
-
-Writes in `output` what the player `observer_id` sees of `obj`. `output`
-must already have room for the `observation_tensor_size` of `obj`.
-
-```rlc
-fun<T> to_observation_tensor(
-    T obj,
-    Int observer_id,
-    Vector<Float> output,
-    Int written_bytes
-)
-```
-
-The same, from the position `written_bytes` on, which is moved after what is
-written. In spite of its name it counts numbers.
-
-```rlc
-fun<T> to_observation_tensor(T obj, Int observer_id) -> Vector<Float>
-```
-
-Returns what the player `observer_id` sees of `obj`.
-
-```rlc
-fun<T> observation_tensor_size(T obj) -> Int
-```
-
-How many numbers the observation of `obj` takes. It does not depend on its
-value.
-
-```rlc
-fun write_tensor_warning_context(String out, Vector<String> context)
-```
-
-Appends to `out` the names of the fields in `context`, separated by dots.
-
-```rlc
-fun tensorable_warning(Int x, String out, Vector<String> context)
-fun tensorable_warning(Float x, String out, Vector<String> context)
-fun<T> tensorable_warning(OwningPtr<T> x, String out, Vector<String> context)
-fun<T, Int size> tensorable_warning(T[size] x, String out, Vector<String> context)
-fun<T, Int max_size> tensorable_warning(
-    BoundedVector<T, max_size> x,
-    String out,
-    Vector<String> context
-)
-fun<T> tensorable_warning(Vector<T> x, String out, Vector<String> context)
-```
-
-Appends to `out` that values of this type are not observed. The elements of
-arrays and bounded vectors are checked instead of them.
-
-```rlc
-fun<T> to_observation_tensor_warnings(T obj) -> String
-```
-
-Returns the fields of `obj` that machine learning does not observe, and why,
-or an empty string if there are none. Wrap in `Hidden` what is left out on
-purpose.
-
-```rlc
-fun<T> emit_observation_tensor_warnings(T obj)
-```
-
-Prints what `to_observation_tensor_warnings` returns, if there is something.

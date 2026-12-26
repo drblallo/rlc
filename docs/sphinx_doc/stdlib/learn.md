@@ -1,17 +1,27 @@
 # learn
 
-What `rlc-learn` adds to a game to train on it. It is not imported: the tool
-compiles it with the game, which declares `Game`.
+What Python and JavaScript need of a game, to train on it and to show it. It
+is not imported: the tools compile it with the game, which declares `Game`.
 
 ```rlc
 import learn
 ```
 
-It also imports [`action`](action.md).
+It also imports [`action`](action.md), [`algorithms.equal`](algorithms/equal.md), [`observation`](observation.md), [`serialization.print`](serialization/print.md), [`serialization.to_byte_vector`](serialization/to_byte_vector.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/learn.rl)
 
 ## Functions
+
+```rlc
+fun<FrameType, AllActionsVariant> gen_python_methods(
+    FrameType state_var,
+    AllActionsVariant variant
+)
+```
+
+Uses every function that Python and JavaScript need, so that they are part
+of the program and can be called. It is not meant to run.
 
 ```rlc
 fun gen_printer_parser()

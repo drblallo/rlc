@@ -3,7 +3,7 @@
 
 import action
 import enum_utils
-import machine_learning
+import hidden
 
 enum SlotMarking:
     unexplored

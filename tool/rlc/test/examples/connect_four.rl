@@ -2,7 +2,6 @@
 
 import serialization.print
 import collections.vector
-import machine_learning
 import action
 
 # Constants for the game

@@ -14,79 +14,9 @@
 #limitations under the License.
 #
 
-# Values that players and networks do not see.
+# The old name of what is now in `hidden` and `observation`. It only imports
+# them, for the programs that were written before.
 
 import action
-import collections.vector
-import string
-
-# A value that machine learning does not observe, whoever the player is. The
-# deck of a card game is one: no player knows its order.
-cls<T> Hidden:
-    T value
-
-    # Changes the value.
-    fun assign(T content):
-        self.value = content
-
-# Writes nothing.
-fun<T> write_in_observation_tensor(Hidden<T> obj, Int observer_id, Vector<Float> output, Int index):
-    return
-
-# What is hidden takes no room.
-fun<T> size_as_observation_tensor(Hidden<T> obj) -> Int:
-    return 0 
-
-# Writes the value. It is hidden only from observations.
-fun<T> append_to_vector(Hidden<T> to_add, Vector<Byte> output):
-    append_to_byte_vector(to_add.value, output)
-
-# Reads the value.
-fun<T> parse_from_vector(Hidden<T> to_add, Vector<Byte> output, Int index) -> Bool:
-    return from_byte_vector(to_add.value, output, index)
-
-# Writes the value. It is hidden only from observations.
-fun<T> append_to_string(Hidden<T> to_add, String output):
-    to_string(to_add.value, output)
-
-# Reads the value.
-fun<T> parse_string(Hidden<T> to_add, String input, Int index) -> Bool:
-    return from_string(to_add.value, input, index) 
-
-
-# A value that only the player `owner` observes, as the cards in a hand, or
-# that everyone does if `owner` is -1.
-cls<T> HiddenInformation:
-    T value 
-    Int owner
-
-    # Changes the value.
-    fun assign(T content):
-        self.value = content
-
-    # Whether every player observes the value.
-    fun is_visible_to_all() -> Bool:
-        return self.owner == -1
-
-    # Shows the value to every player.
-    fun set_visible_by_all():
-        self.owner = -1
-
-    # Shows the value only to a player.
-    fun set_visible_by_player(Int player_id):
-        self.owner = player_id
-
-# Writes the value for the players that see it, and zeros for the others.
-fun<T> write_in_observation_tensor(HiddenInformation<T> obj, Int observer_id, Vector<Float> output, Int index):
-    if observer_id == obj.owner or obj.owner == -1:
-        to_observation_tensor(obj.value, observer_id, output, index)
-    else:
-        write_zeros_in_observation_tensor(observation_tensor_size(obj.value), output, index)
-
-# The room of the value, whether it is visible or not.
-fun<T> size_as_observation_tensor(HiddenInformation<T> obj) -> Int:
-    return observation_tensor_size(obj.value)
-
-
-
-
+import hidden
+import observation

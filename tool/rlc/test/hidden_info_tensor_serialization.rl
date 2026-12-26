@@ -2,7 +2,8 @@
 # RUN: %t%exeext
 
 import action
-import machine_learning
+import observation
+import hidden
 
 fun main() -> Int:
   let vec : Vector<Float>

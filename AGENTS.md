@@ -308,6 +308,10 @@ was removed: only its test used it, and removing nodes or edges was broken.
 `serialization.key_equal` was merged into `algorithms.equal`, whose trait is
 now `CustomEqual`. Traits see functions and not methods, so `equal` cannot use
 the `equal` method that a type has for `==`. `collections.pair` was removed
-because only its test used it. Still to be decided is moving `ui.inspect` next
-to the tests. The user asked to run the tests only when the review is over: the
-changes since the removal of `collections.graph` were compiled, not run.
+because only its test used it. `action` was split: `enumeration`, `hidden`
+and `observation` are modules of their own, and `machine_learning` only
+imports them. `hidden` and the action groups must not depend on machine
+learning, since interfaces and games use them. `Byte`, arrays and vectors are
+not enumerable. Still to be decided is moving `ui.inspect` next
+to the tests. All tests passed after
+the split of `action`. The user asked not to run them between modules.

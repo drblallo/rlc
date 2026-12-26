@@ -4,7 +4,8 @@
 import unit 
 import bounded_arg
 import collections.vector
-import machine_learning
+import action
+import hidden
 
 using UnitArgType = BInt<0, 27>
 

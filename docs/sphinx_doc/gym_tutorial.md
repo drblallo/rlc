@@ -388,7 +388,7 @@ To handle hidden information—data that should not be visible in the tensor ser
 Here's an updated version of the program using hidden actions:
 
 ```rlc
-import machine_learning
+import hidden
 
 enum Gesture:
     paper

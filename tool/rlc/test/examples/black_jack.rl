@@ -1,7 +1,7 @@
 # RUN: python %pyscript/solve.py %s --stdlib %stdlib --rlc rlc
 # UNSUPPORTED: interpret
 import collections.vector
-import machine_learning 
+import hidden
 import action
 
 # A card is a integer from

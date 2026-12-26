@@ -5,7 +5,8 @@
 # tensor, so that each field is always at the same position.
 
 import action
-import machine_learning
+import observation
+import hidden
 
 cls Hand:
   BoundedVector<BInt<0, 2>, 3> cards

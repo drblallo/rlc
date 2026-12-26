@@ -1,5 +1,6 @@
 import action
-import machine_learning
+import hidden
+import observation
 import bounded_arg
 
 # These are storage schemas, not edition or mission identifiers. Finite action

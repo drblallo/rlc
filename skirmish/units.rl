@@ -2,7 +2,8 @@ import factions.orks.types
 import bounded_arg
 import stats
 import vector2d
-import machine_learning
+import action
+import hidden
 import range
 import state_types
 import geometry

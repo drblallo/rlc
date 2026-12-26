@@ -3,7 +3,6 @@
 
 import action
 import enum_utils
-import machine_learning
 
 enum CellState:
     empty

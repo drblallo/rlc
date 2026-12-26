@@ -7,7 +7,7 @@
 # nobody can enter.
 import action
 import bounded_arg
-import machine_learning
+import hidden
 
 fun place_columns() -> Int[10]:
     return [60, 150, 90, 250, 330, 210, 400, 470, 310, 440]

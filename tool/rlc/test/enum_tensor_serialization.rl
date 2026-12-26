@@ -2,7 +2,7 @@
 # RUN: %t%exeext
 
 import action
-import machine_learning
+import observation
 
 enum Example:
   first

@@ -3,7 +3,8 @@
 # UNSUPPORTED: interpret
 
 import ui.scene
-import machine_learning
+import action
+import hidden
 
 @classes
 act play() -> Game:

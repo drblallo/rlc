@@ -2,7 +2,8 @@
 
 import direction 
 import math.numeric
-import machine_learning
+import action
+import hidden
 import none
 import bounded_arg
 

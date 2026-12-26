@@ -2,6 +2,7 @@
 # RUN: %t%exeext
 
 import action
+import observation
 
 fun main() -> Int:
   let vec : Vector<Float>
