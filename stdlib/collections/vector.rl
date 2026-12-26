@@ -117,8 +117,7 @@ cls<T> Vector:
           while self._size != new_size:
             self.append(x)
         else:
-          while self._size > new_size:
-            self.pop()
+          self.drop_back(self._size - new_size)
 
     # Returns a reference to the last element. The vector must not be empty.
     fun back() -> ref T:
@@ -174,8 +173,7 @@ cls<T> Vector:
 
     # Removes all the elements.
     fun clear():
-        while !self.empty():
-            self.pop()
+        self.drop_back(self._size)
 
     # Removes the last element and returns it. The vector must not be empty.
     fun pop() -> T:
@@ -205,7 +203,7 @@ cls<T> Vector:
         while counter < self._size - 1: 
             self._data[counter] = self._data[counter + 1]
             counter = counter + 1
-        self.pop()  
+        self.drop_back(1)
 
     # The number of elements.
     fun size() -> Int:
@@ -244,10 +242,13 @@ cls<T, Int max_size> BoundedVector:
     fun set(Int index, T value):
         self._data.set(index, value)
 
-    # Appends an element, or does nothing if there are already `max_size`.
-    fun append(T value): 
-        if max_size > self.size():
-          self._data.append(value)
+    # Appends an element and returns true, or does nothing and returns false if
+    # there are already `max_size`.
+    fun append(T value) -> Bool:
+        if self.size() >= max_size:
+            return false
+        self._data.append(value)
+        return true
 
     # As in `Vector`.
     fun empty() -> Bool:

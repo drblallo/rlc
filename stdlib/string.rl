@@ -618,9 +618,8 @@ fun<T, Int x> parse_string(BoundedVector<T, x> result, String buffer, Int index)
         let to_parse : T
         if !_parse_string_impl(to_parse, buffer, index):
             return false
-        if result.size() == x:
+        if !result.append(to_parse):
             return false
-        result.append(to_parse)
         _consume_space(buffer, index)
         keep_parsing = buffer.get(index) == ','
         if keep_parsing:

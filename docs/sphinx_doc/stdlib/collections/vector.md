@@ -162,10 +162,11 @@ fun set(Int index, T value)
 As in `Vector`.
 
 ```rlc
-fun append(T value)
+fun append(T value) -> Bool
 ```
 
-Appends an element, or does nothing if there are already `max_size`.
+Appends an element and returns true, or does nothing and returns false if
+there are already `max_size`.
 
 ```rlc
 fun empty() -> Bool
