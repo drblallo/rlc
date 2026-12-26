@@ -3303,17 +3303,18 @@ mlir::LogicalResult mlir::rlc::typeCheck(
 		return mlir::failure();
 	}
 
-	// op may be replaced, but what comes before it stays
+	// op may be replaced, and must not be read after, but what comes before it
+	// stays
 	auto *block = op.getBlock();
 	auto *previous = block == nullptr ? nullptr : op.getPrevNode();
+	bool isMarker = mlir::isa<mlir::rlc::UnderTypeCheckMarker>(op);
 	builder.getRewriter().setInsertionPoint(&op);
 	if (mlir::cast<mlir::rlc::TypeCheckable>(op).typeCheck(builder).failed())
 		return mlir::failure();
 
 	auto &pending = builder.getConverter().getPendingRequirements();
 	// the marker must stay the first operation of its action
-	if (pending.empty() or block == nullptr or
-			mlir::isa<mlir::rlc::UnderTypeCheckMarker>(op))
+	if (pending.empty() or block == nullptr or isMarker)
 		return mlir::success();
 	// Regions with an expression, such as the condition of an if, only hold what
 	// computes it. The assumption goes before the statement they belong to.

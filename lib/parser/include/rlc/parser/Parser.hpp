@@ -173,7 +173,7 @@ namespace rlc
 		bool acceptCloseAngle();
 		llvm::Expected<Token> expectCloseAngle();
 
-		Token current;
+		Token current = Token::Begin;
 		mlir::Location pos;
 		mlir::Location lastTokenEndpos;
 		std::string toParse;
