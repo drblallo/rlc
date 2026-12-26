@@ -1,6 +1,6 @@
 # ui.theme
 
-The colors and the sizes of an interface. `ui.scene` imports this.
+Colors, sizes and fonts. `ui.scene` imports this.
 
 ```rlc
 import ui.theme
@@ -26,7 +26,7 @@ enum Palette:
     gray
 ```
 
-The colors with a name.
+The colors that have a name. `none` is the usual color of the interface.
 
 **Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
@@ -39,7 +39,14 @@ cls Rgb:
     Int b
 ```
 
-A color by its red, green and blue, from 0 to 255.
+Any other color, as its amounts of red, green and blue, from 0 to 255.
+
+**Example:**
+
+```rl
+map to_scene:
+    Game -> Filled<Rectangle{width: 90, height: 40, color: Rgb{r: 47, g: 56, b: 73}}>
+```
 
 ### Color
 
@@ -47,7 +54,7 @@ A color by its red, green and blue, from 0 to 255.
 using Color = Palette | Rgb
 ```
 
-A color, where `Palette::none` is that of the theme.
+A color: a name such as `red`, or an `Rgb`.
 
 ## Sizes
 
@@ -58,7 +65,7 @@ enum Inherit:
     theme
 ```
 
-A size, or the size of the theme.
+What a size is when you do not write it: the usual one.
 
 **Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
@@ -68,7 +75,7 @@ A size, or the size of the theme.
 using Size = Inherit | Int
 ```
 
-A size, or `Inherit::theme` for that of the theme.
+A size in pixels, or the usual one.
 
 ### Weight
 
@@ -79,7 +86,7 @@ enum Weight:
     bold
 ```
 
-The thickness of a text, or that of the theme.
+How thick a text is. `theme` is the usual thickness.
 
 **Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
@@ -87,21 +94,29 @@ The thickness of a text, or that of the theme.
 
 ```rlc
 cls Sizes:
+    # the side of a cell
     Size cell
+    # the height of a text
     Size font
+    # the space between widgets
     Size gap
+    # The font: a file in the folder of the pictures, or names of fonts of the
+    # computer, as "Georgia, serif". The first one found is used.
     StringLiteral face
     Weight weight
+    # the color of the texts
     Color color
 ```
 
-Sizes and font for the widgets of a part of the scene. Backends that draw
-pictures read the sizes as pixels, backends that draw characters ignore
-them. What is left out is that of the theme, as in
-Sizes{cell: 22, gap: 0}. face is a font file, read from where the pictures
-are, as "fonts/map.ttf", or the names of fonts of the computer, as
-"Georgia, serif", of which the first there is taken. color is that of the
-texts.
+The sizes, the font and the text color of a `Style`. What you leave out does not
+change.
+
+**Example:**
+
+```rl
+map to_scene:
+    Game -> Style<Sizes{font: 32, face: "fonts/map.ttf"}, Field<"score">>
+```
 
 ## Themes
 
@@ -109,19 +124,22 @@ texts.
 
 ```rlc
 cls Colors:
+    # behind everything
     Color background
     Color text
+    # the background of buttons and cells
     Color button
+    # the border of what you can click
     Color active
+    # the border of what you can click with the right button
     Color secondary
+    # the border of what is under the mouse
     Color hover
+    # the border of what is selected
     Color selected
 ```
 
-The colors of the whole interface: behind it, of its texts, of buttons and
-cells, and of the marks of a widget that a click can act on, that a right
-click can, under the mouse, and selected. What is left out is that of the
-theme.
+The colors of the whole interface. What you leave out keeps its usual color.
 
 ### Theme
 
@@ -130,7 +148,7 @@ cls<Colors C> Theme:
     Colors colors
 ```
 
-The colors of a game, as `to_theme` gives them.
+What a rule of `to_theme` gives: the colors of a game.
 
 #### Methods of Theme
 
@@ -145,7 +163,9 @@ map to_theme -> Exactly<Theme>:
     for<T> T -> Theme<Colors{}>
 ```
 
-The theme of a game, by its type:
+The colors of a game.
+
+**Example:**
 
 ```rl
 map to_theme:

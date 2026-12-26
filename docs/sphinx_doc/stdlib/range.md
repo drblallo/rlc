@@ -46,6 +46,8 @@ fun range(Int size) -> Range
 The numbers from 0 to `size - 1`, to loop over them. There are none if
 `size` is negative.
 
+**Example:**
+
 ```rl
 for i in range(3):
     print(i)

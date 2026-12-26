@@ -102,7 +102,7 @@ The `stdlibdoc_is_up_to_date` test fails when a page differs from its module. Th
 
 `rlc-doc` reads comments as follows.
 
-- The comment above a declaration describes it. Use backticks for code, and indent examples by four more spaces.
+- The comment above a declaration describes it. Use backticks for code, and indent examples by four more spaces. The page writes **Example:** above them.
 - The first comment of a file describes the module if an empty line or an import follows it. License headers are left out.
 - `# ---- colors` starts a section of the page. A comment right below it introduces the section.
 - Names that start with an underscore are private and are left out, and so is a field named `unused`.

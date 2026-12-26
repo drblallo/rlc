@@ -4,6 +4,8 @@ Integers with bounds. Actions take them as arguments, because all of their
 values can be enumerated, and states hold them, because they have a place in
 the observation of machine learning.
 
+**Example:**
+
 ```rl
 act move(BInt<0, 3> x, BInt<0, 3> y)
 ```

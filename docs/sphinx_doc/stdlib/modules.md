@@ -23,19 +23,19 @@
 | [`string`](string.md) | Strings, and how values are written as text and read back |
 | [`ui.canvas_entry`](ui/canvas_entry.md) | The generator of the canvas interface (ui/interface.rl) |
 | [`ui.clicks`](ui/clicks.md) | Checks the clicks of the events of a widget, and writes what they do |
-| [`ui.drawable`](ui/drawable.md) | What an interface can draw: texts, pictures, buttons, and the widgets that arrange others |
+| [`ui.drawable`](ui/drawable.md) | What you can draw: texts, boards, pictures, buttons and animations |
 | [`ui.emit_actions`](ui/emit_actions.md) | What the widgets made from actions write: buttons, and the targets of ActionSpots |
 | [`ui.emit_animations`](ui/emit_animations.md) | What the widgets of animations write |
 | [`ui.emit_parts`](ui/emit_parts.md) | What the widgets that arrange others write: rows and columns, fields, collections, and those that show something part of the time |
 | [`ui.emit_shown`](ui/emit_shown.md) | What the widgets that show a single value write: texts, shapes and pictures |
 | [`ui.emittable`](ui/emittable.md) | Goes through the scene of a game and writes a class for each distinct widget |
 | [`ui.emitter`](ui/emitter.md) | The source of an interface while it is written: a class for each distinct widget, in Python for pygame or in JavaScript for a browser |
-| [`ui.event`](ui/event.md) | What the mouse does |
+| [`ui.event`](ui/event.md) | What happens when you click something, or move the mouse over it |
 | [`ui.inspect`](ui/inspect.md) | Lists what can be clicked in the interface of a game, to test it without drawing |
 | [`ui.interface`](ui/interface.md) | The source of the interface of a game, in Python for pygame or in JavaScript for a browser |
 | [`ui.pygame_entry`](ui/pygame_entry.md) | The generator that rlc-pygame runs, which writes the interface of the game as Python classes for pygame (ui/interface.rl) |
-| [`ui.scene`](ui/scene.md) | Describes how the state of a game is shown, independently of the library that draws it |
+| [`ui.scene`](ui/scene.md) | Draws a game in a window or in a browser |
 | [`ui.signatures`](ui/signatures.md) | What the functions that a scene names take and return |
-| [`ui.theme`](ui/theme.md) | The colors and the sizes of an interface |
-| [`ui.ui_value`](ui/ui_value.md) | The numbers that an interface gives to the actions and to the functions of a game |
+| [`ui.theme`](ui/theme.md) | Colors, sizes and fonts |
+| [`ui.ui_value`](ui/ui_value.md) | The numbers that a click passes to an action, such as the position of the square that was clicked |
 | [`ui.values`](ui/values.md) | The values that a type of the game can have, as an interface shows them and gives them to actions |

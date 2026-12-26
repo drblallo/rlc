@@ -7,6 +7,8 @@ A widget (see `ui.emittable`) writes the fields and the methods of its class
 with the functions here. They write the syntax of the language, so most
 widgets are the same for both:
 
+**Example:**
+
 ```rl
 let made = widget_class("Ring"s, "ring"s)
 add_field(out, made, "radius", to_string(C.radius))
@@ -66,14 +68,16 @@ The class of a widget. While it is `pending` it is still to be declared, with
 
 ```rlc
 cls ValueCode:
+    # the text, as `self.indices[0]`
     String code
-    # it has no value at times, as a selection
+    # The number can be missing, as `Selected` while nothing is selected. A click
+    # does nothing then.
     Bool optional
-    # it is the value of a button, which whoever writes the button knows
+    # it is an `OwnValue`: each button has its own number
     Bool own
 ```
 
-A number of a click, as the interface computes it.
+How the interface computes a number, as `value_code` returns it.
 
 ## ResolvedClick
 

@@ -99,6 +99,8 @@ Returns every value of the type of `obj`. Those of a type that is not
 `Enumerable` are the combinations of the values of its fields, and those of
 an alternative are the values of each of its types.
 
+**Example:**
+
 ```rl
 let choice : BInt<0, 3>
 enumerate(choice).size() # 3

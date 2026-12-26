@@ -50,6 +50,18 @@
   border-left: 4px solid var(--rl-color);
 }
 
+/* an example, which is not the declaration */
+.rst-content :is(.rl-type, .rl-entry) > div.highlight-rl {
+  background: #fffdf5;
+  border: 1px dashed #d8c48a;
+  border-left: 1px dashed #d8c48a;
+  margin-left: 1.25rem;
+}
+
+.rst-content div.highlight-rl .highlight {
+  background: none;
+}
+
 /* a function, with its description under it */
 .rl-entry {
   margin-bottom: 1.4rem;

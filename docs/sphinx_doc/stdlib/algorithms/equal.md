@@ -23,6 +23,8 @@ others through their fields.
 It is implemented by a function, not by a method. `equal` cannot see the
 methods of a type, so one that gives its own meaning to `==` needs both:
 
+**Example:**
+
 ```rl
 fun custom_equal(Card lhs, Card rhs) -> Bool:
     return lhs == rhs

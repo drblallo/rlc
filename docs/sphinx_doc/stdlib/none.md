@@ -16,6 +16,8 @@ cls Nothing
 
 The absence of a value, for functions that do not always have one to return:
 
+**Example:**
+
 ```rl
 fun maybe_int() -> Int | Nothing
 ```

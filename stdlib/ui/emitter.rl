@@ -40,12 +40,14 @@ cls Emitted:
     # a text that names the class better than its path, as "End move"
     String caption
 
-# A number of a click, as the interface computes it.
+# How the interface computes a number, as `value_code` returns it.
 cls ValueCode:
+    # the text, as `self.indices[0]`
     String code
-    # it has no value at times, as a selection
+    # The number can be missing, as `Selected` while nothing is selected. A click
+    # does nothing then.
     Bool optional
-    # it is the value of a button, which whoever writes the button knows
+    # it is an `OwnValue`: each button has its own number
     Bool own
 
 # A click on a widget, checked: the button of the mouse, where 0 is the mouse

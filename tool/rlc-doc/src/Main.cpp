@@ -195,7 +195,7 @@ static void printProse(std::vector<std::string> text, llvm::raw_ostream &OS)
 		if (i != 0 and not isBlank(text[i - 1]))
 			OS << "\n";
 		// the site shows them as examples because they are rl rather than rlc
-		OS << "```rl\n";
+		OS << "**Example:**\n\n```rl\n";
 		for (; i < end; i++)
 			OS << llvm::StringRef(text[i]).drop_front(
 								std::min(margin, text[i].size()))

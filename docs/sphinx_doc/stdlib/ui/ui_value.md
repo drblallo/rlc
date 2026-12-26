@@ -1,7 +1,7 @@
 # ui.ui_value
 
-The numbers that an interface gives to the actions and to the functions of a
-game. `ui.scene` imports this.
+The numbers that a click passes to an action, such as the position of the
+square that was clicked. `ui.scene` imports this.
 
 ```rlc
 import ui.ui_value
@@ -18,9 +18,34 @@ trait<T> UIValue:
     fun<G, Language L> value_code(Emitter<G, L> out, T value) -> ValueCode
 ```
 
-A number that the interface gives to an action or to a function: a
-`Constant`, the position of what is clicked, what is `Selected`. `value_code`
-returns how the interface computes it.
+A number that you pass to an action or to a function: a `Constant`, the
+position of what was clicked, or what is `Selected`.
+
+`value_code` returns the text that computes the number in the generated
+interface. In Python:
+
+- `Constant<1>` gives `1`
+- the I of `for<I> Game.units[I]` gives `self.indices[0]`
+- `Add<I, Constant<1>>` gives `self.indices[0] + 1`
+- `Selected<"unit">` gives `selected(state, "unit")`.
+
+A click on a unit with `OnClick<GameHeal, I, Constant<1>>` then runs
+`unit = self.indices[0]` and `amount = 1`.
+
+You only write a `value_code` to add a kind of number of your own. The one in the
+example is the double of another number.
+
+**Example:**
+
+```rl
+cls<UIValue A> Double:
+    A number
+
+fun<G, Language L, A> value_code(Emitter<G, L> out, Double<A> value) -> ValueCode:
+    let number = given_code(out, value.number)
+    number.code = "2 * ("s + number.code + ")"s
+    return number
+```
 
 **Satisfied by:** [`Add`](#add), [`Call`](#call), [`Constant`](#constant), [`OwnValue`](#ownvalue), [`Selected`](#selected).
 
@@ -30,7 +55,10 @@ returns how the interface computes it.
 cls<Int N> Constant
 ```
 
-Always the same number.
+Always the same number. For a `Bool` write 0 or 1, and for an enum the
+position of the value.
+
+**Example:**
 
 ```rl
 map simulation_events:
@@ -45,9 +73,11 @@ map simulation_events:
 cls<T, Int N> PathIndex
 ```
 
-The position of an element in its collection. It is not written: it is what
-the I of `for<I>` stands for. N counts the collections around the element, from
-the outermost, so Y is PathIndex\<Int, 0> here, and X is PathIndex\<Int, 1>:
+The position of an element in its list, starting from 0. You do not write
+it: `for<I>` makes it, and `I` is its name. `N` is 0 for the outermost list,
+so in the example `Y` is `PathIndex<Int, 0>` and `X` is `PathIndex<Int, 1>`.
+
+**Example:**
 
 ```rl
 map simulation_events:
@@ -61,8 +91,10 @@ cls<Exactly<PathIndex> I, StringLiteral Name> Get:
     I index
 ```
 
-The field Name of the element at the position I, also inside of a child
-widget. Here the action takes the id of the unit instead of its position:
+A field of the clicked element. Use it when the action needs something other
+than the position. In the example, `pick` gets the `id` of the unit.
+
+**Example:**
 
 ```rl
 map simulation_events:
@@ -77,7 +109,9 @@ cls<UIValue A, UIValue B> Add:
     B right
 ```
 
-The sum of two numbers. Here the first unit has the number 1:
+The sum of two numbers. In the example, the units are counted from 1.
+
+**Example:**
 
 ```rl
 map simulation_events:
@@ -92,8 +126,10 @@ map simulation_events:
 cls<StringLiteral Name> Selected
 ```
 
-The value that a click stored with `Select`. The action is not legal
-while nothing is selected.
+What the player selected with a `Select` of the same name. While nothing is
+selected, the action is not legal.
+
+**Example:**
 
 ```rl
 map argument:
@@ -112,10 +148,14 @@ cls<Function F, UIValue... Args> Call:
     Args args...
 ```
 
-What the function F of the game returns for the game and the arguments. F
-takes the game followed by Int arguments and returns an Int. The click is not
-legal when the precondition of F does not hold, or when the action rejects the
-result, as a BInt does with a number out of its bounds.
+What a function returns. The function takes the game and the numbers after
+it, and returns an `Int`. In the example, a click gives a unit all the
+health it lacks.
+
+If the function has a precondition, the click does nothing while it is
+false.
+
+**Example:**
 
 ```rl
 fun missing_health(Game game, Int unit) -> Int:
@@ -182,9 +222,12 @@ fun<G, Language L, Function F, Args...> value_code(
 cls OwnValue
 ```
 
-The value that a button stands for. An argument with this has a button for
-each of its values. It is what an argument without a rule has, so it is only
-needed to undo a rule for the type of the argument, here the enum Paint:
+Makes a button for each value of an argument. An argument without a rule
+already does this. You only need it to undo a more general rule: in the
+example, arguments of type `Paint` are always 0, except the one of
+`GamePaint`.
+
+**Example:**
 
 ```rl
 map argument:
@@ -201,19 +244,21 @@ map argument -> UIValue:
     for<T> T -> OwnValue
 ```
 
-Where the buttons of ActionButtons, and the targets of ActionSpots, take the
-arguments of an action from: by the type of the argument, or by its path in
-the action. An argument without a rule has a button for each value.
+Where a button takes the arguments of an action from. Write a rule for one
+argument, or for every argument of a type. An argument without a rule gets a
+button for each of its values. `ActionSpots` uses these rules too.
+
+**Example:**
 
 ```rl
 map argument:
-    UnitId -> Selected<"unit">
+    Paint -> Constant<0>
+    GameHeal.unit -> Selected<"unit">
     GameHeal.amount -> Constant<1>
 ```
 
-An argument that is a class receives the numbers in its fields, in order. A
-rule for the class gives its only number, as UnitId above, and the fields of
-one without a rule have rules of their own, as GameMove.position.x.
+If an argument is a class, write a rule for each of its fields, such as
+`GameMove.position.x`.
 
 ### Titles
 
@@ -222,7 +267,8 @@ cls<Int Count, StringLiteral[Count] Names> Titles:
     Vector<String> names
 ```
 
-Names for the values of an argument, from the smallest.
+Names for the values of an argument, starting from the smallest. The rules
+of `value_titles` give them.
 
 #### Methods of Titles
 
@@ -237,13 +283,15 @@ map value_titles -> Exactly<Titles>:
     for<T> T -> Titles<[]>
 ```
 
-How the buttons call the values of an argument, by its type or by its path in
-the action. Those without a rule are called as the members of an enum, "no"
-and "yes" for a Bool, or the numbers of a BInt.
+The names of the values of an argument, on the buttons. Write a rule for one
+argument, or for every argument of a type. Without a rule, you see the name of
+an enum value, "no" and "yes" for a `Bool`, and the number for a `BInt`.
+
+**Example:**
 
 ```rl
 map value_titles:
-    GameTurn.side -> Titles<["left", "right"]>
+    GamePaint.color -> Titles<["warm", "cold"]>
 ```
 
 ### Functions

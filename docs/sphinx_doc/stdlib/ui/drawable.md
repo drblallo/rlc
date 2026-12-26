@@ -1,7 +1,7 @@
 # ui.drawable
 
-What an interface can draw: texts, pictures, buttons, and the widgets that
-arrange others. `ui.scene` imports this.
+What you can draw: texts, boards, pictures, buttons and animations. These are
+the widgets that you write in the rules of `to_scene`. `ui.scene` imports this.
 
 ```rlc
 import ui.drawable
@@ -18,10 +18,16 @@ trait<T> Drawable:
     fun is_drawable(T kind)
 ```
 
-What is drawn. A kind declared by a program needs this to go inside the
-others:
+Everything that can be drawn: `Label`, `Column`, `Button` and the others on
+this page. We call them widgets. A widget of your own needs this function
+before you can put it inside of another widget. It does nothing.
+
+**Example:**
 
 ```rl
+cls HealthBar:
+    Bool unused
+
 fun is_drawable(HealthBar kind):
     return
 ```
@@ -35,13 +41,19 @@ trait<T> Clickable:
     fun is_clickable(T kind)
 ```
 
-A widget that takes the clicks on it, as a `Button`. The rules of
-`simulation_events` give a click to the first one they find. `Row` and
-`Label` leave it to what is inside or around them. A program can make any
-other widget take clicks:
+A widget that can take the clicks of a rule of `simulation_events`, such as
+`Cell` and `Button`. If the part of the game in the rule is drawn by several
+widgets, one inside of the other, the first of these takes the click.
+
+`Row`, `Label` and most of the others do not take clicks. Write this function
+to let one of them do it:
+
+**Example:**
 
 ```rl
-fun is_clickable(HealthBar kind):
+using Score = Label<Text{prefix: "Score "}>
+
+fun is_clickable(Score kind):
     return
 ```
 
@@ -58,8 +70,16 @@ cls Text:
     StringLiteral suffix
 ```
 
-The text of a label: the shown value, or the result of calling its method
-named method when it is not empty, between prefix and suffix.
+What a `Label` writes around the value: `prefix` goes before it, and
+`suffix` after it. With `method`, the label shows what that method of the
+value returns, instead of the value.
+
+**Example:**
+
+```rl
+map to_scene:
+    Game.turn -> Label<Text{prefix: "Turn ", suffix: " of 10"}>
+```
 
 ### Label
 
@@ -67,7 +87,9 @@ named method when it is not empty, between prefix and suffix.
 cls<Text T> Label
 ```
 
-The value, written as text.
+Writes the value as text.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -85,7 +107,9 @@ map to_scene:
 cls<Int Width> Paragraph
 ```
 
-The shown text, continuing on another line after Width pixels.
+Writes a text on several lines. A new line starts after `Width` pixels.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -100,7 +124,9 @@ map to_scene:
 cls EnumLabel
 ```
 
-The name of the member of an enum.
+Writes the name of an enum value, such as "red".
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -117,7 +143,14 @@ cls Face:
     Color color
 ```
 
-What a cell shows for one value of what it shows.
+The text and the background color of a `Cell`, for one value. Leave out what
+you do not need: `Face{}` is an empty cell with the usual color.
+
+**Example:**
+
+```rl
+using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
+```
 
 ### Cell
 
@@ -125,8 +158,13 @@ What a cell shows for one value of what it shows.
 cls<Int Count, Face[Count] Faces> Cell
 ```
 
-A square showing one of the faces for each value of a bounded integer or an
-enum: the first face for the smallest value. Count is deduced from the faces.
+A square with a text and a color that depend on the value. The first `Face`
+is for the smallest value, the second for the next one, and so on. In the
+example, 0 is an empty square, 1 is a red X and 2 is an O.
+
+The value must be a `BInt` or an enum. There is no need to write `Count`.
+
+**Example:**
 
 ```rl
 using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
@@ -143,7 +181,9 @@ map to_scene:
 cls<StringLiteral Title> Caption
 ```
 
-A fixed text.
+Writes a text that is always the same.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -158,7 +198,9 @@ map to_scene:
 cls Unseen
 ```
 
-Nothing, which takes no space and leaves no gap in a `Column` or a `Row`.
+Shows nothing. In a `Column` or a `Row` it leaves no gap.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -178,8 +220,19 @@ cls Circle:
     Color color
 ```
 
-A circle of a radius in pixels, drawn with a line width pixels wide, or
-filled when width is 0.
+A circle, with its radius in pixels. `width` is how thick the line is: with
+0, the circle is filled. The example shows a red disc, and a circle of which
+only the border is red.
+
+**Example:**
+
+```rl
+map to_scene:
+    Game -> Row<
+        Ring<Circle{radius: 20, color: red}>,
+        Ring<Circle{radius: 20, width: 4, color: red}>
+    >
+```
 
 ### Ring
 
@@ -187,7 +240,9 @@ filled when width is 0.
 cls<Circle C> Ring
 ```
 
-A circle.
+Draws a circle. It is always the same, whatever the value is.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -205,7 +260,15 @@ cls Rectangle:
     Color color
 ```
 
-A size in pixels. Without a color it has that of the cells of the theme.
+A rectangle, with its size in pixels. Without a color, it has the color of
+an empty cell.
+
+**Example:**
+
+```rl
+map to_scene:
+    Game -> Filled<Rectangle{width: 90, height: 40, color: green}>
+```
 
 ### Filled
 
@@ -213,7 +276,10 @@ A size in pixels. Without a color it has that of the cells of the theme.
 cls<Rectangle R> Filled
 ```
 
-A rectangle filled with its color, as a table under the other `Layers`.
+Draws a rectangle filled with a color. In the example it is a green table
+under the board.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -231,9 +297,10 @@ map to_scene:
 cls<StringLiteral File, Int Width, Int Height> Picture
 ```
 
-The picture in File scaled to Width by Height pixels. The renderer is told
-in which directory the files are. A file that is missing is drawn as a box
-with its name.
+Shows an image file, resized to `Width` by `Height` pixels. If the file is
+missing, you see a box with its name.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -248,9 +315,12 @@ map to_scene:
 cls<StringLiteral Pattern, Int Width, Int Height> PictureOf
 ```
 
-The picture whose file has the shown value in place of {} in Pattern: a
-number, a text, or the name of the member of an enum. This shows
-cards/7.png when the card is 7.
+Shows an image file that depends on the value. The value replaces the `{}`
+in the name of the file: in the example, card 7 shows cards/7.png.
+
+The value can be a number, a text or an enum. For an enum, its name is used.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -268,8 +338,10 @@ cls<StringLiteral Name, Drawable... Kinds> Field:
     Kinds children...
 ```
 
-The field Name of the value, shown with the kind of its type, or with the
-kind given after the name.
+Shows one field of a class. It looks as the rule for that field says. To
+choose another look only here, write a widget after the name.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -287,8 +359,10 @@ map to_scene:
 cls<Int Count, StringLiteral[Count] Names> NamedFields
 ```
 
-The fields Names of the value, in that order, each after its name and
-shown with the kind of its type.
+Shows some fields of a class, in the order of the list. The name of each
+field is written before it.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -304,9 +378,11 @@ cls<Drawable... Kinds> Fields:
     Kinds children...
 ```
 
-Every field of the value, each after its name and shown with the kind of
-its type. A class without a rule is shown so. Kinds are the kinds of the
-fields, in order.
+Shows all the fields of a class, with their names. This is what a class
+without a rule looks like, so you rarely write it. When you do, give one
+widget for each field, in order.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -318,11 +394,13 @@ map to_scene:
 
 ## Showing part of the time, and to one player
 
-The function F of these kinds is one of the interface file, or of the
-game, that takes the shown value or the whole game. It can take the viewer
-after it, as an Int: the player who looks, -1 for someone who only sees
-what everyone knows, or -2 for someone who sees everything. So can the
-functions that give a pixel, after their other arguments.
+These widgets call a function that you write. It takes the value that is
+shown, or the whole game.
+
+If players must see different things, add an `Int` as the last argument. It
+is the number of the player who is looking. It is -1 for somebody who sees
+only what is public, and -2 for somebody who sees everything. The functions
+that return a pixel can have it too.
 
 ### When
 
@@ -332,7 +410,10 @@ cls<Function F, Drawable K, Drawable... Otherwise> When:
     Otherwise otherwise...
 ```
 
-K while F returns true, and otherwise the kind after it, or nothing.
+Shows the first widget while a function returns true, and the second one
+while it returns false. Without a second widget, it shows nothing instead.
+
+**Example:**
 
 ```rl
 fun is_last(Game game) -> Bool:
@@ -351,8 +432,10 @@ cls<Function F, Drawable K> Computed:
     K child
 ```
 
-K showing what F returns. There is nothing while the precondition of F does
-not hold.
+Shows what a function returns, using the widget `K`. If the function has a
+precondition, nothing is shown while it is false.
+
+**Example:**
 
 ```rl
 fun turns_left(Game game) -> Int:
@@ -372,10 +455,14 @@ cls<Function F, Drawable K, UIValue... Args> ComputedFor:
     Args args...
 ```
 
-K showing what F returns for the game and Args, which are arguments of a
-click, as `Selected`. F takes the game followed by Ints. There is nothing
-while nothing is selected, or while the precondition of F does not hold.
-This shows the health of the selected unit:
+Shows what a function returns, as `Computed` does, but the function takes
+more numbers after the game. They are written as the arguments of a click
+are. In the example, the number is the selected unit, so this shows its
+health.
+
+While no unit is selected, nothing is shown.
+
+**Example:**
 
 ```rl
 fun health_of(Game game, Int unit) -> Int:
@@ -394,9 +481,13 @@ cls<Function F, Circle C, Drawable K> Disc:
     K child
 ```
 
-The circle C with K at its center. Its radius in pixels is what F returns
-instead of that of C. As a `Computed`, it is not shown while the precondition
-of F does not hold. This is a larger circle for a unit with more health:
+Draws a circle with a widget in the middle. A function gives the radius in
+pixels, and the radius of `C` is not used. In the example, a unit with more
+health gets a larger circle.
+
+If the function has a precondition, nothing is shown while it is false.
+
+**Example:**
 
 ```rl
 fun size_of(Unit unit) -> Int:
@@ -416,7 +507,8 @@ cls Stroke:
     Color color
 ```
 
-How a shape is drawn: with a line width pixels wide, or filled when it is 0.
+How to draw a `Polygon`. `width` is how thick the line is: with 0, the shape
+is filled.
 
 ### Polygon
 
@@ -424,11 +516,14 @@ How a shape is drawn: with a line width pixels wide, or filled when it is 0.
 cls<Function F, Stroke S> Polygon
 ```
 
-The shape whose corners F returns, drawn as S says. F returns a Vector or an
-array of any class with Int or BInt fields x and y, in the order of the
-border. They are pixels from the top left corner of what holds the shape,
-which takes no space there, or from its place in a `PlacedAt`. As a `Computed`,
-it is not shown while the precondition of F does not hold.
+Draws a shape. A function returns its corners, in order, as a list of any
+class with the fields `x` and `y`. In the example it is a blue triangle.
+
+The corners are pixels from the top left of the `Layers` that holds the
+shape. In a `PlacedAt` they are counted from the place of the element. If
+the function has a precondition, nothing is shown while it is false.
+
+**Example:**
 
 ```rl
 fun shore(Game game) -> Vector<Pixel>:
@@ -452,9 +547,14 @@ cls<Drawable K, Drawable... Otherwise> OwnerOnly:
     Otherwise otherwise...
 ```
 
-K, only to the player in the field owner of the shown value, or to
-everyone when that is -1. The others see the kind after K, or nothing. This
-is how a HiddenInformation is shown.
+Shows the first widget to the player who owns the value, and the second one
+to the others. Without a second widget, the others see nothing. Use it for
+the cards in a hand.
+
+The value must have a field `owner`, with the number of the player, or -1
+when everyone can see it. `HiddenInformation` has one.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -472,7 +572,9 @@ cls<Drawable... Kinds> Column:
     Kinds children...
 ```
 
-Children stacked vertically, each showing the whole value.
+Puts widgets one under the other.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -488,7 +590,9 @@ cls<Drawable... Kinds> Row:
     Kinds children...
 ```
 
-Children side by side, each showing the whole value.
+Puts widgets side by side.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -504,10 +608,10 @@ cls<Int Width, Drawable... Kinds> Wrap:
     Kinds children...
 ```
 
-Children side by side in lines of at most Width pixels, each showing the
-whole value. The elements of a `List` and the buttons of `ActionButtons`, of
-`LegalButtons` or of a `Row` of buttons continue on the next line. Other
-children stay whole.
+Puts widgets side by side, and starts a new line after `Width` pixels. A
+list or a row of buttons inside of it can also continue on the next line.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -523,7 +627,9 @@ cls<Drawable... Kinds> Layers:
     Kinds children...
 ```
 
-Children drawn over each other at the same place, the first at the bottom.
+Draws widgets on top of each other. The first is at the bottom.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -539,8 +645,10 @@ cls<Int Columns, Drawable... Kinds> Grid:
     Kinds children...
 ```
 
-The elements of an array in rows of Columns elements, each shown with
-the kind of its type, or with the kind given after Columns.
+Shows an array in rows, with `Columns` elements in each. The elements look
+as their rule says, or as the widget after `Columns`.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -556,8 +664,10 @@ map to_scene:
 cls Grid2D
 ```
 
-An array of rows. The rules of the squares, as Game.board\[Int\]\[Int\], tell how
-they look and what they do.
+Shows a board: an array of rows, such as `Int[3][3]`. The squares look as
+their own rule says.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -574,8 +684,10 @@ cls<Drawable... Kinds> List:
     Kinds children...
 ```
 
-The elements of a vector or an array stacked vertically, each shown with
-the kind of its type, or with the kind given.
+Shows the elements of a list one under the other. They look as their rule
+says, or as the widget that you write here.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -591,10 +703,13 @@ cls<StringLiteral X, StringLiteral Y, Drawable... Kinds> Scatter:
     Kinds children...
 ```
 
-The elements of a vector or an array, each drawn on the square of a grid
-at the column and row its fields X and Y hold, so that over a `Grid` in
-`Layers` they appear on the squares of the grid. As in `Grid`, a kind given
-after Y replaces the kind of the type of the elements.
+Puts each element of a list on a square of a board. `X` and `Y` are the
+names of the fields of the element that hold its column and its row. Write
+it after the board in `Layers`, to draw the pieces over it.
+
+The elements look as their rule says, or as the widget after `Y`.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -613,11 +728,15 @@ cls<Function X, Function Y, Drawable... Kinds> Placed:
     Kinds children...
 ```
 
-The elements of a vector or an array, each centered at the pixel that the
-functions X and Y give, from the game and the position of the element in
-the collection. As a `Scatter` it takes no space, so that it lies over a
-picture in `Layers`. Elements at the same pixel are put side by side, and an
-element is not shown while the precondition of X or Y does not hold.
+Puts each element of a list at a pixel, for example on a map. Two functions
+give the pixel: one returns x and the other y. They take the game and the
+number of the element, starting from 0.
+
+Elements at the same pixel go side by side, unless it is in a `Stacked`. If
+a function has a precondition, the elements for which it is false are not
+shown.
+
+**Example:**
 
 ```rl
 fun unit_x(Game game, Int unit) -> Int:
@@ -642,8 +761,10 @@ cls<Function F, Drawable... Kinds> PlacedAt:
     Kinds children...
 ```
 
-`Placed` with a single function F, which returns any class with Int or BInt
-fields x and y.
+Puts each element of a list at a pixel, as `Placed` does, but with one
+function. It returns any class with the fields `x` and `y`.
+
+**Example:**
 
 ```rl
 cls Pixel:
@@ -672,8 +793,8 @@ trait<T> Placement:
     fun is_placement(T kind)
 ```
 
-What puts the elements of a collection at pixels: `Placed` and `PlacedAt`, also
-inside of `Stacked` and `EveryIndex`, which take nothing else.
+What you can put in a `Stacked` or in an `EveryIndex`: a `Placed`, a `PlacedAt`,
+or the other of the two.
 
 **Satisfied by:** [`EveryIndex`](#everyindex), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Stacked`](#stacked).
 
@@ -684,8 +805,11 @@ cls<Placement K> Stacked:
     K child
 ```
 
-A `Placed` or a `PlacedAt` that draws the elements at the same pixel over each
-other, instead of side by side. unit_at is that of `PlacedAt`.
+Draws the elements of a `Placed` or a `PlacedAt` that are at the same pixel
+on top of each other. Without it, they go side by side. `unit_at` is the
+function in the example of `PlacedAt`.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -701,10 +825,13 @@ cls<Placement K> EveryIndex:
     K child
 ```
 
-A `Placed` or a `PlacedAt` in a list inside of a list, whose functions take the
-position in each list, outermost first. Without it they only take the last.
-Here each player has cards, and card_at takes the number of the player and
-that of the card:
+For a list inside of a list. The function of a `Placed` or a `PlacedAt`
+normally takes only the number of the element. In an `EveryIndex` it also
+takes the numbers of the lists around it, first the outermost. In the
+example, `card_at` takes the number of the player and the number of the
+card.
+
+**Example:**
 
 ```rl
 fun card_at(Game game, Int player, Int card) -> Pixel:
@@ -727,7 +854,8 @@ fun<T, Int Columns, Int Rows> matrix_layout(
 ) -> Grid<1, Grid<Columns>>
 ```
 
-Returns the grid that shows a matrix.
+Returns the two grids that draw a `Grid2D`: one for the rows, and one for the
+squares of a row.
 
 ## Decoration
 
@@ -738,7 +866,9 @@ cls<StringLiteral Title, Drawable K> Titled:
     K child
 ```
 
-A text before the child.
+Writes a text before a widget.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -751,19 +881,22 @@ map to_scene:
 
 ```rlc
 cls Area:
+    # the smallest size of the box
     Int width
     Int height
+    # the space between the border and what is inside
     Int padding
+    # how round the corners are
     Int radius
+    # the background. Without it, you see what is behind the box
     Color color
+    # the line around the box. Without it, there is no line
     Color border
+    # whether what is inside goes in the middle, instead of the top left
     Bool centered
 ```
 
-A rectangle around a child: padding pixels away from it, at least width by
-height, with round corners of the given radius. Without a color it is only
-the space, and without a border it has no line around. The child is at the
-top left corner, or in the middle when centered.
+The box of a `Boxed`, in pixels.
 
 ### Boxed
 
@@ -772,7 +905,9 @@ cls<Area A, Drawable K> Boxed:
     K child
 ```
 
-A child in a rectangle.
+Draws a box around a widget.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -788,7 +923,9 @@ cls<Sizes S, Drawable K> Style:
     K child
 ```
 
-The child with other sizes, another font or another color of the texts.
+Changes the sizes, the font or the text color of the widgets inside.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -804,8 +941,10 @@ cls<Drawable K> Framed:
     K child
 ```
 
-The child on the background of a button, to click something else than a
-`Button`.
+Draws a widget on the background of a button. With a `WithEvents` around it,
+you get a button that shows anything, not only a text.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -821,9 +960,11 @@ cls<Drawable K> Unmarked:
     K child
 ```
 
-The child without the marks of what can be clicked now, for a scene where
-that is nearly everything. What is selected and what is under the mouse are
-still marked.
+Leaves out the borders that show what can be clicked. Use it when nearly
+everything can. The borders of what is selected and of what is under the
+mouse stay.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -839,9 +980,11 @@ cls<StringLiteral Name, Drawable K> Tooltip:
     K child
 ```
 
-The child beside the mouse and over everything else, while the mouse rests on
-a widget that has OnHover\<Select\<Name>, ...>. It takes no space and no clicks.
-This shows the health of the unit under the mouse:
+Shows a widget beside the mouse, while the mouse is over something. An
+`OnHover` with the same name says over what. In the example, you see the
+health of the unit under the mouse.
+
+**Example:**
 
 ```rl
 fun health_of(Game game, Int unit) -> Int:
@@ -869,7 +1012,9 @@ cls<StringLiteral Title, Event... Handlers> Button:
     Handlers handlers...
 ```
 
-A button with a title, and what it does.
+A button with a text. The events after the text say what it does.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -886,8 +1031,10 @@ cls<Drawable K, Event... Handlers> WithEvents:
     Handlers handlers...
 ```
 
-A widget with its own events. The rules of `simulation_events` give events to
-a part of the game, wherever it is shown, and this only to one widget.
+Makes a widget clickable. Use it for a widget that shows no part of the
+game. For a part of the game, write a rule of `simulation_events` instead.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -905,10 +1052,14 @@ cls<Actions...> ActionButtons:
     Actions items...
 ```
 
-A row of buttons for Actions, titled after them: the button of GameEndMove
-is "End move". The rules of `argument` tell where the arguments of an action
-come from. One of them can have no rule, which makes a button for each of its
-values, as "Paint red" and "Paint blue" here:
+Makes buttons for actions. The text comes from the name of the action:
+`GameEndMove` gives "End move".
+
+If the action has an argument, you get a button for each of its values. If
+it has more than one, `map argument` must say where the others come from. A
+button that is not legal now is pale.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -924,7 +1075,10 @@ cls<Actions...> LegalButtons:
     Actions items...
 ```
 
-The buttons of `ActionButtons` that are legal, without the others.
+Makes the same buttons as `ActionButtons`, but leaves out those that are not
+legal now.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -941,12 +1095,16 @@ cls<Action, Function X, Function Y, Drawable K> ActionSpots:
     K child
 ```
 
-A target for each legal Action, with every value of the arguments that no
-rule of `argument` gives. Each is centered at the pixel that the
-functions X and Y give from the game and the arguments of the action, as
-Ints, and those at the same pixel are put side by side. K is what a target
-looks like, and what marks it under the mouse. It shows the action, as the
-kinds of `button_face` do.
+Shows where an action can be made, and makes it when you click there. Every
+legal choice of the arguments gets a spot. In the example, there is a circle
+on each square that can be marked.
+
+Two functions give the pixel of a spot, one for x and one for y. They take
+the game and the arguments of the action. Spots at the same pixel go side by
+side. If `map argument` has a rule for an argument, the spots use only that
+value.
+
+**Example:**
 
 ```rl
 fun square_x(Game game, Int x, Int y) -> Int:
@@ -972,8 +1130,11 @@ cls<Action, Function F, Drawable K> ActionSpotsAt:
     K child
 ```
 
-`ActionSpots` with a single function F, which returns any class with Int or
-BInt fields x and y, as the Pixel of `PlacedAt`.
+Shows where an action can be made, as `ActionSpots` does, but with one
+function for the pixel. It returns any class with the fields `x` and `y`, as
+in `PlacedAt`.
+
+**Example:**
 
 ```rl
 fun square_at(Game game, Int x, Int y) -> Pixel:
@@ -997,8 +1158,10 @@ map to_scene:
 cls ActionTitle
 ```
 
-The title of an action, as "End move" for GameEndMove. It shows an action, so
-it goes in the rules of `button_face` and in `ActionSpots`.
+Writes the name of an action, such as "End move" for `GameEndMove`. Use it
+in `button_face` and in `ActionSpots`, which show actions.
+
+**Example:**
 
 ```rl
 map button_face:
@@ -1014,14 +1177,16 @@ map button_face -> Drawable:
     for<T> T -> ActionTitle
 ```
 
-What the button of an action shows instead of its title. The widget shows the
-action, so that Field\<"card", ...> shows the argument the button stands
-for.
+What a button of `ActionButtons` shows. Without a rule, it is the name of the
+action. The widget shows the action, so a `Field` shows one of its arguments. In
+the example, each button of `GamePaint` shows its color.
+
+**Example:**
 
 ```rl
 map button_face:
     GameWait -> Caption<"Stay in the harbor">
-    GamePlay -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
+    GamePaint -> Row<Caption<"Use">, Field<"color">>
 ```
 
 ## Animations
@@ -1033,16 +1198,18 @@ cls<Action, Function F> Animation:
     Action action
 ```
 
-Something that plays while the game goes on. When Action is about to be
-applied, F receives the game, which has not changed yet, and the action, and
-returns what to show: a value, or a vector or an array of them, which all
-play at once. F can have a precondition, and plays nothing while it does not
-hold.
+Plays an animation when an action is made. Put it in a `Layers`, over the board.
 
-Each value is shown with the kind of its type, over what comes before in the
-Layers that hold the Animation, whose top left corner is where the pixels of
-the value are counted from. The game never waits for it, and clicks go
-through it. A shot that ends in an explosion is:
+You write a function that returns what to show. It takes the game before the
+action, and the action. The value that it returns is drawn as its rule says. If
+it returns a list, all of the values play at the same time. In the example, a
+shot goes from one unit to another, and then explodes.
+
+Pixels are counted from the top left of the `Layers`. The game does not wait for
+the animation, and you can click through it. If the function has a precondition,
+nothing plays while it is false.
+
+**Example:**
 
 ```rl
 cls Pixel:
@@ -1053,13 +1220,23 @@ cls Shot:
     Pixel start
     Pixel end
 
-fun shots(Game game, GameShoot action) -> Vector<Shot> { ... }
+fun pixel_of(Unit unit) -> Pixel:
+    let place : Pixel
+    place.x = unit.x * 40
+    place.y = unit.y * 40
+    return place
+
+fun shot(Game game, GameShoot action) -> Shot:
+    let result : Shot
+    result.start = pixel_of(game.units[action.unit])
+    result.end = pixel_of(game.units[action.target])
+    return result
 
 map to_scene:
-    Game -> Layers<Table, Animation<GameShoot, shots>>
+    Game -> Layers<Field<"board">, Animation<GameShoot, shot>>
     Shot -> Layers<
         Lasts<400, Travels<"start", "end", Ring<Circle{radius: 4, color: yellow}>>>,
-        Delayed<400, Lasts<250, Expands<"end", Circle{radius: 20, width: 3, color: orange}>>>
+        Delayed<400, Lasts<250, Expands<"end", Circle{radius: 20, color: orange}>>>
     >
 ```
 
@@ -1075,7 +1252,8 @@ map animated_value:
     for<T, Int N> BoundedVector<T, N> -> T
 ```
 
-What F returns, as the values to show.
+What an `Animation` shows, for what its function returns: the value itself, or
+each element of a list.
 
 ### Lasts
 
@@ -1084,10 +1262,11 @@ cls<Int Milliseconds, Drawable K> Lasts:
     K child
 ```
 
-K for that many milliseconds from the start of the animation, during which
-the progress of what is inside goes from 0 to 1000. An animation is over when
-nothing in it lasts any more, and what is not in a `Lasts` is not shown. Shot is
-the class in the example of `Animation`.
+Shows a widget for some milliseconds, then removes it. Everything in an
+animation must be in a `Lasts`, or it is not shown. `Shot` is the class in
+the example of `Animation`.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -1103,7 +1282,10 @@ cls<Int Milliseconds, Drawable K> Delayed:
     K child
 ```
 
-K that many milliseconds later. This explodes after the shot has arrived:
+Waits some milliseconds before it shows a widget. In the example, the
+explosion starts when the shot arrives.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -1122,8 +1304,10 @@ cls<StringLiteral Start, StringLiteral End, Drawable K> Travels:
     K child
 ```
 
-K centered on the straight line between the pixels in two fields of the
-value, of a class with Int fields x and y, and moving along it.
+Moves a widget in a straight line. `Start` and `End` are the names of the
+fields of the value that hold the two pixels.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -1139,8 +1323,10 @@ cls<StringLiteral At, Int Pixels, Drawable K> Rises:
     K child
 ```
 
-K centered at the pixel in a field of the value, and moving up by Pixels, as a
-number of points does.
+Shows a widget that moves up by some pixels, like the points you win. `At`
+is the name of the field of the value that holds the first pixel.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -1156,8 +1342,11 @@ cls<Function F, Drawable K> Follows:
     K child
 ```
 
-K centered at the pixel that F returns for the value and the progress, from 0
-to 1000, which can follow any path. This one goes down faster and faster:
+Moves a widget along any path. A function gives the pixel at each moment. It
+takes the value and a number that goes from 0 at the start to 1000 at the
+end. In the example, the circle falls faster and faster.
+
+**Example:**
 
 ```rl
 fun falls(Shot shot, Int progress) -> Pixel:
@@ -1177,8 +1366,10 @@ map to_scene:
 cls<StringLiteral At, Circle C> Expands
 ```
 
-A circle around the pixel in a field of the value, which grows from nothing
-to the radius of C.
+Draws a circle that grows from nothing to the radius of `C`. `At` is the
+name of the field of the value that holds the center.
+
+**Example:**
 
 ```rl
 map to_scene:
@@ -1203,8 +1394,16 @@ map to_scene -> Drawable:
     Int, Float, Bool, String -> Label<Text{}>
 ```
 
-The kind that shows each type of the game. The most specific rule wins, so
-those that a program adds replace these.
+How each type, or each part, of the game is drawn. You add rules to it, and they
+win over the ones here. Rules for a part of the game win over rules for a type.
+
+**Example:**
+
+```rl
+map to_scene:
+    Game -> Column<Field<"turn">, Field<"board">>
+    Game.turn -> Label<Text{prefix: "Turn "}>
+```
 
 ### scene_element
 
@@ -1215,8 +1414,9 @@ map scene_element:
     for<T> Vector<T> -> T
 ```
 
-What the elements of a list are. A game with a list type of its own, which has
-get and size, adds a rule for it.
+The type of the elements of a list. If you wrote a list class of your own, with
+the methods `get` and `size`, add a rule for it, so that `List` and the others
+can show it.
 
 ### Functions
 
@@ -1224,5 +1424,5 @@ get and size, adds a rule for it.
 fun default_scene(type T) -> type
 ```
 
-The kind of a type no rule names: the name of the member for enums, the
-fields otherwise.
+Returns the widget for a type without a rule: the name of the value for an
+enum, and all of the fields for a class.

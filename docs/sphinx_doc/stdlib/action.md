@@ -7,6 +7,8 @@ An action marked with `@classes` has a type for each of its actions, and an
 alternative of all of them, as `AnyGameAction` for a game named `Game`. The
 functions of this module take that alternative to know what to read or list.
 
+**Example:**
+
 ```rl
 let any : AnyGameAction
 let choices = enumerate(any)

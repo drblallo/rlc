@@ -56,6 +56,8 @@ fun<Enum T> range(T t) -> EnumRange<T>
 
 The members of the enum of `t`, to loop over them.
 
+**Example:**
+
 ```rl
 let suit : Suit
 for current in range(suit):

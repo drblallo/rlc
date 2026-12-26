@@ -2,6 +2,8 @@
 
 Turning values into the numbers that machine learning observes.
 
+**Example:**
+
 ```rl
 to_observation_tensor(state, 0) # what the first player sees
 ```

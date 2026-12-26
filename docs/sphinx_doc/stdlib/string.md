@@ -2,6 +2,8 @@
 
 Strings, and how values are written as text and read back.
 
+**Example:**
+
 ```rl
 let text = to_string(value)
 from_string(other, text) # other is now the same as value

@@ -91,7 +91,9 @@ map shape_of:
 CHECK-NOT: Copyright
 CHECK: # games.documentation
 CHECK: What the module is \<about>.
-CHECK: ```rl
+CHECK: **Example:**
+CHECK-EMPTY:
+CHECK-NEXT: ```rl
 CHECK-NEXT: let example = 1
 CHECK-NEXT: ```
 CHECK: import games.documentation
