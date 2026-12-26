@@ -321,3 +321,11 @@ interfaces are generated; its diagrams are the `ui_*.dot` files in `imgs`,
 whose `.svg` must be written again after a change. Enums have no `==` by
 design. All tests passed after the review of `enum_utils`. The user asked not
 to run them between modules.
+
+## The guide on interfaces
+
+`game-interfaces.md`, `interface-widgets.md` and `interface-details.md` in
+`docs/sphinx_doc` replaced `docs/pygame_ui.md`. `docs/interface_pictures.py`
+draws their pictures from the code in the pages; run it after changing that
+code. The user found the old page very hard to read. Write short sentences,
+show one thing at a time with a picture, and keep rare cases in the details.

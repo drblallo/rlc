@@ -1,6 +1,6 @@
 # Value template arguments
 
-See the [language reference](sphinx_doc/language-reference.md) for current syntax and the [interface guide](pygame_ui.md) for examples in a complete generator.
+See the [language reference](sphinx_doc/language-reference.md) for current syntax and the [interface guide](sphinx_doc/game-interfaces.md) for examples in a complete generator.
 
 A template parameter declared with a type in place of a trait receives a
 value of that type instead of a type:
@@ -132,7 +132,7 @@ C++, Python and the other languages use the alias name for it instead of
 a name mangled from the values.
 
 This makes types usable as data that the compiler checks, as the pygame
-interfaces do (see [pygame_ui.md](pygame_ui.md)).
+interfaces do (see [the guide on interfaces](sphinx_doc/game-interfaces.md)).
 
 ## Not yet supported
 

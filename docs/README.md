@@ -1,6 +1,6 @@
 # Rulebook documentation
 
-Edit the published guides in [sphinx_doc](sphinx_doc/index.rst). The [game interface guide](pygame_ui.md) lives here and is included in the site by [game-interfaces.md](sphinx_doc/game-interfaces.md). See the [build instructions](sphinx_doc/building.md) to preview changes.
+Edit the published guides in [sphinx_doc](sphinx_doc/index.rst). The pictures of the [game interface guide](sphinx_doc/game-interfaces.md) are drawn from the code in it: after changing that code, run `python docs/interface_pictures.py`. See the [build instructions](sphinx_doc/building.md) to preview changes.
 
 - **Games** — Start with the [language tour](sphinx_doc/language_tour.md), then explore [board games](sphinx_doc/board_games.md) and [UI patterns](sphinx_doc/ui_gameplay.md).
 - **Reinforcement learning** — Work through the [environment tutorial](sphinx_doc/tutorial.md), then connect a [Gym-style wrapper](sphinx_doc/gym_tutorial.md).

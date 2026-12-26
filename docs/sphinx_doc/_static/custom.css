@@ -107,3 +107,12 @@
 .rst-content table.docutils:has(a code.literal) td:first-child code.literal {
   white-space: nowrap;
 }
+
+/* Tables with pictures: text wraps so that the pictures keep their size. */
+.rst-content table.docutils:has(td img) td {
+    white-space: normal;
+}
+
+.rst-content table.docutils td img {
+    max-width: none;
+}

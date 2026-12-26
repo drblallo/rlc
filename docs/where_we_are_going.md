@@ -1,6 +1,6 @@
 # Project direction
 
-This historical note explains why the project brings game programming and machine learning together. For current workflows, see the [game interface guide](pygame_ui.md) and [environment tutorial](sphinx_doc/tutorial.md).
+This historical note explains why the project brings game programming and machine learning together. For current workflows, see the [game interface guide](sphinx_doc/game-interfaces.md) and [environment tutorial](sphinx_doc/tutorial.md).
 
 ![ML performances](../imgs/ml_progress.jpeg)
 

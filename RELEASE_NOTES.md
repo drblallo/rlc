@@ -63,13 +63,13 @@ same file, in any order.
 
 An interface can show something for a moment when an action is made, with the
 kind `Animation`, in the window and in the browser. See
-[the interface](docs/pygame_ui.md#animations).
+[the interface](docs/sphinx_doc/game-interfaces.md#animate-a-move).
 
 ## Videos of games
 
 `rlc-pygame game_ui.rl --video game.mp4` writes a game that programs play to a
 video, and `--show-clicks` draws the mouse that would make their moves. It needs
-the program `ffmpeg`. See [the interface](docs/pygame_ui.md#run-a-game).
+the program `ffmpeg`. See [the interface](docs/sphinx_doc/interface-details.md#make-a-video).
 
 ## Traces of actions
 

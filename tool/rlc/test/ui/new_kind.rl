@@ -5,7 +5,7 @@
 # REQUIRES: has_pygame, has_wasm, has_playwright
 # UNSUPPORTED: interpret
 
-# The example of a new kind in docs/pygame_ui.md, for both backends.
+# The example of a new kind in docs/sphinx_doc/interface-details.md, for both backends.
 
 # CHECK: pixel 40,12 is 0,128,0
 # CHECK: click HealthBar 0 1: changed

@@ -4,7 +4,7 @@ Rulebook is a compiled language for interactive systems. Write the steps of a tu
 
 | Goal | Start here | Next step |
 | --- | --- | --- |
-| Build a game | [Language tour](docs/sphinx_doc/language_tour.md) | [Generate a game interface](docs/pygame_ui.md) |
+| Build a game | [Language tour](docs/sphinx_doc/language_tour.md) | [Generate a game interface](docs/sphinx_doc/game-interfaces.md) |
 | Train an agent | [Build a reinforcement learning environment](docs/sphinx_doc/tutorial.md) | [Connect a Python training loop](docs/sphinx_doc/gym_tutorial.md) |
 
 ## Run your first program

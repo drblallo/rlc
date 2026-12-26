@@ -36,6 +36,8 @@ illegal actions and compute rewards in Python.
    :caption: Games and interfaces
 
    game-interfaces
+   interface-widgets
+   interface-details
    interface_generation
    ui_gameplay
    4hammer

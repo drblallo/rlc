@@ -1,6 +1,6 @@
 # Format strings and generators
 
-See the [language reference](sphinx_doc/language-reference.md) for current syntax and the [interface guide](pygame_ui.md) for examples in a complete generator.
+See the [language reference](sphinx_doc/language-reference.md) for current syntax and the [interface guide](sphinx_doc/game-interfaces.md) for examples in a complete generator.
 
 This note records the design of multi-line format strings and of the
 generators built on top of them. Both are implemented; the tests are in

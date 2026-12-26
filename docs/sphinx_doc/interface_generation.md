@@ -227,7 +227,7 @@ without knowing which language it writes.
 | To | Change |
 | --- | --- |
 | show something differently in one game | the rules in the interface file of the game |
-| add a kind for one game | the interface file, as in [New kinds](game-interfaces.md#new-kinds) |
+| add a kind for one game | the interface file, as in [Your own widget](interface-details.md#your-own-widget) |
 | add a kind for every game | see below |
 | change how an existing kind is drawn | both bases, `base.py` and `base.mjs` |
 | change what clicks can express | `ui.scene` and `ui.bindings` |

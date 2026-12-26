@@ -1,4 +1,510 @@
-```{include} ../pygame_ui.md
-:relative-images:
-:relative-docs: sphinx_doc/
+# Show a game on screen
+
+RLC can draw your game and let people play it with the mouse. You write a few
+rules that say what each part of the game looks like, and RLC does the rest. The
+same rules work in a window and in a browser.
+
+This page builds an interface one rule at a time. After that come
+[short recipes](#recipes) for common needs.
+
+## Start
+
+Install pygame, then give your game to `rlc-pygame`:
+
+```bash
+python -m pip install pygame
+rlc-pygame tic_tac_toe.rl
 ```
+
+A window opens and plays random moves by itself. You have written no rules yet, so
+it shows every value of the game as it is:
+
+![Every value of the game, as text](imgs/ui/tic_start.png)
+
+You will find this game in `tool/rlc/test/tic_tac_toe.rl`. These are the parts
+that we are going to draw:
+
+```rl
+cls Board:
+    BInt<0, 3>[3][3] slots    # 0 is empty, 1 is X, 2 is O
+    Bool playerTurn
+
+@classes
+act play() -> Game:
+    frm board : Board
+    frm score = 10
+    ...
+        act mark(BInt<0, 3> x, BInt<0, 3> y)
+```
+
+Write `@classes` above the function of the game. The interface needs it.
+
+## Your first interface
+
+The rules go in a file of their own, next to the game. Call it
+`tic_tac_toe_ui.rl` and start with two imports:
+
+```rl
+import tic_tac_toe
+import ui.scene
+```
+
+From now on, run this file instead of the game:
+
+```bash
+rlc-pygame tic_tac_toe_ui.rl
+```
+
+### 1. Draw the grid
+
+<!-- draw tic_grid -->
+```rl
+map to_scene:
+    Game.board.slots -> Grid2D
+```
+
+![The numbers are now in three rows](imgs/ui/tic_grid.png)
+
+`map to_scene` holds the rules about looks. On the left is a part of the game. On
+the right is the **widget** that shows it. This rule says: show the slots of the
+board as a grid.
+
+### 2. Draw X and O
+
+A `Cell` is a square with a different face for each number. The first face is for
+0, the next for 1, and so on:
+
+<!-- draw tic_marks -->
+```rl
+using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>
+
+map to_scene:
+    Game.board.slots -> Grid2D
+    Game.board.slots[Int][Int] -> Mark
+```
+
+![Red squares with X, orange ones with O](imgs/ui/tic_marks.png)
+
+`slots[Int][Int]` means "each slot, whatever its position". `using` only gives a
+short name to a long type.
+
+### 3. Choose what to show
+
+The window still says `playerTurn: true`. Let's say whose turn it is, and leave
+out the score:
+
+<!-- draw tic_turn -->
+```rl
+using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>
+using Turn = Label<Text{prefix: "Player ", method: "current_player"}>
+
+map to_scene:
+    Game -> Field<"board">
+    Game.board -> Column<Turn, Field<"slots">>
+    Game.board.slots -> Grid2D
+    Game.board.slots[Int][Int] -> Mark
+```
+
+![Only the turn and the board are left](imgs/ui/tic_turn.png)
+
+* `Field<"board">` shows one field and nothing else.
+* `Column` puts widgets one under the other.
+* `Label` shows a text. This one calls the method `current_player` of the board.
+
+### 4. Make it clickable
+
+A second map, `simulation_events`, says what a click does:
+
+<!-- draw tic_clicks with tic_turn -->
+```rl
+map simulation_events:
+    for<X, Y> Game.board.slots[Y][X] -> OnClick<GameMark, X, Y>
+```
+
+![The squares that can be clicked have a green border](imgs/ui/tic_clicks.png)
+
+Read it as: a click on the slot in row `Y` and column `X` makes the action `mark`
+with `X` and `Y`. The action is called `GameMark` here, which is the name of the
+game followed by that of the action.
+
+You don't check whether the move is legal: the interface asks the game. Legal
+clicks get a green border, and the others do nothing.
+
+That is a complete interface, in about ten lines.
+
+## How rules are chosen
+
+* A part of the game without a rule gets a widget that fits its type. A number
+  becomes a text, an array a grid, a class the list of its fields.
+* The left side can be a **place**, as `Game.board.slots`, or a **type**, as
+  `Board`. A rule for a type works wherever that type appears.
+* If more than one rule fits, the most precise one wins. A place beats a type.
+
+## Recipes
+
+The recipes use a small battle: two players, each with two soldiers on a map.
+You can download it as {download}`battle.rl <examples/interfaces/battle.rl>`.
+In short, it is:
+
+```rl
+cls Soldier:
+    BInt<0, 6> x
+    BInt<0, 4> y
+    BInt<0, 2> player
+    Int health
+
+@classes
+act play() -> Game:
+    frm map : Ground[6][4]                            # grass or water
+    frm soldiers : Soldier[4]
+    frm secrets : HiddenInformation<BInt<1, 7>>[2]    # one for each player
+    frm player : BInt<0, 2>                           # who has the turn
+    frm round = 1
+    ...
+            act move(BInt<0, 4> soldier, Direction direction)
+            act shoot(BInt<0, 4> soldier, BInt<0, 4> target)
+            act end_turn()
+```
+
+* [Put pieces on a board](#put-pieces-on-a-board)
+* [Arrange things](#arrange-things)
+* [Add buttons](#add-buttons)
+* [Select a piece, then act with it](#select-a-piece-then-act-with-it)
+* [Show something you compute](#show-something-you-compute)
+* [Show something only at times](#show-something-only-at-times)
+* [Hide what others must not see](#hide-what-others-must-not-see)
+* [Use pictures](#use-pictures)
+* [Show details under the mouse](#show-details-under-the-mouse)
+* [Change colors and sizes](#change-colors-and-sizes)
+* [Animate a move](#animate-a-move)
+
+### Put pieces on a board
+
+`Layers` draws things over each other. Here the map is at the bottom and the
+soldiers are on top. `Scatter` puts each soldier on the square that its fields
+`x` and `y` say:
+
+<!-- code battle_board -->
+```rl
+using Tile = Cell<[
+    Face{color: Rgb{r: 190, g: 215, b: 160}},
+    Face{color: Rgb{r: 130, g: 180, b: 220}}
+]>
+using Piece = Cell<[Face{text: "A", color: red}, Face{text: "B", color: yellow}]>
+using Battlefield = Layers<Field<"map">, Field<"soldiers">>
+
+map to_scene:
+    Ground[6][4] -> Grid2D
+    Ground -> Tile
+    Game.soldiers -> Scatter<"x", "y">
+    Soldier -> Field<"player", Piece>
+```
+
+<!-- draw battle_pieces with battle_board -->
+```rl
+map to_scene:
+    Game -> Battlefield
+```
+
+![Four soldiers on a map with some water](imgs/ui/battle_pieces.png)
+
+`Field<"player", Piece>` shows the field `player` with the widget `Piece`. The
+recipes that follow use the same `Battlefield`.
+
+### Arrange things
+
+`Column` puts things one under the other, `Row` side by side. `Titled` writes a
+text before something:
+
+<!-- draw battle_arrange with battle_board -->
+```rl
+map to_scene:
+    Game -> Row<
+        Battlefield,
+        Column<
+            Titled<"Round ", Field<"round">>,
+            Titled<"Player ", Field<"player">>
+        >
+    >
+```
+
+![The map, with the round and the player on its right](imgs/ui/battle_arrange.png)
+
+### Add buttons
+
+`ActionButtons` makes buttons from actions. It takes the text from the name of
+the action:
+
+<!-- draw battle_buttons with battle_board -->
+```rl
+map to_scene:
+    Game -> Column<
+        Battlefield,
+        ActionButtons<GameMove>,
+        ActionButtons<GameEndTurn>
+    >
+
+map input:
+    GameMove.soldier -> Constant<0>
+```
+
+![Buttons to move in four directions, and one to end the turn](imgs/ui/battle_buttons.png)
+
+`move` has an argument with four values, `direction`, so it gets four buttons.
+`map input` says where the other argument comes from. Here it is always soldier 0:
+the next recipe lets the player choose.
+
+A button that is not legal now is pale. To leave it out instead, write
+`LegalButtons`. To choose the text yourself, write
+`Button<"I am done", OnClick<GameEndTurn>>`.
+
+### Select a piece, then act with it
+
+Some actions need two things, such as who shoots and at whom. Let the first click
+select a soldier, and use the selection in what follows:
+
+<!-- draw battle_select with battle_board -->
+```rl
+map to_scene:
+    Game -> Column<Battlefield, ActionButtons<GameMove>, ActionButtons<GameEndTurn>>
+
+map input:
+    GameMove.soldier -> Selected<"mine">
+
+map simulation_events:
+    for<I> Game.soldiers[I] -> Events<
+        OnClick<Select<"mine">, I>,
+        OnRightClick<GameShoot, Selected<"mine">, I>
+    >
+```
+
+![The selected soldier has an orange border, its targets a purple one](imgs/ui/battle_select.png)
+
+* `OnClick<Select<"mine">, I>` remembers the soldier that was clicked, under a
+  name you choose. It gets an orange border.
+* `Selected<"mine">` gives that soldier to an action, here to `move` and `shoot`.
+* `OnRightClick` is for the right button. Its legal targets have a purple border.
+* `Events` is for more than one click on the same thing.
+
+### Show something you compute
+
+Write a function that takes the game, and show its result with `Computed`:
+
+<!-- draw battle_computed with battle_board -->
+```rl
+fun strength(Game game) -> Int:
+    let total = 0
+    let i = 0
+    while i < 4:
+        if game.soldiers[i].player.value == game.player.value:
+            total = total + game.soldiers[i].health
+        i = i + 1
+    return total
+
+map to_scene:
+    Game -> Column<
+        Battlefield,
+        Titled<"Your strength is ", Computed<strength, Label<Text{}>>>
+    >
+```
+
+![The map with "Your strength is 6" under it](imgs/ui/battle_computed.png)
+
+The function must not change the game.
+
+### Show something only at times
+
+`When` asks a function that returns true or false. It shows the first widget for
+true, and the second for false. Without a second one it shows nothing:
+
+<!-- draw battle_when with battle_board -->
+```rl
+fun is_hurt(Soldier soldier) -> Bool:
+    return soldier.health < 3
+
+map to_scene:
+    Game -> Battlefield
+    Game.soldiers[Int] -> Layers<
+        Field<"player", Piece>,
+        When<is_hurt, Ring<Circle{radius: 8, color: black}>>
+    >
+```
+
+![The soldier that was hit has a black dot in the corner](imgs/ui/battle_when.png)
+
+### Hide what others must not see
+
+A `HiddenInformation` has an owner, and only the owner sees it. This needs no
+rule. `OwnerOnly` also shows something to everyone else:
+
+<!-- draw battle_secret -->
+```rl
+map to_scene:
+    Game -> Field<"secrets", List<
+        OwnerOnly<Titled<"Your number is ", Field<"value">>, Caption<"This one is secret">>
+    >>
+```
+
+| Player 0 sees | Player 1 sees |
+| --- | --- |
+| ![The first number, and a secret one](imgs/ui/battle_secret_0.png) | ![A secret number, and the second one](imgs/ui/battle_secret_1.png) |
+
+Run `rlc-pygame battle_ui.rl --viewer 0` to see the game as player 0.
+
+### Use pictures
+
+`Picture` shows a file at the size you give, in pixels. To put pieces on it, write
+a function that says where each one goes:
+
+<!-- draw battle_pictures -->
+```rl
+cls Pixel:
+    Int x
+    Int y
+
+fun soldier_at(Game game, Int soldier) -> Pixel:
+    let pixel : Pixel
+    pixel.x = 60 + game.soldiers[soldier].x.value * 80
+    pixel.y = 40 + game.soldiers[soldier].y.value * 80
+    return pixel
+
+map to_scene:
+    Game -> Layers<
+        Picture<"map.png", 520, 320>,
+        Field<"soldiers", PlacedAt<soldier_at>>
+    >
+    Soldier -> Field<"player", PictureOf<"ship_{}.png", 40, 40>>
+```
+
+![Ships on a painted sea](imgs/ui/battle_pictures.png)
+
+* `PictureOf` puts the value in place of `{}`. Player 0 gets `ship_0.png`.
+* The files are next to the interface, or in the folder given with `--assets`.
+
+### Show details under the mouse
+
+`OnHover` selects what is under the mouse. `Tooltip` shows something beside it, here a
+card with two fields:
+
+<!-- draw battle_tooltip with battle_board -->
+```rl
+using Card = Boxed<
+    Area{padding: 8, color: white, border: black},
+    NamedFields<["player", "health"]>
+>
+
+fun soldier_card(Game game, Int soldier) -> Soldier:
+    return game.soldiers[soldier]
+
+map to_scene:
+    Game -> Row<
+        Battlefield,
+        Tooltip<"looked", ComputedFor<soldier_card, Card, Selected<"looked">>>
+    >
+
+map simulation_events:
+    for<I> Game.soldiers[I] -> OnHover<Select<"looked">, I>
+```
+
+![A box beside the mouse shows the player and the health](imgs/ui/battle_tooltip.png)
+
+`ComputedFor` is a `Computed` whose function also takes arguments, here the
+soldier under the mouse. Without `Tooltip` around it, the card stays in the
+window.
+
+### Change colors and sizes
+
+`map to_theme` sets the colors of the whole window. `Style` changes the sizes of
+one part:
+
+<!-- draw battle_theme with battle_board -->
+```rl
+map to_theme:
+    Game -> Theme<Colors{
+        background: Rgb{r: 30, g: 34, b: 44},
+        text: white,
+        button: Rgb{r: 60, g: 70, b: 92}
+    }>
+
+map to_scene:
+    Game -> Column<
+        Style<Sizes{cell: 40, gap: 2}, Battlefield>,
+        Titled<"Round ", Field<"round">>,
+        Button<"End turn", OnClick<GameEndTurn>>
+    >
+```
+
+![The same map, smaller and on a dark background](imgs/ui/battle_theme.png)
+
+### Animate a move
+
+An `Animation` plays when an action is made. A function gets the game and the
+action, and returns what to show:
+
+<!-- draw battle_animation with battle_board -->
+```rl
+cls Pixel:
+    Int x
+    Int y
+
+cls Shot:
+    Pixel start
+    Pixel end
+
+fun center(Soldier soldier) -> Pixel:
+    let pixel : Pixel
+    pixel.x = soldier.x.value * 70 + 32
+    pixel.y = soldier.y.value * 70 + 32
+    return pixel
+
+fun shot(Game game, GameShoot action) -> Shot:
+    let shot : Shot
+    shot.start = center(game.soldiers[action.soldier.value])
+    shot.end = center(game.soldiers[action.target.value])
+    return shot
+
+map to_scene:
+    Game -> Layers<Battlefield, Animation<GameShoot, shot>>
+    Shot -> Lasts<400, Travels<"start", "end", Ring<Circle{radius: 10, color: black}>>>
+```
+
+![A black ball flies from one soldier to another](imgs/ui/battle_animation.png)
+
+This moves a ball from `start` to `end` in 400 milliseconds. A square and the gap
+after it take 70 pixels. The game doesn't wait for the animation.
+
+## Play
+
+These options of `rlc-pygame` are the most useful. `rlc-pygame --help` lists them
+all.
+
+| Option | What it does |
+| --- | --- |
+| `--player 1=random` | player 1 makes random moves |
+| `--player 1=network.pt` | player 1 is a network trained with `rlc-learn` |
+| `--viewer 0` | shows what player 0 sees |
+| `--actions` | lists every legal action beside the game. The A key does the same |
+| `--no-animations` | plays no animations |
+
+## If something goes wrong
+
+* **A rule seems to be ignored.** A more precise rule may win. This prints the
+  widget that is chosen, while the file is compiled:
+
+  ```rl
+  fun show() -> Int:
+      static_print(type to_scene(Game.board.slots))
+      return 0
+  ```
+
+* **A click does nothing.** The move may not be legal. Open the list of legal
+  actions with the A key and look for it.
+* **`GameMark` is not found.** Write `@classes` above the function of the game.
+* **Two rules with the same left side** are an error. Keep only one.
+
+## Next
+
+* [](interface-widgets.md): every widget, with a picture of each.
+* [](interface-details.md): the browser, videos, players written by you, faster
+  starts, and what the recipes leave out.
+* [](interface_generation.md): how RLC turns the rules into a program.
