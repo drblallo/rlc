@@ -17,5 +17,5 @@ fun center(Game g, Int index) -> Int:
     return 32
 
 map to_scene:
-    Game.tokens -> WithOptions<CollectionOptions{stacked: true}, Placed<center, center, Label<Text{}>>>
+    Game.tokens -> Stacked<Placed<center, center, Label<Text{}>>>
     Game -> Field<"tokens">

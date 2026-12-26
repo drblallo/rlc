@@ -330,40 +330,41 @@ fun<G, Language L, Function F> pixel_code(Emitter<G, L> out, Call<F> position, V
     return helper_call(out, "pixel", function_name(F), position_arguments(out, position, arguments, "a class with Int fields x and y", is_pixel(pixel)))
 
 # What the functions of a Placed take after the game: the index of the
-# element, after those of the enclosing collections with every_index.
-fun<G, Language L> element_arguments(Emitter<G, L> out, CollectionOptions options) -> Vector<String>:
+# element, after those of the enclosing collections in an EveryIndex.
+fun<G, Language L> element_arguments(Emitter<G, L> out) -> Vector<String>:
     let arguments : Vector<String>
-    if options.every_index:
+    if out.every_index:
         let i = 0
         while i < out.elements.size():
             arguments.append(index_code(out, i))
             i = i + 1
+    # not for what is inside of the elements
+    out.every_index = false
     arguments.append("i"s)
     return arguments
 
-fun<G, Language L, K, V, C, P> placed_class(Emitter<G, L> out, K widget, V value, String pixel, CollectionOptions options, Cursor<C, P> cursor) -> Emitted:
+fun<G, Language L, K, V, C, P> placed_class(Emitter<G, L> out, K widget, V value, String pixel, Cursor<C, P> cursor) -> Emitted:
     let element : scene_element(V)
     let item = list_item(out, widget, element, cursor)
     let made = widget_class(out, "Placed", "placed")
-    if options.stacked:
-        add_field(out, made, "stack", bool_code(out, true))
     add_field(out, made, "item", child_code(out, item))
     add_method(out, made, "position", "state, i", pixel)
     return made
 
-fun<G, Language L, V, C, P, CollectionOptions O, Function X, Function Y, Kinds...> emit(Emitter<G, L> out, WithOptions<O, Placed<X, Y, Kinds...>> widget, V value, Cursor<C, P> cursor) -> Emitted:
+fun<G, Language L, V, C, P, Function X, Function Y, Kinds...> emit(Emitter<G, L> out, Placed<X, Y, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
     let x : Call<X>
     let y : Call<Y>
-    return placed_class(out, widget.child, value, pixel_code(out, x, y, element_arguments(out, O)), O, cursor)
-
-fun<G, Language L, V, C, P, CollectionOptions O, Function F, Kinds...> emit(Emitter<G, L> out, WithOptions<O, PlacedAt<F, Kinds...>> widget, V value, Cursor<C, P> cursor) -> Emitted:
-    let where : Call<F>
-    return placed_class(out, widget.child, value, pixel_code(out, where, element_arguments(out, O)), O, cursor)
-
-fun<G, Language L, V, C, P, Function X, Function Y, Kinds...> emit(Emitter<G, L> out, Placed<X, Y, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
-    let same : WithOptions<CollectionOptions{}, Placed<X, Y, Kinds...>>
-    return emit(out, same, value, cursor)
+    return placed_class(out, widget, value, pixel_code(out, x, y, element_arguments(out)), cursor)
 
 fun<G, Language L, V, C, P, Function F, Kinds...> emit(Emitter<G, L> out, PlacedAt<F, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
-    let same : WithOptions<CollectionOptions{}, PlacedAt<F, Kinds...>>
-    return emit(out, same, value, cursor)
+    let where : Call<F>
+    return placed_class(out, widget, value, pixel_code(out, where, element_arguments(out)), cursor)
+
+fun<G, Language L, V, C, P, K> emit(Emitter<G, L> out, Stacked<K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = emit_inside(out, widget.child, value, cursor)
+    add_text(out, made, field_text(out, "stack", bool_code(out, true)))
+    return made
+
+fun<G, Language L, V, C, P, K> emit(Emitter<G, L> out, EveryIndex<K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    out.every_index = true
+    return emit_inside(out, widget.child, value, cursor)

@@ -46,8 +46,8 @@ the same, but some names in the rules changed:
 | `map input` | `map argument` |
 | `Values` | `OwnValue` |
 | `GamePaint.color -> Choice<["red", "blue"]>` in `map input` | `GamePaint.color -> Titles<["red", "blue"]>` in `map value_titles` |
-| `Placed<x, y, StackAtPoint, widget>` | `WithOptions<CollectionOptions{stacked: true}, Placed<x, y, widget>>` |
-| `PlacedAt<at, EveryIndex, widget>` | `WithOptions<CollectionOptions{every_index: true}, PlacedAt<at, widget>>` |
+| `Placed<x, y, StackAtPoint, widget>` | `Stacked<Placed<x, y, widget>>` |
+| `PlacedAt<at, EveryIndex, widget>` | `EveryIndex<PlacedAt<at, widget>>` |
 | `Portrait -> ClickTarget` in `map behaviours` | `fun is_clickable(Portrait kind)` |
 | `Index<"x">` | `for<X> Game.board[X] -> ...` |
 
@@ -213,7 +213,7 @@ Rulebook, with `--player 1=rl:choose` or `players: { 1: "rl:choose" }`.
 The arguments of an action can be classes of numbers: a click, a button and
 a target of `ActionSpots` give the numbers inside them in order.
 `FirstLegal` puts several clicks on one button of the mouse, and
-`CollectionOptions{every_index: true}` gives the functions of a `Placed` the indices of the enclosing
+`EveryIndex` gives the functions of a `Placed` the indices of the enclosing
 collections.
 
 `Disc` is a circle with a radius that a function returns and a child at its

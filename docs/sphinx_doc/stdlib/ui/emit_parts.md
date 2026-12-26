@@ -338,14 +338,11 @@ fun<G, Language L, Function F> pixel_code(
 The pixel that F gives from the game and the arguments.
 
 ```rlc
-fun<G, Language L> element_arguments(
-    Emitter<G, L> out,
-    CollectionOptions options
-) -> Vector<String>
+fun<G, Language L> element_arguments(Emitter<G, L> out) -> Vector<String>
 ```
 
 What the functions of a Placed take after the game: the index of the
-element, after those of the enclosing collections with every_index.
+element, after those of the enclosing collections in an EveryIndex.
 
 ```rlc
 fun<G, Language L, K, V, C, P> placed_class(
@@ -353,19 +350,6 @@ fun<G, Language L, K, V, C, P> placed_class(
     K widget,
     V value,
     String pixel,
-    CollectionOptions options,
-    Cursor<C, P> cursor
-) -> Emitted
-fun<G, Language L, V, C, P, CollectionOptions O, Function X, Function Y, Kinds...> emit(
-    Emitter<G, L> out,
-    WithOptions<O, Placed<X, Y, Kinds...>> widget,
-    V value,
-    Cursor<C, P> cursor
-) -> Emitted
-fun<G, Language L, V, C, P, CollectionOptions O, Function F, Kinds...> emit(
-    Emitter<G, L> out,
-    WithOptions<O, PlacedAt<F, Kinds...>> widget,
-    V value,
     Cursor<C, P> cursor
 ) -> Emitted
 fun<G, Language L, V, C, P, Function X, Function Y, Kinds...> emit(
@@ -377,6 +361,18 @@ fun<G, Language L, V, C, P, Function X, Function Y, Kinds...> emit(
 fun<G, Language L, V, C, P, Function F, Kinds...> emit(
     Emitter<G, L> out,
     PlacedAt<F, Kinds...> widget,
+    V value,
+    Cursor<C, P> cursor
+) -> Emitted
+fun<G, Language L, V, C, P, K> emit(
+    Emitter<G, L> out,
+    Stacked<K> widget,
+    V value,
+    Cursor<C, P> cursor
+) -> Emitted
+fun<G, Language L, V, C, P, K> emit(
+    Emitter<G, L> out,
+    EveryIndex<K> widget,
     V value,
     Cursor<C, P> cursor
 ) -> Emitted

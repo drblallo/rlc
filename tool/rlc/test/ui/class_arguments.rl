@@ -100,14 +100,14 @@ map to_scene:
     >
     Game.squares[Int][Int] -> Marks
     Game.units -> Layers<PlacedAt<unit_at, Field<"models">>, PlacedAt<unit_at, Labelled>>
-    Unit.models -> WithOptions<CollectionOptions{every_index: true}, PlacedAt<model_at, Marks>>
+    Unit.models -> EveryIndex<PlacedAt<model_at, Marks>>
 
 fun unit_at(Game game, Int unit) -> Pixel:
     let pixel : Pixel
     return pixel
 
 using Wounds = Label<Text{prefix: "w "}>
-using Labelled = Field<"models", WithOptions<CollectionOptions{every_index: true}, PlacedAt<wound_at, Wounds>>>
+using Labelled = Field<"models", EveryIndex<PlacedAt<wound_at, Wounds>>>
 
 fun is_clickable(Wounds kind):
     return

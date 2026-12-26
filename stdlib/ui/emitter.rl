@@ -92,6 +92,8 @@ cls<G, Language L> Emitter:
     # its fields that are numbers, which Get reads
     Vector<String> elements
     Vector<Vector<String>> element_fields
+    # whether the functions of the next Placed take the indices of those too
+    Bool every_index
     Vector<EventMatch> matches
     # the rules that errors point at
     StringLiteral scene_location

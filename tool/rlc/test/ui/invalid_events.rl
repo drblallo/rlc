@@ -19,6 +19,7 @@
 # RUN: not rlc %t/element.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=ELEMENT
 # RUN: not rlc %t/hover.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=HOVER
 # RUN: not rlc %t/index.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=INDEX
+# RUN: not rlc %t/stacked.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=STACKED
 # UNSUPPORTED: interpret
 
 # Mistakes in the events of a scene.
@@ -43,6 +44,7 @@
 # ELEMENT: element.rl:3:5: error: OnClick<GamePick> is not a Drawable, so it cannot be an argument of Grid
 # HOVER: hover.rl:3:5: error: GamePick is not a Select, so it cannot be an argument of OnHover
 # INDEX: index.rl:5:5: error: Position is not a PathIndex, so it cannot be an argument of Get
+# STACKED: stacked.rl:3:5: error: Label<Text{}> is not a Placement, so it cannot be an argument of Stacked
 
 #--- base.rl
 import ui.scene
@@ -192,3 +194,8 @@ cls Position:
     Bool unused
 map to_scene:
     Game -> Button<"a", OnClick<GamePick, Get<Position, "id">>>
+
+#--- stacked.rl
+import base
+map to_scene:
+    Int[3] -> Stacked<Item>

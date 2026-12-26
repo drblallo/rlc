@@ -479,23 +479,51 @@ cls<Function F, Drawable... Kinds> PlacedAt:
 fun<Function F, Kinds...> is_drawable(PlacedAt<F, Kinds...> kind):
     return
 
-# How a Placed or a PlacedAt puts its elements. When `stacked`, those at the
-# same pixel are drawn over each other instead of side by side. With
-# `every_index` its functions take the position of each enclosing collection
-# too, outermost first.
-cls CollectionOptions:
-    Bool stacked
-    Bool every_index
+# What puts the elements of a collection at pixels: `Placed` and `PlacedAt`, also
+# inside of `Stacked` and `EveryIndex`, which take nothing else.
+trait<T> Placement:
+    fun is_placement(T kind)
 
-# A `Placed` or a `PlacedAt` with other options. This draws the units that are
-# at the same pixel over each other:
+fun<Function X, Function Y, Kinds...> is_placement(Placed<X, Y, Kinds...> kind):
+    return
+
+fun<Function F, Kinds...> is_placement(PlacedAt<F, Kinds...> kind):
+    return
+
+# A `Placed` or a `PlacedAt` that draws the elements at the same pixel over each
+# other, instead of side by side. unit_at is that of `PlacedAt`.
 #
 #     map to_scene:
-#         Game.units -> WithOptions<CollectionOptions{stacked: true}, PlacedAt<unit_at, Field<"health">>>
-cls<CollectionOptions O, Drawable K> WithOptions:
+#         Game.units -> Stacked<PlacedAt<unit_at, Field<"health">>>
+cls<Placement K> Stacked:
     K child
 
-fun<CollectionOptions O, K> is_drawable(WithOptions<O, K> kind):
+fun<K> is_drawable(Stacked<K> kind):
+    return
+
+fun<K> is_placement(Stacked<K> kind):
+    return
+
+# A `Placed` or a `PlacedAt` in a list inside of a list, whose functions take the
+# position in each list, outermost first. Without it they only take the last.
+# Here each player has cards, and card_at takes the number of the player and
+# that of the card:
+#
+#     fun card_at(Game game, Int player, Int card) -> Pixel:
+#         let place : Pixel
+#         place.x = 20 + (card * 40)
+#         place.y = 20 + (player * 60)
+#         return place
+#
+#     map to_scene:
+#         Game.players[Int].cards -> EveryIndex<PlacedAt<card_at, Label<Text{}>>>
+cls<Placement K> EveryIndex:
+    K child
+
+fun<K> is_drawable(EveryIndex<K> kind):
+    return
+
+fun<K> is_placement(EveryIndex<K> kind):
     return
 
 # ---- decoration

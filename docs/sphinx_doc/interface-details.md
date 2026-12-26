@@ -311,9 +311,9 @@ corner. The function returns a class with fields `x` and `y`.
   precondition is false, that element isn't shown.
 * For `ActionSpotsAt`, it takes the game and the arguments of the action.
 * Things at the same pixel are put side by side. To draw them over each other,
-  write `WithOptions<CollectionOptions{stacked: true}, PlacedAt<at, widget>>`.
-* For a list inside a list, `CollectionOptions{every_index: true}` passes both
-  positions, as in `fun model_at(Game game, Int unit, Int model) -> Pixel`.
+  write `Stacked<PlacedAt<at, widget>>`.
+* For a list inside a list, `EveryIndex<PlacedAt<model_at, widget>>` passes
+  both positions, as in `fun model_at(Game game, Int unit, Int model) -> Pixel`.
 
 [harbor_ui.rl](https://github.com/drblallo/rlc/blob/master/tool/rlc/test/ui/harbor/harbor_ui.rl)
 is a complete game on a picture.

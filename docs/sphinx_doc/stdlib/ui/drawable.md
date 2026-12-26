@@ -26,7 +26,7 @@ fun is_drawable(HealthBar kind):
     return
 ```
 
-**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Style`](#style), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`WithOptions`](#withoptions), [`Wrap`](#wrap).
+**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`EveryIndex`](#everyindex), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Stacked`](#stacked), [`Style`](#style), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`Wrap`](#wrap).
 
 ## Clickable
 
@@ -633,7 +633,7 @@ map to_scene:
     >
 ```
 
-**Satisfies:** [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable), [`Placement`](#placement).
 
 ### PlacedAt
 
@@ -663,37 +663,61 @@ map to_scene:
     >
 ```
 
-**Satisfies:** [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable), [`Placement`](#placement).
 
-### CollectionOptions
+### Placement
 
 ```rlc
-cls CollectionOptions:
-    Bool stacked
-    Bool every_index
+trait<T> Placement:
+    fun is_placement(T kind)
 ```
 
-How a Placed or a PlacedAt puts its elements. When `stacked`, those at the
-same pixel are drawn over each other instead of side by side. With
-`every_index` its functions take the position of each enclosing collection
-too, outermost first.
+What puts the elements of a collection at pixels: `Placed` and `PlacedAt`, also
+inside of `Stacked` and `EveryIndex`, which take nothing else.
 
-### WithOptions
+**Satisfied by:** [`EveryIndex`](#everyindex), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Stacked`](#stacked).
+
+### Stacked
 
 ```rlc
-cls<CollectionOptions O, Drawable K> WithOptions:
+cls<Placement K> Stacked:
     K child
 ```
 
-A `Placed` or a `PlacedAt` with other options. This draws the units that are
-at the same pixel over each other:
+A `Placed` or a `PlacedAt` that draws the elements at the same pixel over each
+other, instead of side by side. unit_at is that of `PlacedAt`.
 
 ```rl
 map to_scene:
-    Game.units -> WithOptions<CollectionOptions{stacked: true}, PlacedAt<unit_at, Field<"health">>>
+    Game.units -> Stacked<PlacedAt<unit_at, Field<"health">>>
 ```
 
-**Satisfies:** [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable), [`Placement`](#placement).
+
+### EveryIndex
+
+```rlc
+cls<Placement K> EveryIndex:
+    K child
+```
+
+A `Placed` or a `PlacedAt` in a list inside of a list, whose functions take the
+position in each list, outermost first. Without it they only take the last.
+Here each player has cards, and card_at takes the number of the player and
+that of the card:
+
+```rl
+fun card_at(Game game, Int player, Int card) -> Pixel:
+    let place : Pixel
+    place.x = 20 + (card * 40)
+    place.y = 20 + (player * 60)
+    return place
+
+map to_scene:
+    Game.players[Int].cards -> EveryIndex<PlacedAt<card_at, Label<Text{}>>>
+```
+
+**Satisfies:** [`Drawable`](#drawable), [`Placement`](#placement).
 
 ### Functions
 

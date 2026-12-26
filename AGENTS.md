@@ -281,7 +281,8 @@ walking the type or finding the trait each time is slow. The test is
 The user approved six traits: `Drawable` and `Clickable` (`ui.drawable`),
 `Event`, `UIValue`, and for the generator `Emittable` and `HasEvents`
 (`ui.emittable`). `Get` and `OnHover` use `Exactly` instead of a trait with a
-single class. An argument of a button is any `UIValue`; `OwnValue` is the
+single class, and `Placement` only says what fits in `Stacked` and
+`EveryIndex`. An argument of a button is any `UIValue`; `OwnValue` is the
 default and gives a button for each value.
 
 The generator is one library for both languages. Each widget has one `emit`,
