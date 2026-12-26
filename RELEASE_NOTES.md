@@ -31,6 +31,7 @@ Other changes that can be noticed:
   a state is always reported as ignored by machine learning.
 * `BInt` and `LinearlyDistributedInt` can be divided, and a `String` can be
   added to a literal.
+* `max`, `min` and `abs` take a `Float` too.
 
 ## Arithmetic compatibility
 

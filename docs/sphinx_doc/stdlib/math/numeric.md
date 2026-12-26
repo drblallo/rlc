@@ -12,12 +12,14 @@ import math.numeric
 
 ```rlc
 fun max(Int a, Int b) -> Int
+fun max(Float a, Float b) -> Float
 ```
 
 The larger of two numbers.
 
 ```rlc
 fun min(Int a, Int b) -> Int
+fun min(Float a, Float b) -> Float
 ```
 
 The smaller of two numbers.
@@ -30,6 +32,7 @@ The square root of a number.
 
 ```rlc
 fun abs(Int a) -> Int
+fun abs(Float a) -> Float
 ```
 
 The absolute value of a number.

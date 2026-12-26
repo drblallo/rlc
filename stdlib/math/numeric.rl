@@ -20,8 +20,18 @@ fun max(Int a, Int b) -> Int:
     return a
   return b
 
+fun max(Float a, Float b) -> Float:
+  if a > b:
+    return a
+  return b
+
 # The smaller of two numbers.
 fun min(Int a, Int b) -> Int:
+  if b > a:
+    return a
+  return b
+
+fun min(Float a, Float b) -> Float:
   if b > a:
     return a
   return b
@@ -32,6 +42,11 @@ ext fun sqrt(Float f) -> Float
 # The absolute value of a number.
 fun abs(Int a) -> Int:
   if 0 > a:
+    return -a
+  return a
+
+fun abs(Float a) -> Float:
+  if 0.0 > a:
     return -a
   return a
 
