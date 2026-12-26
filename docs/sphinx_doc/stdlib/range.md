@@ -34,7 +34,8 @@ How many numbers there are.
 fun set_size(Int new_size)
 ```
 
-Changes how many numbers there are.
+Changes how many numbers there are, which are none if `new_size` is
+negative.
 
 ## Functions
 
@@ -42,7 +43,8 @@ Changes how many numbers there are.
 fun range(Int size) -> Range
 ```
 
-The numbers from 0 to `size - 1`, to loop over them.
+The numbers from 0 to `size - 1`, to loop over them. There are none if
+`size` is negative.
 
 ```rl
 for i in range(3):

@@ -26,11 +26,15 @@ cls Range:
     fun size() -> Int:
         return self._size
 
-    # Changes how many numbers there are.
+    # Changes how many numbers there are, which are none if `new_size` is
+    # negative.
     fun set_size(Int new_size):
         self._size = new_size
+        if new_size < 0:
+            self._size = 0
 
-# The numbers from 0 to `size - 1`, to loop over them.
+# The numbers from 0 to `size - 1`, to loop over them. There are none if
+# `size` is negative.
 #
 #     for i in range(3):
 #         print(i)
