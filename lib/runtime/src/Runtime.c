@@ -16,6 +16,7 @@ limitations under the License.
 #include "rlc/runtime/Runtime.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <inttypes.h>
 #include <math.h>
 #include <stdio.h>
@@ -97,6 +98,25 @@ void rl_print_string_lit__strlit(char** s)
 	fflush(stdout);
 }
 
+// Reads an integer and moves current after it. Fails, changing nothing, if
+// there is none or if it is not from min to max.
+static bool parse_integer(
+		const char* text,
+		int64_t min,
+		int64_t max,
+		int64_t* result,
+		int64_t* current)
+{
+	char* end = NULL;
+	errno = 0;
+	long long value = strtoll(text, &end, 10);
+	if (end == text || errno == ERANGE || value < min || value > max)
+		return false;
+	*result = value;
+	*current += end - text;
+	return true;
+}
+
 // fun parse_string(Int result, String buffer, Int index)
 void rl_parse_string__int64_t_String_int64_t_r_bool(
 		bool* return_value, int64_t* result, String* buffer, int64_t* current)
@@ -104,10 +124,11 @@ void rl_parse_string__int64_t_String_int64_t_r_bool(
 	int8_t* to_read = 0;
 	rl_m_get__String_int64_t_r_int8_tRef(&to_read, buffer, current);
 
-	int c = 0;
-	int scanned = sscanf((char*) to_read, "%" SCNd64 "%n", result, &c);
-	*return_value = scanned == 1;
-	*current += (int64_t) (c);
+	int64_t value = 0;
+	*return_value =
+			parse_integer((char*) to_read, INT64_MIN, INT64_MAX, &value, current);
+	if (*return_value)
+		*result = value;
 }
 
 // fun sqrt(Float result, Float to_root)
@@ -129,10 +150,11 @@ void rl_parse_string__int8_t_String_int64_t_r_bool(
 	int8_t* to_read = 0;
 	rl_m_get__String_int64_t_r_int8_tRef(&to_read, buffer, current);
 
-	int c = 0;
-	int scanned = sscanf((char*) to_read, "%" SCNd8 "%n", result, &c);
-	*return_value = scanned == 1;
-	*current += (int64_t) (c);
+	int64_t value = 0;
+	*return_value =
+			parse_integer((char*) to_read, INT8_MIN, INT8_MAX, &value, current);
+	if (*return_value)
+		*result = (int8_t) value;
 }
 
 // fun parse_string(Float result, String buffer, Int index) -> Bool
@@ -142,10 +164,13 @@ void rl_parse_string__double_String_int64_t_r_bool(
 	int8_t* to_read = 0;
 	rl_m_get__String_int64_t_r_int8_tRef(&to_read, buffer, current);
 
-	int c = 0;
-	int scanned = sscanf((char*) to_read, "%lf%n", result, &c);
-	*return_value = scanned == 1;
-	*current += (int64_t) (c);
+	char* end = NULL;
+	double value = strtod((char*) to_read, &end);
+	*return_value = end != (char*) to_read;
+	if (!*return_value)
+		return;
+	*result = value;
+	*current += end - (char*) to_read;
 }
 
 void rl_is_alphanumeric__int8_t_r_bool(bool* return_value, int8_t* input_char)
@@ -166,6 +191,10 @@ void rl_load_file__String_String_r_bool(
 		*result = 0;
 		return;
 	}
+
+	// the size includes the terminator
+	out->str[0] = '\0';
+	out->size = 1;
 
 	char read[1024];
 	char* c = read;

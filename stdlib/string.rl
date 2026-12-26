@@ -111,6 +111,12 @@ cls String:
         to_ret.append(other)
         return to_ret
 
+    fun add(StringLiteral other) -> String:
+        let to_ret : String
+        to_ret.append(self)
+        to_ret.append(other)
+        return to_ret
+
     # Whether the two strings have the same characters.
     fun equal(StringLiteral other) -> Bool:
         let counter = 0
@@ -164,21 +170,32 @@ cls String:
 
     # Returns the string with a new line after each open parenthesis and
     # comma, and before each closed parenthesis, indented by how many
-    # parentheses are open.
+    # parentheses are open. What is between double quotes does not change.
     fun to_indented_lines() -> String:
         let to_return : String
 
         let counter = 0
         let scopes = 0
+        let quoted = false
         while counter < self.size():
-            if is_open_paren(self.get(counter)):
+            if self.get(counter) == '"':
+                quoted = !quoted
+                to_return.append('"')
+            else if quoted:
+                # what follows a backslash does not close the quotes
+                if self.get(counter) == '\\' and counter + 1 < self.size():
+                    to_return.append('\\')
+                    counter = counter + 1
+                to_return.append(self.get(counter))
+            else if is_open_paren(self.get(counter)):
                 to_return.append(self.get(counter))
                 to_return.append('\n')
                 scopes = scopes + 1
                 _indent_string(to_return, scopes)
             else if is_close_paren(self.get(counter)):
                 to_return.append('\n')
-                scopes = scopes - 1
+                if scopes != 0:
+                    scopes = scopes - 1
                 _indent_string(to_return, scopes)
                 to_return.append(self.get(counter))
             else if self.get(counter) == ',':
@@ -218,9 +235,10 @@ trait<T> CustomGetTypeName:
 fun append_to_string(StringLiteral x, String output):
     output.append(x)
 
-# Reads the file at the path `file_name` into `out`. Returns false if it
-# cannot be read.
-ext fun load_file(String file_name, String out) -> Bool 
+# Reads the file at the path `file_name` into `out`, in place of what it had.
+# Returns false, without changing `out`, if the file cannot be opened.
+ext fun load_file(String file_name, String out) -> Bool
+
 # Appends a number. A Float has as many digits as it takes to read the same
 # number back.
 ext fun append_to_string(Int x, String output)
@@ -435,7 +453,8 @@ fun is_open_paren(Byte b) -> Bool:
 fun is_close_paren(Byte b) -> Bool:
     return b == ')' or b == '}' or b == ']'
 
-# Reads a number.
+# Reads a number. Fails if an Int or a Byte is out of its range. A Byte goes
+# from -128 to 127.
 ext fun parse_string(Int result, String buffer, Int index) -> Bool
 ext fun parse_string(Byte result, String buffer, Int index) -> Bool
 ext fun parse_string(Float result, String buffer, Int index) -> Bool
@@ -579,6 +598,8 @@ fun<T> parse_string(Vector<T> result, String buffer, Int index) -> Bool:
     return true
 
 
+# Reads the elements, as `[1, 2, 3]`, in place of those that the vector has.
+# Fails if they are more than it can hold.
 fun<T, Int x> parse_string(BoundedVector<T, x> result, String buffer, Int index) -> Bool:
     result.clear()
     _consume_space(buffer, index)
@@ -596,6 +617,8 @@ fun<T, Int x> parse_string(BoundedVector<T, x> result, String buffer, Int index)
     while keep_parsing: 
         let to_parse : T
         if !_parse_string_impl(to_parse, buffer, index):
+            return false
+        if result.size() == x:
             return false
         result.append(to_parse)
         _consume_space(buffer, index)

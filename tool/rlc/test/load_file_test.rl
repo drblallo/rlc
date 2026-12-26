@@ -7,7 +7,7 @@ import string
 import serialization.print
 
 fun main() -> Int:
-    let content : String
+    let content = "replaced"s
     if !load_file("./content.txt"s, content):
         return -2
 

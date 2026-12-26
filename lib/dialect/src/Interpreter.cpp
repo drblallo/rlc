@@ -26,11 +26,13 @@ limitations under the License.
 
 #include <cstdlib>
 #include <cctype>
+#include <cerrno>
 #include <cinttypes>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <optional>
 #include <sstream>
 
 #include "llvm/ADT/STLExtras.h"
@@ -384,11 +386,11 @@ namespace
 		return mlir::success();
 	}
 
-	// scans the string from index with format, as the runtime library does
-	template<typename T>
+	// Reads a number from the string at index, as the runtime library does. read
+	// moves its second argument after the number, and returns nothing if it is
+	// out of the range of the type.
 	mlir::FailureOr<CtValue> parseString(
-			const char* format,
-			llvm::function_ref<CtValue(T)> toValue,
+			llvm::function_ref<std::optional<CtValue>(const char*, char**)> read,
 			llvm::ArrayRef<CtValue*> arguments,
 			mlir::Location location)
 	{
@@ -396,14 +398,22 @@ namespace
 		auto text = readString(*arguments[1], index, location);
 		if (mlir::failed(text))
 			return mlir::failure();
-		T result{};
-		int consumed = 0;
-		int scanned = std::sscanf(text->c_str(), format, &result, &consumed);
-		if (scanned != 1)
+		char* end = nullptr;
+		auto result = read(text->c_str(), &end);
+		if (not result.has_value() or end == text->c_str())
 			return CtValue::boolean(false);
-		*arguments[0] = toValue(result);
-		*arguments[2] = CtValue::integer(index + consumed, 64);
+		*arguments[0] = *result;
+		*arguments[2] = CtValue::integer(index + (end - text->c_str()), 64);
 		return CtValue::boolean(true);
+	}
+
+	std::optional<CtValue> readInteger(const char* text, char** end, int bits)
+	{
+		errno = 0;
+		long long value = std::strtoll(text, end, 10);
+		if (errno == ERANGE or not llvm::isIntN(bits, value))
+			return std::nullopt;
+		return CtValue::integer(value, bits);
 	}
 
 	// The functions that a safe program can call. They only read and write the
@@ -559,20 +569,17 @@ namespace
 		if (name == "parse_string" and arguments.size() == 3)
 		{
 			if (mlir::isa<FloatType>(inputs[0]))
-				return parseString<double>(
-						"%lf%n",
-						[](double value) { return CtValue::real(value); },
+				return parseString(
+						[](const char* text, char** end) -> std::optional<CtValue> {
+							return CtValue::real(std::strtod(text, end));
+						},
 						arguments,
 						location);
-			if (isByte(0))
-				return parseString<int8_t>(
-						"%" SCNd8 "%n",
-						[](int8_t value) { return CtValue::integer(value, 8); },
-						arguments,
-						location);
-			return parseString<int64_t>(
-					"%" SCNd64 "%n",
-					[](int64_t value) { return CtValue::integer(value, 64); },
+			int bits = isByte(0) ? 8 : 64;
+			return parseString(
+					[bits](const char* text, char** end) {
+						return readInteger(text, end, bits);
+					},
 					arguments,
 					location);
 		}
@@ -595,6 +602,11 @@ namespace
 				return CtValue::boolean(false);
 			std::stringstream content;
 			content << file.rdbuf();
+			auto parts = stringParts(*arguments[1], location);
+			if (mlir::failed(parts))
+				return mlir::failure();
+			parts->data->elements[0] = CtValue::integer(0, 8);
+			*parts->size = CtValue::integer(1, 64);
 			if (mlir::failed(appendToString(*arguments[1], content.str(), location)))
 				return mlir::failure();
 			return CtValue::boolean(true);

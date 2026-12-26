@@ -80,6 +80,7 @@ and the backslashes it contains.
 
 ```rlc
 fun add(String other) -> String
+fun add(StringLiteral other) -> String
 ```
 
 `+`. Returns the two strings one after the other, without changing them.
@@ -122,7 +123,7 @@ fun to_indented_lines() -> String
 
 Returns the string with a new line after each open parenthesis and
 comma, and before each closed parenthesis, indented by how many
-parentheses are open.
+parentheses are open. What is between double quotes does not change.
 
 ### Functions on String
 
@@ -130,8 +131,8 @@ parentheses are open.
 ext fun load_file(String file_name, String out) -> Bool
 ```
 
-Reads the file at the path `file_name` into `out`. Returns false if it
-cannot be read.
+Reads the file at the path `file_name` into `out`, in place of what it had.
+Returns false, without changing `out`, if the file cannot be opened.
 
 ```rlc
 fun append_to_string(String x, String output)
@@ -315,7 +316,8 @@ ext fun parse_string(Byte result, String buffer, Int index) -> Bool
 ext fun parse_string(Float result, String buffer, Int index) -> Bool
 ```
 
-Reads a number.
+Reads a number. Fails if an Int or a Byte is out of its range. A Byte goes
+from -128 to 127.
 
 ```rlc
 fun length(StringLiteral literal) -> Int
@@ -337,10 +339,16 @@ Reads as many elements as the array has, as `[1, 2, 3]`.
 
 ```rlc
 fun<T> parse_string(Vector<T> result, String buffer, Int index) -> Bool
+```
+
+Reads the elements, as `[1, 2, 3]`, in place of those that the vector has.
+
+```rlc
 fun<T, Int x> parse_string(BoundedVector<T, x> result, String buffer, Int index) -> Bool
 ```
 
 Reads the elements, as `[1, 2, 3]`, in place of those that the vector has.
+Fails if they are more than it can hold.
 
 ```rlc
 fun<Enum T> parse_string(T result, String buffer, Int index) -> Bool
