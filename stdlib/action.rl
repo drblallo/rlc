@@ -296,6 +296,12 @@ fun enumeration_error(Int x, String out, Vector<String> context):
   out.append(" is of type Int, which is not enumerable. Replace it instead with a BInt with appropriate bounds or specify yourself how to enumerate it.
 ")
 
+fun enumeration_error(Byte x, String out, Vector<String> context):
+  out.append("ERROR: ")
+  write_tensor_warning_context(out, context)
+  out.append(" is of type Byte, which is not enumerable. Replace it instead with a BInt with appropriate bounds or specify yourself how to enumerate it.
+")
+
 fun enumeration_error(Float x, String out, Vector<String> context):
   out.append("ERROR: ")
   write_tensor_warning_context(out, context)

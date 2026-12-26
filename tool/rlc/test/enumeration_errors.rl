@@ -8,6 +8,8 @@ cls TopLevel:
   Int a
   # CHECK-NEXT: b is of type Float, which is not enumerable. Specify yourself how to enumerate it.
   Float b
+  # CHECK-NEXT: e is of type Byte, which is not enumerable.
+  Byte e
   Bool[3] c
   # CHECK-NEXT: d.[0] is of type Int, which is not enumerable.
   Int[2] d

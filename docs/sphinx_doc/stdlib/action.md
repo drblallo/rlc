@@ -69,7 +69,7 @@ A type that explains why it cannot be enumerated, or that looks for the
 reason in its elements. `context` has the names of the fields that lead to
 `x`.
 
-**Satisfied by:** `Float`, `Int`, [`Vector`](collections/vector.md#vector).
+**Satisfied by:** `Byte`, `Float`, `Int`, [`Vector`](collections/vector.md#vector).
 
 ## ResumptionGroups
 
@@ -262,6 +262,7 @@ Appends true and false.
 
 ```rlc
 fun enumeration_error(Int x, String out, Vector<String> context)
+fun enumeration_error(Byte x, String out, Vector<String> context)
 fun enumeration_error(Float x, String out, Vector<String> context)
 fun<T> enumeration_error(OwningPtr<T> x, String out, Vector<String> context)
 fun<T, Int size> enumeration_error(T[size] x, String out, Vector<String> context)
