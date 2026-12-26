@@ -10,9 +10,11 @@ cls TopLevel:
   Float b
   # CHECK-NEXT: e is of type Byte, which is not enumerable.
   Byte e
+  # CHECK-NEXT: c is an array, which is not enumerable.
   Bool[3] c
-  # CHECK-NEXT: d.[0] is of type Int, which is not enumerable.
+  # CHECK-NEXT: d is an array, which is not enumerable.
   Int[2] d
+  # CHECK-NEXT: f is of type Vector, which is not enumerable.
   Vector<BInt<0, 3>> f
 
 @classes

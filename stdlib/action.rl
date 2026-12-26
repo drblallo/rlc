@@ -75,24 +75,26 @@ fun<AllActionsVariant> parse_actions(AllActionsVariant variant, Vector<Byte> inp
 
   return to_return
 
-fun _consume_comment(String input, Int current):
-  while is_space(input[current]) and current < input.size():
-    current = current + 1
-  if input[current] != '#':
-    return
-
-  while input[current] != '\n' and current < input.size():
-    current = current + 1
+# Moves `current` after the spaces and the lines that start with `#`.
+fun _consume_comments(String input, Int current):
+  while current < input.size():
+    if input[current] == '#':
+      while current < input.size() and input[current] != '\n':
+        current = current + 1
+    else if is_space(input[current]):
+      current = current + 1
+    else:
+      return
 
 # Returns the actions written in a text, as `print` writes them, up to the
-# first that cannot be read. A line that starts with `#` can come before each
-# of them.
+# first that cannot be read. Lines that start with `#` can come before each of
+# them.
 fun<AllActionsVariant> parse_actions(AllActionsVariant variant, String input) -> Vector<AllActionsVariant>:
   let to_return : Vector<AllActionsVariant>
   let counter = 0
-  _consume_comment(input, counter)
+  _consume_comments(input, counter)
   while from_string(variant, input, counter):
-    _consume_comment(input, counter)
+    _consume_comments(input, counter)
     to_return.append(variant)
   return to_return
 
@@ -288,8 +290,8 @@ fun<T> _enumerate_impl(T obj, Int current_argument, Vector<T> out, Int num_args)
 trait<T> CustomEnumerationError:
   fun enumeration_error(T x, String out, Vector<String> context)
 
-# Appends to `out` why the type has no list of values. The elements of arrays
-# and vectors are checked instead of them.
+# Appends to `out` why the type has no list of values. Those of an array would
+# be too many, since they are the combinations of the values of its elements.
 fun enumeration_error(Int x, String out, Vector<String> context):
   out.append("ERROR: ")
   write_tensor_warning_context(out, context)
@@ -315,16 +317,16 @@ fun<T> enumeration_error(OwningPtr<T> x, String out, Vector<String> context):
 ")
 
 fun<T, Int size> enumeration_error(T[size] x, String out, Vector<String> context):
-  let t : T
-  context.append("[0]"s)
-  get_enumeration_errors_impl(t, out, context)
-  context.pop()
+  out.append("ERROR: ")
+  write_tensor_warning_context(out, context)
+  out.append(" is an array, which is not enumerable. Use a separate argument or action for each element, or specify yourself how to enumerate the type that contains it.
+")
 
 fun<T> enumeration_error(Vector<T> x, String out, Vector<String> context):
-  let t : T
-  context.append("[0]"s)
-  get_enumeration_errors_impl(t, out, context)
-  context.pop()
+  out.append("ERROR: ")
+  write_tensor_warning_context(out, context)
+  out.append(" is of type Vector, which is not enumerable. Use a separate argument or action for each element, or specify yourself how to enumerate the type that contains it.
+")
 
 # Appends to `out` what `get_enumeration_errors` returns. `context` has the
 # names of the fields that lead to `obj`.
@@ -684,7 +686,7 @@ fun write_tensor_warning_context(String out, Vector<String> context):
     i = i + 1
 
 # Appends to `out` that values of this type are not observed. The elements of
-# arrays and vectors are checked instead of them.
+# arrays and bounded vectors are checked instead of them.
 fun tensorable_warning(Int x, String out, Vector<String> context):
   out.append("WARNING: ")
   write_tensor_warning_context(out, context)
@@ -709,11 +711,17 @@ fun<T, Int size> tensorable_warning(T[size] x, String out, Vector<String> contex
   _observation_tensor_warnings(t, out, context)
   context.pop()
 
-fun<T> tensorable_warning(Vector<T> x, String out, Vector<String> context):
+fun<T, Int max_size> tensorable_warning(BoundedVector<T, max_size> x, String out, Vector<String> context):
   let t : T
   context.append("[0]"s)
   _observation_tensor_warnings(t, out, context)
   context.pop()
+
+fun<T> tensorable_warning(Vector<T> x, String out, Vector<String> context):
+  out.append("WARNING: ")
+  write_tensor_warning_context(out, context)
+  out.append(" is of type Vector, which is not tensorable. Replace it instead with a BoundedVector or specify yourself how to serialize it, or wrap it in a Hidden object. It will be ignored by machine learning.
+")
 
 fun<T> _observation_tensor_warnings(T obj, String out, Vector<String> context):
   if obj is CustomTensorWarnings:

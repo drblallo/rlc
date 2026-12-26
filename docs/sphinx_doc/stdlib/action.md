@@ -131,7 +131,7 @@ A type that warns when machine learning would not observe it, or that looks
 for such types in its elements. `context` has the names of the fields that
 lead to `x`.
 
-**Satisfied by:** `Float`, `Int`, [`Vector`](collections/vector.md#vector).
+**Satisfied by:** [`BoundedVector`](collections/vector.md#boundedvector), `Float`, `Int`, [`Vector`](collections/vector.md#vector).
 
 ## Functions
 
@@ -175,8 +175,8 @@ fun<AllActionsVariant> parse_actions(
 ```
 
 Returns the actions written in a text, as `print` writes them, up to the
-first that cannot be read. A line that starts with `#` can come before each
-of them.
+first that cannot be read. Lines that start with `#` can come before each of
+them.
 
 ```rlc
 fun<AllActionsVariant> parse_action_optimized(
@@ -269,8 +269,8 @@ fun<T, Int size> enumeration_error(T[size] x, String out, Vector<String> context
 fun<T> enumeration_error(Vector<T> x, String out, Vector<String> context)
 ```
 
-Appends to `out` why the type has no list of values. The elements of arrays
-and vectors are checked instead of them.
+Appends to `out` why the type has no list of values. Those of an array would
+be too many, since they are the combinations of the values of its elements.
 
 ```rlc
 fun<T> get_enumeration_errors_impl(T obj, String out, Vector<String> context)
@@ -562,11 +562,16 @@ fun tensorable_warning(Int x, String out, Vector<String> context)
 fun tensorable_warning(Float x, String out, Vector<String> context)
 fun<T> tensorable_warning(OwningPtr<T> x, String out, Vector<String> context)
 fun<T, Int size> tensorable_warning(T[size] x, String out, Vector<String> context)
+fun<T, Int max_size> tensorable_warning(
+    BoundedVector<T, max_size> x,
+    String out,
+    Vector<String> context
+)
 fun<T> tensorable_warning(Vector<T> x, String out, Vector<String> context)
 ```
 
 Appends to `out` that values of this type are not observed. The elements of
-arrays and vectors are checked instead of them.
+arrays and bounded vectors are checked instead of them.
 
 ```rlc
 fun<T> to_observation_tensor_warnings(T obj) -> String
