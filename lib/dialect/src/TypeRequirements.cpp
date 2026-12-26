@@ -94,7 +94,10 @@ namespace mlir::rlc
 	{
 		auto error = mlir::emitError(location);
 		error << prettyType(type) << " is not "
-					<< (llvm::StringRef("AEIOU").contains(trait.front()) ? "an " : "a ")
+					<< (llvm::StringRef("AEIOU").contains(trait.front()) and
+									not trait.starts_with("UI")
+							? "an "
+							: "a ")
 					<< trait.str();
 		return error;
 	}

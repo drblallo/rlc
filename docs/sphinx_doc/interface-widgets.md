@@ -24,13 +24,13 @@ RLC checks what you put inside a widget:
 | `Column`, `Row`, `Framed`, `When` and the others | widgets |
 | `Grid`, `List`, `Scatter`, `Placed`, `PlacedAt` | a widget for the elements, after `StackAtPoint` or `EveryIndex` |
 | `Button`, `WithEvents`, `FirstLegal` | `OnClick`, `OnRightClick`, `OnHover` or `FirstLegal` |
-| `OnClick<action, ...>` | the arguments: a position such as `I`, `Constant`, `Selected`, `Get`, `Add` or `Call` |
+| `OnClick<action, ...>` | values: a position such as `I`, `Constant`, `Selected`, `Get`, `Add` or `Call` |
 
 Anything else is an error at your rule. `Circle` is only the shape that `Ring` draws,
 so `Column<Circle>` gives:
 
 ```text
-error: Circle is not a Widget, so it cannot be an argument of Column
+error: Circle is not a Drawable, so it cannot be an argument of Column
 ```
 
 `Mark` is a square that shows nothing, X or O. The functions in the examples, such as

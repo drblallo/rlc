@@ -226,7 +226,7 @@ fun<G, T> resolve_argument(UIScope<G> scope, StringLiteral action, T arg, Bindin
     if arg is UIExpression<G>:
         append_term(scope, action, arg, expr)
     else:
-        error_at(scope.event_location, s(type_name(T)) + " is not an EventArgument"s)
+        error_at(scope.event_location, s(type_name(T)) + " is not a UIValue"s)
 
 fun<G, StringLiteral Name> append_term(UIScope<G> scope, StringLiteral action, Index<Name> arg, BindingExpression expr):
     let term : BindingTerm
@@ -543,8 +543,15 @@ fun<G, T, C> input_field(UIScope<G> scope, StringLiteral action, T argument, C p
     let source : input(C)
     input_numbers(scope, action, argument, path, source, out)
 
+# where each argument of an action comes from
+cls<ActionInput... Sources> ActionSources:
+    Sources sources...
+
+fun action_sources(type A) -> type:
+    return ActionSources<input(field_paths(Path<A>))...>
+
 fun<G, A> action_inputs(UIScope<G> scope, A action) -> Vector<InputNumber>:
-    let event : action_click(A)
+    let event : action_sources(A)
     let paths : paths_type(Path<A>)
     let numbers : Vector<InputNumber>
     for name, source, argument, path of event, action, paths:

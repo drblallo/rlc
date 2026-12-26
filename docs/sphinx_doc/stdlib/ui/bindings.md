@@ -497,6 +497,15 @@ cls InputNumber:
 Where a number inside an argument of an action comes from, by the rules of
 input. names are the names of its values, which a choice replaces.
 
+### ActionSources
+
+```rlc
+cls<ActionInput... Sources> ActionSources:
+    Sources sources...
+```
+
+Where each argument of an action comes from.
+
 ### Functions
 
 ```rlc
@@ -524,6 +533,10 @@ fun<T> append_value_names(T argument, Vector<Vector<String>> names)
 ```
 
 The names of the values of each number inside argument.
+
+```rlc
+fun action_sources(type A) -> type
+```
 
 ## Targets for the values of an action
 

@@ -369,8 +369,6 @@ fun<G, Language L> terms_code(Emitter<G, L> out, StringLiteral location, Binding
             code.append(" + ")
         if term.position == -2:
             code.append(selection_value(out.language, s(term.selection)))
-        else if term.position == -3:
-            error_at(location, "Values and Choice are only for the input rules of ActionButtons")
         else if term.position == -5:
             code.append(choice_value(out.language, term.constant))
         else if term.position == -4:

@@ -194,7 +194,7 @@ cls<Text T> Label
 
 The value, written as text.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Paragraph
 
@@ -204,7 +204,7 @@ cls<Int Width> Paragraph
 
 The shown text, continuing on another line after Width pixels.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### EnumLabel
 
@@ -214,7 +214,7 @@ cls EnumLabel
 
 The name of the member of an enum.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Face
 
@@ -236,7 +236,7 @@ A square showing one of the faces for each value of a bounded integer or an
 enum: the first face for the smallest value. Count is deduced from the
 faces, as in Cell\<\[Face{}, Face{text: "X"}\]>.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Caption
 
@@ -246,7 +246,7 @@ cls<StringLiteral Title> Caption
 
 A fixed text.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Unseen
 
@@ -256,7 +256,7 @@ cls Unseen
 
 nothing, which takes no space and leaves no gap in a Column or a Row.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ## Shapes and pictures
 
@@ -280,7 +280,7 @@ cls<Circle C> Ring
 
 A circle, as in Ring\<Circle{radius: 20, width: 4, color: orange}>
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Rectangle
 
@@ -302,7 +302,7 @@ cls<Rectangle R> Filled
 A rectangle filled with its color, as a table under the other Layers:
 Filled\<Rectangle{width: 880, height: 600, color: green}>.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Picture
 
@@ -314,7 +314,7 @@ The picture in File scaled to Width by Height pixels. The renderer is told
 in which directory the files are. A file that is missing is drawn as a box
 with its name.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### PictureOf
 
@@ -326,26 +326,26 @@ The picture whose file has the shown value in place of {} in Pattern, as in
 PictureOf\<"cards/{}.png", 120, 190>: a number, a text, or the name of the
 member of an enum.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ## What can be put inside what
 
-The classes below say what they take: a `cls<Widget... Kinds> Column` takes
+The classes below say what they take: a `cls<Drawable... Kinds> Column` takes
 widgets, and anything else is an error where the column is written. The maps
-say what their rules give: those of `map to_scene -> Widget` give widgets.
+say what their rules give: those of `map to_scene -> Drawable` give widgets.
 
-### Widget
+### Drawable
 
 ```rlc
-trait<T> Widget:
-    fun is_widget(T kind)
+trait<T> Drawable:
+    fun is_drawable(T kind)
 ```
 
 What is drawn. A kind declared by a program needs this to go inside the
 others:
 
 ```rl
-fun is_widget(HealthBar kind):
+fun is_drawable(HealthBar kind):
     return
 ```
 
@@ -375,14 +375,27 @@ What the mouse does, as `OnClick`.
 
 **Satisfied by:** [`Events`](#events), [`FirstLegal`](#firstlegal), [`OnClick`](#onclick), [`OnHover`](#onhover), [`OnRightClick`](#onrightclick).
 
-### EventArgument
+### UIValue
 
 ```rlc
-trait<T> EventArgument:
-    fun is_event_argument(T argument)
+trait<T> UIValue:
+    fun is_ui_value(T value)
 ```
 
-Where an argument of an action comes from, as `Constant` or `Selected`.
+A number that the interface gives to an action or to a function: a
+`Constant`, the position of what is clicked, what is `Selected`.
+
+**Satisfied by:** [`Add`](#add), [`Call`](#call), [`Constant`](#constant), [`Get`](#get), [`Index`](#index), [`Selected`](#selected).
+
+### ActionInput
+
+```rlc
+trait<T> ActionInput:
+    fun is_action_input(T input)
+```
+
+What a rule of `input` gives: a `UIValue`, or `Values` or a `Choice` to have a
+button for each value.
 
 **Satisfied by:** [`Add`](#add), [`Call`](#call), [`Choice`](#choice), [`Constant`](#constant), [`Get`](#get), [`Index`](#index), [`Selected`](#selected), [`Values`](#values).
 
@@ -447,14 +460,14 @@ What `OnHover` stores, which is a `Select`.
 ### Field
 
 ```rlc
-cls<StringLiteral Name, Widget... Kinds> Field:
+cls<StringLiteral Name, Drawable... Kinds> Field:
     Kinds children...
 ```
 
 The field Name of the value, shown with the kind of its type, or with the
 kind given after the name, as in Field\<"turn", Label\<Text{prefix: "turn "}>>.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### NamedFields
 
@@ -465,19 +478,19 @@ cls<Int Count, StringLiteral[Count] Names> NamedFields
 The fields Names of the value, in that order, each after its name and
 shown with the kind of its type, as in NamedFields\<\["turn", "score"\]>.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Fields
 
 ```rlc
-cls<Widget... Kinds> Fields:
+cls<Drawable... Kinds> Fields:
     Kinds children...
 ```
 
 Every field of the value, each after its name and shown with the kind of
 its type: Kinds are those kinds, in the order of the fields.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ## Showing part of the time, and to one player
 
@@ -490,7 +503,7 @@ functions that give a pixel, after their other arguments.
 ### When
 
 ```rlc
-cls<Function F, Widget K, Widget... Otherwise> When:
+cls<Function F, Drawable K, Drawable... Otherwise> When:
     K child
     Otherwise otherwise...
 ```
@@ -498,24 +511,24 @@ cls<Function F, Widget K, Widget... Otherwise> When:
 K while F returns true, and otherwise the kind after it, or nothing, as in
 When\<is_over, Label\<Text{method: "winner"}>>.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Computed
 
 ```rlc
-cls<Function F, Widget K> Computed:
+cls<Function F, Drawable K> Computed:
     K child
 ```
 
 K showing what F returns, as in Computed\<cards_left, Label\<Text{}>>. There
 is nothing while the precondition of F does not hold.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### ComputedFor
 
 ```rlc
-cls<Function F, Widget K, EventArgument... Args> ComputedFor:
+cls<Function F, Drawable K, UIValue... Args> ComputedFor:
     K child
     Args args...
 ```
@@ -529,12 +542,12 @@ hold, so this is a card of the selected unit:
 ComputedFor<unit_card, Card, Selected<"unit">>
 ```
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Disc
 
 ```rlc
-cls<Function F, Circle C, Widget K> Disc:
+cls<Function F, Circle C, Drawable K> Disc:
     K child
 ```
 
@@ -547,7 +560,7 @@ Disc<base_radius, Circle{color: blue}, Label<Text{method: "wounds"}>>
 
 As a Computed, it is not shown while the precondition of F does not hold.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Stroke
 
@@ -576,12 +589,12 @@ Layers<Table, Computed<lakes, PlacedAt<lake_at, Polygon<shore, Stroke{color: blu
 
 As a Computed, it is not shown while the precondition of F does not hold.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### OwnerOnly
 
 ```rlc
-cls<Widget K, Widget... Otherwise> OwnerOnly:
+cls<Drawable K, Drawable... Otherwise> OwnerOnly:
     K child
     Otherwise otherwise...
 ```
@@ -590,36 +603,36 @@ K, only to the player in the field owner of the shown value, or to
 everyone when that is -1. The others see the kind after K, or nothing. This
 is how a HiddenInformation is shown.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ## Layout
 
 ### Column
 
 ```rlc
-cls<Widget... Kinds> Column:
+cls<Drawable... Kinds> Column:
     Kinds children...
 ```
 
 Children stacked vertically, each showing the whole value.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Row
 
 ```rlc
-cls<Widget... Kinds> Row:
+cls<Drawable... Kinds> Row:
     Kinds children...
 ```
 
 Children side by side, each showing the whole value.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Wrap
 
 ```rlc
-cls<Int Width, Widget... Kinds> Wrap:
+cls<Int Width, Drawable... Kinds> Wrap:
     Kinds children...
 ```
 
@@ -628,18 +641,18 @@ whole value. The elements of a List and the buttons of ActionButtons, of
 LegalButtons or of a Row of buttons continue on the next line, as in
 Wrap\<300, LegalButtons\<GameWait, GameSail>>. Other children stay whole.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Layers
 
 ```rlc
-cls<Widget... Kinds> Layers:
+cls<Drawable... Kinds> Layers:
     Kinds children...
 ```
 
 Children drawn over each other at the same place, the first at the bottom.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Grid
 
@@ -652,7 +665,7 @@ The elements of an array in rows of Columns elements, each shown with
 the kind of its type, or with the kind given after Columns, as in
 Grid\<3, Mark>
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### List
 
@@ -664,7 +677,7 @@ cls<CollectionItem... Kinds> List:
 The elements of a vector or an array stacked vertically, each shown with
 the kind of its type, or with the kind given, as in List\<Label\<Text{}>>
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Scatter
 
@@ -678,7 +691,7 @@ at the column and row its fields X and Y hold, so that over a Grid in
 Layers they appear on the squares of the grid. As in Grid, a kind given
 after Y replaces the kind of the type of the elements.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Placed
 
@@ -693,7 +706,7 @@ the collection. As a Scatter it takes no space, so that it lies over a
 picture in Layers. Elements at the same pixel are put side by side, and an
 element is not shown while the precondition of X or Y does not hold.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### PlacedAt
 
@@ -705,7 +718,7 @@ cls<Function F, CollectionItem... Kinds> PlacedAt:
 Placed with a single function F, which returns any class with Int or BInt
 fields x and y.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### StackAtPoint
 
@@ -736,13 +749,13 @@ model_at takes the game, the number of the unit and that of the model.
 ### Titled
 
 ```rlc
-cls<StringLiteral Title, Widget K> Titled:
+cls<StringLiteral Title, Drawable K> Titled:
     K child
 ```
 
 A text before the child, as in Titled\<"turn ", Field\<"turn">>
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Area
 
@@ -765,41 +778,41 @@ top left corner, or in the middle when centered.
 ### Boxed
 
 ```rlc
-cls<Area A, Widget K> Boxed:
+cls<Area A, Drawable K> Boxed:
     K child
 ```
 
 A child in a rectangle, as in Boxed\<Area{width: 300, padding: 8}, K>
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Style
 
 ```rlc
-cls<Sizes S, Widget K> Style:
+cls<Sizes S, Drawable K> Style:
     K child
 ```
 
 The child with other sizes.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Framed
 
 ```rlc
-cls<Widget K> Framed:
+cls<Drawable K> Framed:
     K child
 ```
 
 The child on the background of a button, to click something else than a
 Button: WithEvents\<Framed\<Computed\<weapon, Label\<Text{}>>>, OnClick\<GameUse>>.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Unmarked
 
 ```rlc
-cls<Widget K> Unmarked:
+cls<Drawable K> Unmarked:
     K child
 ```
 
@@ -807,12 +820,12 @@ The child without the marks of what can be clicked now, for a scene where
 that is nearly everything. What is selected and what is under the mouse are
 still marked.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Tooltip
 
 ```rlc
-cls<StringLiteral Name, Widget K> Tooltip:
+cls<StringLiteral Name, Drawable K> Tooltip:
     K child
 ```
 
@@ -824,7 +837,7 @@ A card of the unit under the mouse is:
 Tooltip<"looked", ComputedFor<unit_card, Card, Selected<"looked">>>
 ```
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ## Animations
 
@@ -865,7 +878,7 @@ map to_scene:
     >
 ```
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### animated_value
 
@@ -882,7 +895,7 @@ What F returns, as the values to show.
 ### Lasts
 
 ```rlc
-cls<Int Milliseconds, Widget K> Lasts:
+cls<Int Milliseconds, Drawable K> Lasts:
     K child
 ```
 
@@ -890,54 +903,54 @@ K for that many milliseconds from the start of the animation, during which
 the progress of what is inside goes from 0 to 1000. An animation is over when
 nothing in it lasts any more, and what is not in a Lasts is not shown.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Delayed
 
 ```rlc
-cls<Int Milliseconds, Widget K> Delayed:
+cls<Int Milliseconds, Drawable K> Delayed:
     K child
 ```
 
 K that many milliseconds later.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Travels
 
 ```rlc
-cls<StringLiteral Start, StringLiteral End, Widget K> Travels:
+cls<StringLiteral Start, StringLiteral End, Drawable K> Travels:
     K child
 ```
 
 K centered on the straight line between the pixels in two fields of the
 value, of a class with Int fields x and y, and moving along it.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Rises
 
 ```rlc
-cls<StringLiteral At, Int Pixels, Widget K> Rises:
+cls<StringLiteral At, Int Pixels, Drawable K> Rises:
     K child
 ```
 
 K centered at the pixel in a field of the value, and moving up by Pixels, as a
 number of points does.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Follows
 
 ```rlc
-cls<Function F, Widget K> Follows:
+cls<Function F, Drawable K> Follows:
     K child
 ```
 
 K centered at the pixel that F returns for the value and the progress, from 0
 to 1000, which can follow any path.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Expands
 
@@ -948,14 +961,14 @@ cls<StringLiteral At, Circle C> Expands
 A circle around the pixel in a field of the value, which grows from nothing
 to the radius of C.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ## Defaults
 
 ### to_scene
 
 ```rlc
-map to_scene -> Widget:
+map to_scene -> Drawable:
     for<T> T -> default_scene(T)
     for<T, Int N> T[N] -> Grid<N>
     for<T> Vector<T> -> List<>
@@ -1037,12 +1050,12 @@ cls<StringLiteral Name> Index
 The position of the widget in the collection that names it `Name`, as an
 argument of an event.
 
-**Satisfies:** [`CollectionIndex`](#collectionindex), [`CollectionItem`](#collectionitem), [`EventArgument`](#eventargument), [`UIIndex`](../ui/bindings.md#uiindex).
+**Satisfies:** [`ActionInput`](#actioninput), [`CollectionIndex`](#collectionindex), [`CollectionItem`](#collectionitem), [`UIIndex`](../ui/bindings.md#uiindex), [`UIValue`](#uivalue).
 
 ### OnClick
 
 ```rlc
-cls<Action, EventArgument... Args> OnClick:
+cls<Action, UIValue... Args> OnClick:
     Args args...
 ```
 
@@ -1054,7 +1067,7 @@ from `Args`.
 ### OnRightClick
 
 ```rlc
-cls<Action, EventArgument... Args> OnRightClick:
+cls<Action, UIValue... Args> OnRightClick:
     Args args...
 ```
 
@@ -1065,7 +1078,7 @@ Makes an action when the widget is clicked with the right button.
 ### OnHover
 
 ```rlc
-cls<Selection Action, EventArgument... Args> OnHover:
+cls<Selection Action, UIValue... Args> OnHover:
     Args args...
 ```
 
@@ -1122,7 +1135,7 @@ cls<StringLiteral Title, EventHandler... Handlers> Button:
 
 A button with a title, and what it does.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### events
 
@@ -1137,14 +1150,14 @@ shows clickable.
 ### WithEvents
 
 ```rlc
-cls<Widget K, EventHandler... Handlers> WithEvents:
+cls<Drawable K, EventHandler... Handlers> WithEvents:
     K child
     Handlers handlers...
 ```
 
 Inline handlers for a particular occurrence of a widget.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Constant
 
@@ -1154,19 +1167,19 @@ cls<Int N> Constant
 
 Integer expressions in positional event arguments.
 
-**Satisfies:** [`EventArgument`](#eventargument).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIValue`](#uivalue).
 
 ### Add
 
 ```rlc
-cls<EventArgument L, EventArgument R> Add:
+cls<UIValue L, UIValue R> Add:
     L left
     R right
 ```
 
 The sum of two arguments.
 
-**Satisfies:** [`EventArgument`](#eventargument).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIValue`](#uivalue).
 
 ### Get
 
@@ -1177,7 +1190,7 @@ cls<CollectionIndex I, StringLiteral Name> Get:
 
 The collection element corresponding to I, even inside a child widget.
 
-**Satisfies:** [`EventArgument`](#eventargument).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIValue`](#uivalue).
 
 ### Select
 
@@ -1209,12 +1222,12 @@ cls<StringLiteral Name> Selected
 The value that a click stored with `Select<Name>`, as an argument of an
 event.
 
-**Satisfies:** [`EventArgument`](#eventargument).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIValue`](#uivalue).
 
 ### Call
 
 ```rlc
-cls<Function F, EventArgument... Args> Call:
+cls<Function F, UIValue... Args> Call:
     Args args...
 ```
 
@@ -1224,7 +1237,7 @@ followed by Int arguments and returns an Int. The click is not legal when
 the precondition of F does not hold, or when the action rejects the
 result, as a BInt does with a number out of its bounds.
 
-**Satisfies:** [`EventArgument`](#eventargument).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIValue`](#uivalue).
 
 ## Buttons made from actions
 
@@ -1241,7 +1254,7 @@ action come from. One of them can be a choice between values, which makes
 a button for each value: with an enum argument, ActionButtons\<GameTurn>
 makes the buttons "Turn left", "Turn right" and so on.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### LegalButtons
 
@@ -1252,7 +1265,7 @@ cls<Actions...> LegalButtons:
 
 The buttons of ActionButtons that are legal, without the others.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### ActionTitle
 
@@ -1284,7 +1297,7 @@ What the buttons of each action show.
 ### ActionSpots
 
 ```rlc
-cls<Action, Function X, Function Y, Widget K> ActionSpots:
+cls<Action, Function X, Function Y, Drawable K> ActionSpots:
     Action action
     K child
 ```
@@ -1300,12 +1313,12 @@ kinds of button_face do:
 ActionSpots<GameMove, spot_x, spot_y, Ring<Circle{radius: 20, width: 4}>>
 ```
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### ActionSpotsAt
 
 ```rlc
-cls<Action, Function F, Widget K> ActionSpotsAt:
+cls<Action, Function F, Drawable K> ActionSpotsAt:
     Action action
     K child
 ```
@@ -1313,7 +1326,7 @@ cls<Action, Function F, Widget K> ActionSpotsAt:
 ActionSpots with a single function F, which returns any class with Int or
 BInt fields x and y.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Values
 
@@ -1324,7 +1337,7 @@ cls Values
 A button for each value of an argument, titled with the names of the
 members of an enum, "no" and "yes" for a Bool, or the numbers of a BInt.
 
-**Satisfies:** [`EventArgument`](#eventargument), [`UIChoice`](../ui/bindings.md#uichoice).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIChoice`](../ui/bindings.md#uichoice).
 
 ### Choice
 
@@ -1335,12 +1348,12 @@ cls<Int Count, StringLiteral[Count] Names> Choice
 As Values, titled with Names, one for each value from the smallest, as in
 Choice\<\["left", "right"\]> for a BInt\<0, 2>.
 
-**Satisfies:** [`EventArgument`](#eventargument), [`UIChoice`](../ui/bindings.md#uichoice).
+**Satisfies:** [`ActionInput`](#actioninput), [`UIChoice`](../ui/bindings.md#uichoice).
 
 ### input
 
 ```rlc
-map input -> EventArgument:
+map input -> ActionInput:
     for<T> T -> Values
 ```
 
@@ -1356,15 +1369,6 @@ map input:
 An argument that is a class receives the numbers in its fields, in order. A
 rule for the class gives its only number, as UnitId above, and the fields of
 one without a rule have rules of their own, as GameMove.position.x.
-
-### action_click
-
-```rlc
-map action_click -> EventHandler:
-    for<A> A -> OnClick<A, input(field_paths(Path<A>))...>
-```
-
-The click of a button of the action A.
 
 ### simulation_events
 
@@ -1422,7 +1426,7 @@ cls Grid2D
 A matrix is an outer array of rows. Keep both simulation steps so
 row-level events and cell paths work just as in two explicit grids.
 
-**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Widget`](#widget).
+**Satisfies:** [`ButtonFace`](#buttonface), [`CollectionItem`](#collectionitem), [`Drawable`](#drawable).
 
 ### Functions
 

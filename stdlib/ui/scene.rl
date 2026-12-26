@@ -184,17 +184,17 @@ cls<StringLiteral Pattern, Int Width, Int Height> PictureOf:
 
 # ---- what can be put inside what
 #
-# The classes below say what they take: a `cls<Widget... Kinds> Column` takes
+# The classes below say what they take: a `cls<Drawable... Kinds> Column` takes
 # widgets, and anything else is an error where the column is written. The maps
-# say what their rules give: those of `map to_scene -> Widget` give widgets.
+# say what their rules give: those of `map to_scene -> Drawable` give widgets.
 
 # What is drawn. A kind declared by a program needs this to go inside the
 # others:
 #
-#     fun is_widget(HealthBar kind):
+#     fun is_drawable(HealthBar kind):
 #         return
-trait<T> Widget:
-    fun is_widget(T kind)
+trait<T> Drawable:
+    fun is_drawable(T kind)
 
 # What a `Grid`, a `List` and the others that show a collection take: the
 # widget of the elements, and before it `StackAtPoint`, `EveryIndex` or an
@@ -206,9 +206,15 @@ trait<T> CollectionItem:
 trait<T> EventHandler:
     fun is_event_handler(T handler)
 
-# Where an argument of an action comes from, as `Constant` or `Selected`.
-trait<T> EventArgument:
-    fun is_event_argument(T argument)
+# A number that the interface gives to an action or to a function: a
+# `Constant`, the position of what is clicked, what is `Selected`.
+trait<T> UIValue:
+    fun is_ui_value(T value)
+
+# What a rule of `input` gives: a `UIValue`, or `Values` or a `Choice` to have a
+# button for each value.
+trait<T> ActionInput:
+    fun is_action_input(T input)
 
 # The position of an element: the `I` that `for<I> Game.units[I]` captures, or
 # an `Index`.
@@ -235,7 +241,7 @@ trait<T> Selection:
 
 # The field Name of the value, shown with the kind of its type, or with the
 # kind given after the name, as in Field<"turn", Label<Text{prefix: "turn "}>>.
-cls<StringLiteral Name, Widget... Kinds> Field:
+cls<StringLiteral Name, Drawable... Kinds> Field:
     Kinds children...
 
 # The fields Names of the value, in that order, each after its name and
@@ -245,7 +251,7 @@ cls<Int Count, StringLiteral[Count] Names> NamedFields:
 
 # every field of the value, each after its name and shown with the kind of
 # its type: Kinds are those kinds, in the order of the fields
-cls<Widget... Kinds> Fields:
+cls<Drawable... Kinds> Fields:
     Kinds children...
 
 # ---- showing part of the time, and to one player
@@ -258,13 +264,13 @@ cls<Widget... Kinds> Fields:
 
 # K while F returns true, and otherwise the kind after it, or nothing, as in
 # When<is_over, Label<Text{method: "winner"}>>.
-cls<Function F, Widget K, Widget... Otherwise> When:
+cls<Function F, Drawable K, Drawable... Otherwise> When:
     K child
     Otherwise otherwise...
 
 # K showing what F returns, as in Computed<cards_left, Label<Text{}>>. There
 # is nothing while the precondition of F does not hold.
-cls<Function F, Widget K> Computed:
+cls<Function F, Drawable K> Computed:
     K child
 
 # K showing what F returns for the game and Args, which are arguments of a
@@ -273,7 +279,7 @@ cls<Function F, Widget K> Computed:
 # hold, so this is a card of the selected unit:
 #
 #     ComputedFor<unit_card, Card, Selected<"unit">>
-cls<Function F, Widget K, EventArgument... Args> ComputedFor:
+cls<Function F, Drawable K, UIValue... Args> ComputedFor:
     K child
     Args args...
 
@@ -283,7 +289,7 @@ cls<Function F, Widget K, EventArgument... Args> ComputedFor:
 #     Disc<base_radius, Circle{color: blue}, Label<Text{method: "wounds"}>>
 #
 # As a Computed, it is not shown while the precondition of F does not hold.
-cls<Function F, Circle C, Widget K> Disc:
+cls<Function F, Circle C, Drawable K> Disc:
     K child
 
 # how a shape is drawn: with a line width pixels wide, or filled when it is 0
@@ -305,29 +311,29 @@ cls<Function F, Stroke S> Polygon:
 # K, only to the player in the field owner of the shown value, or to
 # everyone when that is -1. The others see the kind after K, or nothing. This
 # is how a HiddenInformation is shown.
-cls<Widget K, Widget... Otherwise> OwnerOnly:
+cls<Drawable K, Drawable... Otherwise> OwnerOnly:
     K child
     Otherwise otherwise...
 
 # ---- layout
 
 # children stacked vertically, each showing the whole value
-cls<Widget... Kinds> Column:
+cls<Drawable... Kinds> Column:
     Kinds children...
 
 # children side by side, each showing the whole value
-cls<Widget... Kinds> Row:
+cls<Drawable... Kinds> Row:
     Kinds children...
 
 # Children side by side in lines of at most Width pixels, each showing the
 # whole value. The elements of a List and the buttons of ActionButtons, of
 # LegalButtons or of a Row of buttons continue on the next line, as in
 # Wrap<300, LegalButtons<GameWait, GameSail>>. Other children stay whole.
-cls<Int Width, Widget... Kinds> Wrap:
+cls<Int Width, Drawable... Kinds> Wrap:
     Kinds children...
 
 # children drawn over each other at the same place, the first at the bottom
-cls<Widget... Kinds> Layers:
+cls<Drawable... Kinds> Layers:
     Kinds children...
 
 # the elements of an array in rows of Columns elements, each shown with
@@ -376,7 +382,7 @@ cls EveryIndex:
 # ---- decoration
 
 # a text before the child, as in Titled<"turn ", Field<"turn">>
-cls<StringLiteral Title, Widget K> Titled:
+cls<StringLiteral Title, Drawable K> Titled:
     K child
 
 # A rectangle around a child: padding pixels away from it, at least width by
@@ -393,22 +399,22 @@ cls Area:
     Bool centered
 
 # a child in a rectangle, as in Boxed<Area{width: 300, padding: 8}, K>
-cls<Area A, Widget K> Boxed:
+cls<Area A, Drawable K> Boxed:
     K child
 
 # the child with other sizes
-cls<Sizes S, Widget K> Style:
+cls<Sizes S, Drawable K> Style:
     K child
 
 # The child on the background of a button, to click something else than a
 # Button: WithEvents<Framed<Computed<weapon, Label<Text{}>>>, OnClick<GameUse>>.
-cls<Widget K> Framed:
+cls<Drawable K> Framed:
     K child
 
 # The child without the marks of what can be clicked now, for a scene where
 # that is nearly everything. What is selected and what is under the mouse are
 # still marked.
-cls<Widget K> Unmarked:
+cls<Drawable K> Unmarked:
     K child
 
 # The child beside the mouse and over everything else, while the mouse rests on
@@ -416,7 +422,7 @@ cls<Widget K> Unmarked:
 # A card of the unit under the mouse is:
 #
 #     Tooltip<"looked", ComputedFor<unit_card, Card, Selected<"looked">>>
-cls<StringLiteral Name, Widget K> Tooltip:
+cls<StringLiteral Name, Drawable K> Tooltip:
     K child
 
 # ---- animations
@@ -461,26 +467,26 @@ map animated_value:
 # K for that many milliseconds from the start of the animation, during which
 # the progress of what is inside goes from 0 to 1000. An animation is over when
 # nothing in it lasts any more, and what is not in a Lasts is not shown.
-cls<Int Milliseconds, Widget K> Lasts:
+cls<Int Milliseconds, Drawable K> Lasts:
     K child
 
 # K that many milliseconds later
-cls<Int Milliseconds, Widget K> Delayed:
+cls<Int Milliseconds, Drawable K> Delayed:
     K child
 
 # K centered on the straight line between the pixels in two fields of the
 # value, of a class with Int fields x and y, and moving along it
-cls<StringLiteral Start, StringLiteral End, Widget K> Travels:
+cls<StringLiteral Start, StringLiteral End, Drawable K> Travels:
     K child
 
 # K centered at the pixel in a field of the value, and moving up by Pixels, as a
 # number of points does
-cls<StringLiteral At, Int Pixels, Widget K> Rises:
+cls<StringLiteral At, Int Pixels, Drawable K> Rises:
     K child
 
 # K centered at the pixel that F returns for the value and the progress, from 0
 # to 1000, which can follow any path
-cls<Function F, Widget K> Follows:
+cls<Function F, Drawable K> Follows:
     K child
 
 # a circle around the pixel in a field of the value, which grows from nothing
@@ -499,7 +505,7 @@ fun default_scene(type T) -> type:
 
 # The kind that shows each type of the game. The most specific rule wins, so
 # those that a program adds replace these.
-map to_scene -> Widget:
+map to_scene -> Drawable:
     for<T> T -> default_scene(T)
     for<T, Int N> T[N] -> Grid<N>
     for<T> Vector<T> -> List<>
@@ -550,16 +556,16 @@ cls<StringLiteral Name> Index:
 
 # Makes an action when the widget is clicked. The arguments of the action come
 # from `Args`.
-cls<Action, EventArgument... Args> OnClick:
+cls<Action, UIValue... Args> OnClick:
     Args args...
 
 # Makes an action when the widget is clicked with the right button.
-cls<Action, EventArgument... Args> OnRightClick:
+cls<Action, UIValue... Args> OnRightClick:
     Args args...
 
 # A Select that is made as soon as the mouse is over the widget, and stays
 # until it is over another one, as in OnHover<Select<"looked">, I>.
-cls<Selection Action, EventArgument... Args> OnHover:
+cls<Selection Action, UIValue... Args> OnHover:
     Args args...
 
 # The events of a widget, as `OnClick` and `OnRightClick`.
@@ -591,7 +597,7 @@ map events -> EventHandler:
     for<T> T -> Events<>
 
 # Inline handlers for a particular occurrence of a widget.
-cls<Widget K, EventHandler... Handlers> WithEvents:
+cls<Drawable K, EventHandler... Handlers> WithEvents:
     K child
     Handlers handlers...
 
@@ -600,7 +606,7 @@ cls<Int N> Constant:
     Bool unused
 
 # The sum of two arguments.
-cls<EventArgument L, EventArgument R> Add:
+cls<UIValue L, UIValue R> Add:
     L left
     R right
 
@@ -627,7 +633,7 @@ cls<StringLiteral Name> Selected:
 # followed by Int arguments and returns an Int. The click is not legal when
 # the precondition of F does not hold, or when the action rejects the
 # result, as a BInt does with a number out of its bounds.
-cls<Function F, EventArgument... Args> Call:
+cls<Function F, UIValue... Args> Call:
     Args args...
 
 # ---- buttons made from actions
@@ -666,13 +672,13 @@ map button_face -> ButtonFace:
 # kinds of button_face do:
 #
 #     ActionSpots<GameMove, spot_x, spot_y, Ring<Circle{radius: 20, width: 4}>>
-cls<Action, Function X, Function Y, Widget K> ActionSpots:
+cls<Action, Function X, Function Y, Drawable K> ActionSpots:
     Action action
     K child
 
 # ActionSpots with a single function F, which returns any class with Int or
 # BInt fields x and y.
-cls<Action, Function F, Widget K> ActionSpotsAt:
+cls<Action, Function F, Drawable K> ActionSpotsAt:
     Action action
     K child
 
@@ -696,12 +702,8 @@ cls<Int Count, StringLiteral[Count] Names> Choice:
 # An argument that is a class receives the numbers in its fields, in order. A
 # rule for the class gives its only number, as UnitId above, and the fields of
 # one without a rule have rules of their own, as GameMove.position.x.
-map input -> EventArgument:
+map input -> ActionInput:
     for<T> T -> Values
-
-# the click of a button of the action A
-map action_click -> EventHandler:
-    for<A> A -> OnClick<A, input(field_paths(Path<A>))...>
 
 # Simulation events propagate to the first compatible kind on each branch.
 map simulation_events -> EventHandler:
@@ -740,151 +742,151 @@ fun<T, Int Columns, Int Rows> matrix_layout(T[Columns][Rows] matrix) -> Grid<1, 
 
 # ---- the types of each trait
 
-fun<Text T> is_widget(Label<T> kind):
+fun<Text T> is_drawable(Label<T> kind):
     return
 
-fun<Int Width> is_widget(Paragraph<Width> kind):
+fun<Int Width> is_drawable(Paragraph<Width> kind):
     return
 
-fun is_widget(EnumLabel kind):
+fun is_drawable(EnumLabel kind):
     return
 
-fun<Int Count, Face[Count] Faces> is_widget(Cell<Count, Faces> kind):
+fun<Int Count, Face[Count] Faces> is_drawable(Cell<Count, Faces> kind):
     return
 
-fun<StringLiteral Title> is_widget(Caption<Title> kind):
+fun<StringLiteral Title> is_drawable(Caption<Title> kind):
     return
 
-fun is_widget(Unseen kind):
+fun is_drawable(Unseen kind):
     return
 
-fun<Circle C> is_widget(Ring<C> kind):
+fun<Circle C> is_drawable(Ring<C> kind):
     return
 
-fun<Rectangle R> is_widget(Filled<R> kind):
+fun<Rectangle R> is_drawable(Filled<R> kind):
     return
 
-fun<StringLiteral File, Int Width, Int Height> is_widget(Picture<File, Width, Height> kind):
+fun<StringLiteral File, Int Width, Int Height> is_drawable(Picture<File, Width, Height> kind):
     return
 
-fun<StringLiteral Pattern, Int Width, Int Height> is_widget(PictureOf<Pattern, Width, Height> kind):
+fun<StringLiteral Pattern, Int Width, Int Height> is_drawable(PictureOf<Pattern, Width, Height> kind):
     return
 
-fun<StringLiteral Name, Kinds...> is_widget(Field<Name, Kinds...> kind):
+fun<StringLiteral Name, Kinds...> is_drawable(Field<Name, Kinds...> kind):
     return
 
-fun<Int Count, StringLiteral[Count] Names> is_widget(NamedFields<Count, Names> kind):
+fun<Int Count, StringLiteral[Count] Names> is_drawable(NamedFields<Count, Names> kind):
     return
 
-fun<Kinds...> is_widget(Fields<Kinds...> kind):
+fun<Kinds...> is_drawable(Fields<Kinds...> kind):
     return
 
-fun<Function F, K, Otherwise...> is_widget(When<F, K, Otherwise...> kind):
+fun<Function F, K, Otherwise...> is_drawable(When<F, K, Otherwise...> kind):
     return
 
-fun<Function F, K> is_widget(Computed<F, K> kind):
+fun<Function F, K> is_drawable(Computed<F, K> kind):
     return
 
-fun<Function F, K, Args...> is_widget(ComputedFor<F, K, Args...> kind):
+fun<Function F, K, Args...> is_drawable(ComputedFor<F, K, Args...> kind):
     return
 
-fun<Function F, Circle C, K> is_widget(Disc<F, C, K> kind):
+fun<Function F, Circle C, K> is_drawable(Disc<F, C, K> kind):
     return
 
-fun<Function F, Stroke S> is_widget(Polygon<F, S> kind):
+fun<Function F, Stroke S> is_drawable(Polygon<F, S> kind):
     return
 
-fun<K, Otherwise...> is_widget(OwnerOnly<K, Otherwise...> kind):
+fun<K, Otherwise...> is_drawable(OwnerOnly<K, Otherwise...> kind):
     return
 
-fun<Kinds...> is_widget(Column<Kinds...> kind):
+fun<Kinds...> is_drawable(Column<Kinds...> kind):
     return
 
-fun<Kinds...> is_widget(Row<Kinds...> kind):
+fun<Kinds...> is_drawable(Row<Kinds...> kind):
     return
 
-fun<Int Width, Kinds...> is_widget(Wrap<Width, Kinds...> kind):
+fun<Int Width, Kinds...> is_drawable(Wrap<Width, Kinds...> kind):
     return
 
-fun<Kinds...> is_widget(Layers<Kinds...> kind):
+fun<Kinds...> is_drawable(Layers<Kinds...> kind):
     return
 
-fun<Int Columns, Kinds...> is_widget(Grid<Columns, Kinds...> kind):
+fun<Int Columns, Kinds...> is_drawable(Grid<Columns, Kinds...> kind):
     return
 
-fun is_widget(Grid2D kind):
+fun is_drawable(Grid2D kind):
     return
 
-fun<Kinds...> is_widget(List<Kinds...> kind):
+fun<Kinds...> is_drawable(List<Kinds...> kind):
     return
 
-fun<StringLiteral X, StringLiteral Y, Kinds...> is_widget(Scatter<X, Y, Kinds...> kind):
+fun<StringLiteral X, StringLiteral Y, Kinds...> is_drawable(Scatter<X, Y, Kinds...> kind):
     return
 
-fun<Function X, Function Y, Kinds...> is_widget(Placed<X, Y, Kinds...> kind):
+fun<Function X, Function Y, Kinds...> is_drawable(Placed<X, Y, Kinds...> kind):
     return
 
-fun<Function F, Kinds...> is_widget(PlacedAt<F, Kinds...> kind):
+fun<Function F, Kinds...> is_drawable(PlacedAt<F, Kinds...> kind):
     return
 
-fun<StringLiteral Title, K> is_widget(Titled<Title, K> kind):
+fun<StringLiteral Title, K> is_drawable(Titled<Title, K> kind):
     return
 
-fun<Area A, K> is_widget(Boxed<A, K> kind):
+fun<Area A, K> is_drawable(Boxed<A, K> kind):
     return
 
-fun<Sizes S, K> is_widget(Style<S, K> kind):
+fun<Sizes S, K> is_drawable(Style<S, K> kind):
     return
 
-fun<K> is_widget(Framed<K> kind):
+fun<K> is_drawable(Framed<K> kind):
     return
 
-fun<K> is_widget(Unmarked<K> kind):
+fun<K> is_drawable(Unmarked<K> kind):
     return
 
-fun<StringLiteral Name, K> is_widget(Tooltip<Name, K> kind):
+fun<StringLiteral Name, K> is_drawable(Tooltip<Name, K> kind):
     return
 
-fun<Action, Function F> is_widget(Animation<Action, F> kind):
+fun<Action, Function F> is_drawable(Animation<Action, F> kind):
     return
 
-fun<Int Milliseconds, K> is_widget(Lasts<Milliseconds, K> kind):
+fun<Int Milliseconds, K> is_drawable(Lasts<Milliseconds, K> kind):
     return
 
-fun<Int Milliseconds, K> is_widget(Delayed<Milliseconds, K> kind):
+fun<Int Milliseconds, K> is_drawable(Delayed<Milliseconds, K> kind):
     return
 
-fun<StringLiteral Start, StringLiteral End, K> is_widget(Travels<Start, End, K> kind):
+fun<StringLiteral Start, StringLiteral End, K> is_drawable(Travels<Start, End, K> kind):
     return
 
-fun<StringLiteral At, Int Pixels, K> is_widget(Rises<At, Pixels, K> kind):
+fun<StringLiteral At, Int Pixels, K> is_drawable(Rises<At, Pixels, K> kind):
     return
 
-fun<Function F, K> is_widget(Follows<F, K> kind):
+fun<Function F, K> is_drawable(Follows<F, K> kind):
     return
 
-fun<StringLiteral At, Circle C> is_widget(Expands<At, C> kind):
+fun<StringLiteral At, Circle C> is_drawable(Expands<At, C> kind):
     return
 
-fun<StringLiteral Title, Handlers...> is_widget(Button<Title, Handlers...> kind):
+fun<StringLiteral Title, Handlers...> is_drawable(Button<Title, Handlers...> kind):
     return
 
-fun<K, Handlers...> is_widget(WithEvents<K, Handlers...> kind):
+fun<K, Handlers...> is_drawable(WithEvents<K, Handlers...> kind):
     return
 
-fun<Actions...> is_widget(ActionButtons<Actions...> kind):
+fun<Actions...> is_drawable(ActionButtons<Actions...> kind):
     return
 
-fun<Actions...> is_widget(LegalButtons<Actions...> kind):
+fun<Actions...> is_drawable(LegalButtons<Actions...> kind):
     return
 
-fun<Action, Function X, Function Y, K> is_widget(ActionSpots<Action, X, Y, K> kind):
+fun<Action, Function X, Function Y, K> is_drawable(ActionSpots<Action, X, Y, K> kind):
     return
 
-fun<Action, Function F, K> is_widget(ActionSpotsAt<Action, F, K> kind):
+fun<Action, Function F, K> is_drawable(ActionSpotsAt<Action, F, K> kind):
     return
 
-fun<Widget K> is_collection_item(K item):
+fun<Drawable K> is_collection_item(K item):
     return
 
 fun is_collection_item(StackAtPoint item):
@@ -911,31 +913,34 @@ fun<Handlers...> is_event_handler(Events<Handlers...> handler):
 fun<Handlers...> is_event_handler(FirstLegal<Handlers...> handler):
     return
 
-fun<Int N> is_event_argument(PathIndex<Int, N> argument):
+fun<Int N> is_ui_value(PathIndex<Int, N> value):
     return
 
-fun<StringLiteral Name> is_event_argument(Index<Name> argument):
+fun<StringLiteral Name> is_ui_value(Index<Name> value):
     return
 
-fun<Int N> is_event_argument(Constant<N> argument):
+fun<Int N> is_ui_value(Constant<N> value):
     return
 
-fun<L, R> is_event_argument(Add<L, R> argument):
+fun<L, R> is_ui_value(Add<L, R> value):
     return
 
-fun<I, StringLiteral Name> is_event_argument(Get<I, Name> argument):
+fun<I, StringLiteral Name> is_ui_value(Get<I, Name> value):
     return
 
-fun<StringLiteral Name> is_event_argument(Selected<Name> argument):
+fun<StringLiteral Name> is_ui_value(Selected<Name> value):
     return
 
-fun<Function F, Args...> is_event_argument(Call<F, Args...> argument):
+fun<Function F, Args...> is_ui_value(Call<F, Args...> value):
     return
 
-fun is_event_argument(Values argument):
+fun<UIValue V> is_action_input(V input):
     return
 
-fun<Int Count, StringLiteral[Count] Names> is_event_argument(Choice<Count, Names> argument):
+fun is_action_input(Values input):
+    return
+
+fun<Int Count, StringLiteral[Count] Names> is_action_input(Choice<Count, Names> input):
     return
 
 fun<Int N> is_collection_index(PathIndex<Int, N> index):
@@ -944,7 +949,7 @@ fun<Int N> is_collection_index(PathIndex<Int, N> index):
 fun<StringLiteral Name> is_collection_index(Index<Name> index):
     return
 
-fun<Widget K> is_button_face(K face):
+fun<Drawable K> is_button_face(K face):
     return
 
 fun is_button_face(ActionTitle face):

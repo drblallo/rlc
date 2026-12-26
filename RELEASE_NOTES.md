@@ -39,17 +39,17 @@ Other changes that can be noticed:
 ## Traits on classes and maps
 
 A class can ask a trait of its template arguments, as in
-`cls<Widget... Kinds> Column`. A wrong argument is an error where it is
+`cls<Drawable... Kinds> Column`. A wrong argument is an error where it is
 written. See [the language reference](docs/sphinx_doc/language-reference.md).
 
 A map can ask a trait of what its rules give, as in
-`map to_scene -> Widget:`.
+`map to_scene -> Drawable:`.
 
 The widgets of interfaces use this. A widget of your own needs two more lines
 to go inside the others:
 
 ```rlc
-fun is_widget(HealthBar kind):
+fun is_drawable(HealthBar kind):
     return
 ```
 
