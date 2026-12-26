@@ -76,7 +76,7 @@ cls<StringLiteral Name> Select
 
 Remembers what you clicked, instead of making an action. The widget gets a
 border, and a second click forgets it. `Name` is a name that you choose:
-`Selected` with the same name gives the value to an action.
+`Selected` with the same name gives its position to an action.
 
 **Example:**
 
@@ -210,8 +210,8 @@ map simulation_events -> Event:
     for<T> T -> Events<>
 ```
 
-What a click does on a part of the game, or on every value of a type. `for<X, Y>`
-gives names to the positions, which you can pass to the action.
+What a click does on a part of the game. In the example, a click on
+`board[2][0]` marks that square: `Y` is 2, `X` is 0, and both go to the action.
 
 **Example:**
 

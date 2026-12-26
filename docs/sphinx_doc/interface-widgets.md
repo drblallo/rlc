@@ -43,7 +43,7 @@ error: Circle is not a Drawable, so it cannot be an argument of Column
 | `Field<"number">` | ![7](imgs/ui/w_field.png) | one field |
 | `Field<"number", Label<Text{prefix: "Turn "}>>` | ![Turn 7](imgs/ui/w_label.png) | a text, with something before or after it (`prefix`, `suffix`). `method` shows what a method returns |
 | `Field<"color", EnumLabel>` | ![green](imgs/ui/w_enum.png) | the name of an enum value |
-| `Field<"mark", Mark>` | ![A red square with X](imgs/ui/w_cell.png) | a square with one `Style` for each value. `Mark` is a `Cell` |
+| `Field<"mark", Mark>` | ![A red square with X](imgs/ui/w_cell.png) | a number as a square. `Mark` is a `Cell`, with a `Style` for each number |
 | `Field<"player", Fields<>>` | ![Score and coins](imgs/ui/w_fields.png) | every field, after its name |
 | `Field<"player", NamedFields<["coins"]>>` | ![Coins only](imgs/ui/w_named.png) | only the fields in the list |
 | `Field<"story", Paragraph<220>>` | ![A text on three lines](imgs/ui/w_paragraph.png) | a text that goes to a new line after that many pixels |

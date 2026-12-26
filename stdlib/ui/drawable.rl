@@ -35,11 +35,18 @@ trait<T> Drawable:
 trait<T> Clickable:
     fun is_clickable(T kind)
 
-# ---- showing one value
+# ---- showing one variable
+#
+# Each of these draws one variable of the game. The rule says which one: in
+# `Game.turn -> Label<Text{}>`, it is `turn`. In `Field<"turn", Label<Text{}>>`,
+# it is `turn` too.
 
-# What a `Label` writes around the value: `prefix` goes before it, and
-# `suffix` after it. With `method`, the label shows what that method of the
-# value returns, instead of the value.
+# The text of a `Label`. `prefix` is written before the variable, and `suffix`
+# after it. In the example, when `turn` is 3 you see "Turn 3 of 10".
+#
+# With `method`, the label calls that method of the variable and writes what
+# it returns. `Text{method: "size"}` on a list writes how many elements it
+# has.
 #
 #     map to_scene:
 #         Game.turn -> Label<Text{prefix: "Turn ", suffix: " of 10"}>
@@ -48,7 +55,8 @@ cls Text:
     StringLiteral method
     StringLiteral suffix
 
-# Writes the value as text.
+# Writes a variable of the game as text. In the example, you see "Turn 3" and
+# under it "2 units".
 #
 #     map to_scene:
 #         Game -> Column<
@@ -71,7 +79,8 @@ cls<Int Width> Paragraph:
 fun<Int Width> is_drawable(Paragraph<Width> kind):
     return
 
-# Writes the name of an enum value, such as "red".
+# Writes a variable whose type is an enum, by its name. In the example, when
+# `color` is `Color::red` you see "red".
 #
 #     map to_scene:
 #         Game -> Field<"color", EnumLabel>
@@ -81,19 +90,25 @@ cls EnumLabel:
 fun is_drawable(EnumLabel kind):
     return
 
-# The text and the background color of a `Cell`, for one value. Leave out what
-# you do not need: `Style{}` is an empty cell with the usual color.
+# A text and a background color. It is one of the drawings that a `Cell` can
+# show. Leave out what you do not need: `Style{}` is an empty square with the
+# usual color.
 #
 #     using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
 cls Style:
     StringLiteral text
     Color color
 
-# A square with a text and a color that depend on the value. The first `Style`
-# is for the smallest value, the second for the next one, and so on. In the
-# example, 0 is an empty square, 1 is a red X and 2 is an O.
+# Draws a number of the game as a colored square. You write a `Style` for each
+# number that the variable can be, and the number picks one of them.
 #
-# The value must be a `BInt` or an enum. There is no need to write `Count`.
+# In the example, each square of `board` is a `BInt<0, 3>`, so it is 0, 1 or
+# 2. When it is 0 you see an empty square, when it is 1 a red X, and when it
+# is 2 an O.
+#
+# The variable must be a `BInt` or an enum. The first style is for the
+# smallest number, or for the first name of the enum. There is no need to
+# write `Count`.
 #
 #     using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
 #
@@ -144,7 +159,7 @@ cls Circle:
     Int width
     Color color
 
-# Draws a circle. It is always the same, whatever the value is.
+# Draws a circle. It is always the same, and shows no variable of the game.
 #
 #     map to_scene:
 #         Game -> Row<Ring<Circle{radius: 20, width: 4, color: orange}>, Field<"turn">>
@@ -195,10 +210,12 @@ cls<StringLiteral File, Int Width, Int Height> Picture:
 fun<StringLiteral File, Int Width, Int Height> is_drawable(Picture<File, Width, Height> kind):
     return
 
-# Shows an image file that depends on the value. The value replaces the `{}`
-# in the name of the file: in the example, card 7 shows cards/7.png.
+# Draws a variable of the game as an image. What the variable contains
+# replaces the `{}` in the name of the file: in the example, when a card is 7
+# you see cards/7.png.
 #
-# The value can be a number, a text or an enum. For an enum, its name is used.
+# The variable can be a number, a text or an enum. For an enum, its name is
+# used.
 #
 #     map to_scene:
 #         Game -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
@@ -211,7 +228,7 @@ fun<StringLiteral Pattern, Int Width, Int Height> is_drawable(PictureOf<Pattern,
 fun<StringLiteral Pattern, Int Width, Int Height> is_clickable(PictureOf<Pattern, Width, Height> kind):
     return
 
-# ---- parts of the value
+# ---- parts of the game
 
 # Shows one field of a class. It looks as the rule for that field says. To
 # choose another look only here, write a widget after the name.
@@ -253,8 +270,8 @@ fun<Kinds...> is_drawable(Fields<Kinds...> kind):
 
 # ---- showing part of the time, and to one player
 #
-# These widgets call a function that you write. It takes the value that is
-# shown, or the whole game.
+# These widgets call a function that you write. It takes the game, or the part of
+# the game that the rule is about: for `Unit -> ...`, it takes a `Unit`.
 #
 # If players must see different things, add an `Int` as the last argument. It
 # is the number of the player who is looking. It is -1 for somebody who sees
@@ -357,12 +374,12 @@ cls<Function F, Stroke S> Polygon:
 fun<Function F, Stroke S> is_drawable(Polygon<F, S> kind):
     return
 
-# Shows the first widget to the player who owns the value, and the second one
+# Shows the first widget to the player who owns something, and the second one
 # to the others. Without a second widget, the others see nothing. Use it for
 # the cards in a hand.
 #
-# The value must have a field `owner`, with the number of the player, or -1
-# when everyone can see it. `HiddenInformation` has one.
+# What is drawn must have a field `owner`, with the number of the player, or
+# -1 when everyone can see it. `HiddenInformation` has one.
 #
 #     map to_scene:
 #         HiddenInformation<Card> -> OwnerOnly<Field<"value">, Caption<"a card">>
@@ -801,8 +818,8 @@ map button_content -> Drawable:
 # Plays an animation when an action is made. Put it in a `Layers`, over the board.
 #
 # You write a function that returns what to show. It takes the game before the
-# action, and the action. The value that it returns is drawn as its rule says. If
-# it returns a list, all of the values play at the same time. In the example, a
+# action, and the action. What it returns is drawn by the rule for its type. If it
+# returns a list, all of its elements play at the same time. In the example, a
 # shot goes from one unit to another, and then explodes.
 #
 # Pixels are counted from the top left of the `Layers`. The game does not wait for
@@ -841,8 +858,8 @@ cls<Action, Function F> Animation:
 fun<Action, Function F> is_drawable(Animation<Action, F> kind):
     return
 
-# What an `Animation` shows, for what its function returns: the value itself, or
-# each element of a list.
+# What an `Animation` draws: what its function returns or, if that is a list, each
+# of its elements.
 map animated_value:
     for<T> T -> T
     for<T> Vector<T> -> T
@@ -875,8 +892,9 @@ cls<Int Milliseconds, Drawable K> Delayed:
 fun<Int Milliseconds, K> is_drawable(Delayed<Milliseconds, K> kind):
     return
 
-# Moves a widget in a straight line. `Start` and `End` are the names of the
-# fields of the value that hold the two pixels.
+# Moves a widget in a straight line. `Start` and `End` are the names of two
+# fields that hold pixels. In the example, a `Shot` has the fields `start` and
+# `end`, and the arrow goes from one to the other.
 #
 #     map to_scene:
 #         Shot -> Lasts<400, Travels<"start", "end", Picture<"arrow.png", 30, 30>>>
@@ -887,7 +905,8 @@ fun<StringLiteral Start, StringLiteral End, K> is_drawable(Travels<Start, End, K
     return
 
 # Shows a widget that moves up by some pixels, like the points you win. `At`
-# is the name of the field of the value that holds the first pixel.
+# is the name of the field that holds the first pixel. In the example it is
+# the field `end` of a `Shot`.
 #
 #     map to_scene:
 #         Shot -> Lasts<800, Rises<"end", 30, Caption<"Hit!">>>
@@ -898,8 +917,9 @@ fun<StringLiteral At, Int Pixels, K> is_drawable(Rises<At, Pixels, K> kind):
     return
 
 # Moves a widget along any path. A function gives the pixel at each moment. It
-# takes the value and a number that goes from 0 at the start to 1000 at the
-# end. In the example, the circle falls faster and faster.
+# takes what is drawn, here a `Shot`, and a number that goes from 0 at the
+# start to 1000 at the end. In the example, the circle falls faster and
+# faster.
 #
 #     fun falls(Shot shot, Int progress) -> Pixel:
 #         let place = shot.start
@@ -915,7 +935,8 @@ fun<Function F, K> is_drawable(Follows<F, K> kind):
     return
 
 # Draws a circle that grows from nothing to the radius of `C`. `At` is the
-# name of the field of the value that holds the center.
+# name of the field that holds the center. In the example it is the field
+# `end` of a `Shot`.
 #
 #     map to_scene:
 #         Shot -> Lasts<250, Expands<"end", Circle{radius: 20, width: 3, color: orange}>>
@@ -927,8 +948,8 @@ fun<StringLiteral At, Circle C> is_drawable(Expands<At, C> kind):
 
 # ---- defaults
 
-# Returns the widget for a type without a rule: the name of the value for an
-# enum, and all of the fields for a class.
+# Returns the widget for a type without a rule: the name for an enum, and
+# all of the fields for a class.
 fun default_scene(type T) -> type:
     if is_enumeration(T):
         return EnumLabel

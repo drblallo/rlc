@@ -59,7 +59,11 @@ fun is_clickable(Score kind):
 
 **Satisfied by:** [`Button`](#button), [`Cell`](#cell), [`Disc`](#disc), [`Filled`](#filled), [`Framed`](#framed), [`PictureOf`](#pictureof), [`Ring`](#ring).
 
-## Showing one value
+## Showing one variable
+
+Each of these draws one variable of the game. The rule says which one: in
+`Game.turn -> Label<Text{}>`, it is `turn`. In `Field<"turn", Label<Text{}>>`,
+it is `turn` too.
 
 ### Text
 
@@ -70,9 +74,12 @@ cls Text:
     StringLiteral suffix
 ```
 
-What a `Label` writes around the value: `prefix` goes before it, and
-`suffix` after it. With `method`, the label shows what that method of the
-value returns, instead of the value.
+The text of a `Label`. `prefix` is written before the variable, and `suffix`
+after it. In the example, when `turn` is 3 you see "Turn 3 of 10".
+
+With `method`, the label calls that method of the variable and writes what
+it returns. `Text{method: "size"}` on a list writes how many elements it
+has.
 
 **Example:**
 
@@ -87,7 +94,8 @@ map to_scene:
 cls<Text T> Label
 ```
 
-Writes the value as text.
+Writes a variable of the game as text. In the example, you see "Turn 3" and
+under it "2 units".
 
 **Example:**
 
@@ -124,7 +132,8 @@ map to_scene:
 cls EnumLabel
 ```
 
-Writes the name of an enum value, such as "red".
+Writes a variable whose type is an enum, by its name. In the example, when
+`color` is `Color::red` you see "red".
 
 **Example:**
 
@@ -143,8 +152,9 @@ cls Style:
     Color color
 ```
 
-The text and the background color of a `Cell`, for one value. Leave out what
-you do not need: `Style{}` is an empty cell with the usual color.
+A text and a background color. It is one of the drawings that a `Cell` can
+show. Leave out what you do not need: `Style{}` is an empty square with the
+usual color.
 
 **Example:**
 
@@ -158,11 +168,16 @@ using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
 cls<Int Count, Style[Count] Styles> Cell
 ```
 
-A square with a text and a color that depend on the value. The first `Style`
-is for the smallest value, the second for the next one, and so on. In the
-example, 0 is an empty square, 1 is a red X and 2 is an O.
+Draws a number of the game as a colored square. You write a `Style` for each
+number that the variable can be, and the number picks one of them.
 
-The value must be a `BInt` or an enum. There is no need to write `Count`.
+In the example, each square of `board` is a `BInt<0, 3>`, so it is 0, 1 or
+2. When it is 0 you see an empty square, when it is 1 a red X, and when it
+is 2 an O.
+
+The variable must be a `BInt` or an enum. The first style is for the
+smallest number, or for the first name of the enum. There is no need to
+write `Count`.
 
 **Example:**
 
@@ -240,7 +255,7 @@ map to_scene:
 cls<Circle C> Ring
 ```
 
-Draws a circle. It is always the same, whatever the value is.
+Draws a circle. It is always the same, and shows no variable of the game.
 
 **Example:**
 
@@ -315,10 +330,12 @@ map to_scene:
 cls<StringLiteral Pattern, Int Width, Int Height> PictureOf
 ```
 
-Shows an image file that depends on the value. The value replaces the `{}`
-in the name of the file: in the example, card 7 shows cards/7.png.
+Draws a variable of the game as an image. What the variable contains
+replaces the `{}` in the name of the file: in the example, when a card is 7
+you see cards/7.png.
 
-The value can be a number, a text or an enum. For an enum, its name is used.
+The variable can be a number, a text or an enum. For an enum, its name is
+used.
 
 **Example:**
 
@@ -329,7 +346,7 @@ map to_scene:
 
 **Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
-## Parts of the value
+## Parts of the game
 
 ### Field
 
@@ -394,8 +411,8 @@ map to_scene:
 
 ## Showing part of the time, and to one player
 
-These widgets call a function that you write. It takes the value that is
-shown, or the whole game.
+These widgets call a function that you write. It takes the game, or the part of
+the game that the rule is about: for `Unit -> ...`, it takes a `Unit`.
 
 If players must see different things, add an `Int` as the last argument. It
 is the number of the player who is looking. It is -1 for somebody who sees
@@ -547,12 +564,12 @@ cls<Drawable K, Drawable... Otherwise> OwnerOnly:
     Otherwise otherwise...
 ```
 
-Shows the first widget to the player who owns the value, and the second one
+Shows the first widget to the player who owns something, and the second one
 to the others. Without a second widget, the others see nothing. Use it for
 the cards in a hand.
 
-The value must have a field `owner`, with the number of the player, or -1
-when everyone can see it. `HiddenInformation` has one.
+What is drawn must have a field `owner`, with the number of the player, or
+-1 when everyone can see it. `HiddenInformation` has one.
 
 **Example:**
 
@@ -1201,8 +1218,8 @@ cls<Action, Function F> Animation:
 Plays an animation when an action is made. Put it in a `Layers`, over the board.
 
 You write a function that returns what to show. It takes the game before the
-action, and the action. The value that it returns is drawn as its rule says. If
-it returns a list, all of the values play at the same time. In the example, a
+action, and the action. What it returns is drawn by the rule for its type. If it
+returns a list, all of its elements play at the same time. In the example, a
 shot goes from one unit to another, and then explodes.
 
 Pixels are counted from the top left of the `Layers`. The game does not wait for
@@ -1252,8 +1269,8 @@ map animated_value:
     for<T, Int N> BoundedVector<T, N> -> T
 ```
 
-What an `Animation` shows, for what its function returns: the value itself, or
-each element of a list.
+What an `Animation` draws: what its function returns or, if that is a list, each
+of its elements.
 
 ### Lasts
 
@@ -1304,8 +1321,9 @@ cls<StringLiteral Start, StringLiteral End, Drawable K> Travels:
     K child
 ```
 
-Moves a widget in a straight line. `Start` and `End` are the names of the
-fields of the value that hold the two pixels.
+Moves a widget in a straight line. `Start` and `End` are the names of two
+fields that hold pixels. In the example, a `Shot` has the fields `start` and
+`end`, and the arrow goes from one to the other.
 
 **Example:**
 
@@ -1324,7 +1342,8 @@ cls<StringLiteral At, Int Pixels, Drawable K> Rises:
 ```
 
 Shows a widget that moves up by some pixels, like the points you win. `At`
-is the name of the field of the value that holds the first pixel.
+is the name of the field that holds the first pixel. In the example it is
+the field `end` of a `Shot`.
 
 **Example:**
 
@@ -1343,8 +1362,9 @@ cls<Function F, Drawable K> Follows:
 ```
 
 Moves a widget along any path. A function gives the pixel at each moment. It
-takes the value and a number that goes from 0 at the start to 1000 at the
-end. In the example, the circle falls faster and faster.
+takes what is drawn, here a `Shot`, and a number that goes from 0 at the
+start to 1000 at the end. In the example, the circle falls faster and
+faster.
 
 **Example:**
 
@@ -1367,7 +1387,8 @@ cls<StringLiteral At, Circle C> Expands
 ```
 
 Draws a circle that grows from nothing to the radius of `C`. `At` is the
-name of the field of the value that holds the center.
+name of the field that holds the center. In the example it is the field
+`end` of a `Shot`.
 
 **Example:**
 
@@ -1424,5 +1445,5 @@ can show it.
 fun default_scene(type T) -> type
 ```
 
-Returns the widget for a type without a rule: the name of the value for an
-enum, and all of the fields for a class.
+Returns the widget for a type without a rule: the name for an enum, and
+all of the fields for a class.

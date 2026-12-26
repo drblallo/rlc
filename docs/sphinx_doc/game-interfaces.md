@@ -71,8 +71,9 @@ board as a grid.
 
 ### 2. Draw X and O
 
-A `Cell` is a square with a different style for each number. The first style is for
-0, the next for 1, and so on:
+Each number in the board is 0, 1 or 2. A `Cell` draws one number as a square. It has
+a list of styles: the first is drawn when the number is 0, the second when it is 1,
+and the third when it is 2:
 
 <!-- draw tic_marks -->
 ```rl

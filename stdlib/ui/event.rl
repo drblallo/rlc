@@ -42,7 +42,7 @@ fun<G, Language L, Action, Args...> add_clicks(Emitter<G, L> out, OnRightClick<A
 
 # Remembers what you clicked, instead of making an action. The widget gets a
 # border, and a second click forgets it. `Name` is a name that you choose:
-# `Selected` with the same name gives the value to an action.
+# `Selected` with the same name gives its position to an action.
 #
 #     map simulation_events:
 #         for<I> Game.units[I] -> OnClick<Select<"unit">, I>
@@ -138,8 +138,8 @@ fun<G, Language L, Handlers...> add_clicks(Emitter<G, L> out, FirstLegal<Handler
 map events -> Event:
     for<T> T -> Events<>
 
-# What a click does on a part of the game, or on every value of a type. `for<X, Y>`
-# gives names to the positions, which you can pass to the action.
+# What a click does on a part of the game. In the example, a click on
+# `board[2][0]` marks that square: `Y` is 2, `X` is 0, and both go to the action.
 #
 #     map simulation_events:
 #         for<X, Y> Game.board[Y][X] -> OnClick<GameMark, X, Y>
