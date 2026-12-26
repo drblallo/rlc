@@ -2184,7 +2184,9 @@ Parser::functionArguments()
 
 /**
  * templateArguments: "<" parameter ("," parameter)* ">"
- * parameter: ident ident? | ident ("[" int64 "]")+ ident | ident "..."
+ * parameter: ident ident? | ident ("[" int64 "]")+ ident
+ *          | ident "..." ident?
+ * a trait before a pack constrains each of its types, as in Widget... Kinds
  */
 Expected<llvm::SmallVector<mlir::rlc::UncheckedTemplateParameterType, 2>>
 Parser::templateArguments()
@@ -2254,19 +2256,29 @@ Parser::templateArguments()
 		}
 		else
 		{
-			typeRanges.push_back(builder.getUnitAttr());
+			bool isPack = accept<Token::Dot>();
+			if (isPack)
+			{
+				EXPECT(Token::Dot);
+				EXPECT(Token::Dot);
+			}
+			std::string trait;
+			if (isPack and accept<Token::Identifier>())
+			{
+				trait = first;
+				first = lIdent;
+				typeRanges.push_back(firstRange);
+			}
+			else
+				typeRanges.push_back(builder.getUnitAttr());
 			toReturn.push_back(
 					mlir::rlc::UncheckedTemplateParameterType::get(
 							builder.getContext(),
 							first,
-							builder.getStringAttr(""),
-							current == Token::Dot));
-			if (accept<Token::Dot>())
-			{
-				EXPECT(Token::Dot);
-				EXPECT(Token::Dot);
+							builder.getStringAttr(trait),
+							isPack));
+			if (isPack)
 				break;
-			}
 		}
 
 	} while (accept<Token::Comma>());

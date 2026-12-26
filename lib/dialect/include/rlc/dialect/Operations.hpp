@@ -93,6 +93,15 @@ namespace mlir::rlc
 		return op->hasAttr("synthetic");
 	}
 
+	// The first operation of block that is written in the source.
+	inline mlir::Operation* firstWritten(mlir::Block& block)
+	{
+		auto* op = &block.front();
+		while (isSynthetic(op) and op->getNextNode() != nullptr)
+			op = op->getNextNode();
+		return op;
+	}
+
 	struct ActionFrameContent
 	{
 		public:

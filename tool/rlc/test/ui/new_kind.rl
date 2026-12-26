@@ -27,6 +27,9 @@ act play() -> Game:
 cls<Int Max, Int Width> Bar:
     Bool unused
 
+fun<Int Max, Int Width> is_widget(Bar<Max, Width> kind):
+    return
+
 gen bar_body(Python language, Int most, Int width):
     """
     def measure(self, value, ctx):

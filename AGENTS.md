@@ -248,6 +248,26 @@ interface is one file for both backends. With 155 spots plus 3100 candidate
 two-argument actions, a pygame frame takes about 1.3 ms, and 7 ms after a
 move.
 
+## Traits on the parameters of classes
+
+A class drops the traits of its parameters when it is declared, since traits
+are type checked after classes. `RLCDialect::classRequirements` keeps them by
+name. Converting a type that names such a class records it, and `typeCheck`
+writes a `rlc.require` before the operation. These are checked after the
+functions are type checked, after a template is instantiated and by the
+interpreter, but not in branches that `is` may remove
+(`TypeRequirements.cpp`). The type of a class is the same with and without
+the traits, so nothing changes in instantiation and mangling. Methods still
+have the constrained parameter: `OverloadResolver.cpp` takes the argument of
+such a class as proven, or generic code could not call them. The first
+operation of a block can be a `rlc.require`: use `firstWritten`.
+
+The traits of the interfaces are at the top of `ui/scene.rl` and what has
+them at its end. What a rule gives is checked in `check_widget` and
+`check_handler`, since the result of a map cannot have a trait. The first
+argument of `OnClick` has none, because an action depends on the game. The
+tests are `class_traits.rl` and `ui/invalid_events.rl`.
+
 ## Windows
 
 `.github/workflows/windows.yml` builds on a GitHub runner and runs ctest and

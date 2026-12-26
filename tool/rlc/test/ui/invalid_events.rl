@@ -16,6 +16,13 @@
 # RUN: not rlc %t/two.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=TWO
 # RUN: not rlc %t/names.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=NAMES
 # RUN: not rlc %t/no_field.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=NO-FIELD
+# RUN: not rlc %t/kind.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=KIND
+# RUN: not rlc %t/shown.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=SHOWN
+# RUN: not rlc %t/handler.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=HANDLER
+# RUN: not rlc %t/given.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=GIVEN
+# RUN: not rlc %t/argument.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=ARGUMENT
+# RUN: not rlc %t/element.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=ELEMENT
+# RUN: not rlc %t/hover.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=HOVER
 # UNSUPPORTED: interpret
 
 # Mistakes in the events of a scene. The backends read the indices
@@ -41,6 +48,13 @@
 # NAMES: names.rl:6:13: error: fast of GameRun has 2 values, but its Choice has 3 names
 # NO-FIELD: no_field.rl:3:13: error: Game has no field named valuez
 # NAMED: error: use a path capture, as in for<I> Game.units[I], instead of a named Index
+# KIND: kind.rl:3:5: error: Circle is not a Widget, so it cannot be an argument of Column
+# SHOWN: shown.rl:3:13: error: Circle is not a Widget
+# HANDLER: handler.rl:3:5: error: Label<Text{}> is not an EventHandler, so it cannot be an argument of Button
+# GIVEN: given.rl:6:30: error: Unseen is not an EventHandler
+# ARGUMENT: argument.rl:3:5: error: Unseen is not an EventArgument, so it cannot be an argument of OnClick
+# ELEMENT: element.rl:3:5: error: OnClick<GamePick> is not a CollectionItem, so it cannot be an argument of Grid
+# HOVER: hover.rl:3:5: error: GamePick is not a Selection, so it cannot be an argument of OnHover
 
 #--- base.rl
 import ui.inspect
@@ -176,3 +190,41 @@ map to_scene:
     Game -> Field<"values", Grid<3, X, Item>>
 map events:
     Item -> OnClick<GamePick, Add<Constant<2>, Y>>
+
+#--- kind.rl
+import base
+map to_scene:
+    Game -> Column<Item, Circle>
+
+#--- shown.rl
+import base
+map to_scene:
+    Game -> Circle
+
+#--- handler.rl
+import base
+map to_scene:
+    Game -> Button<"a", Item>
+
+#--- given.rl
+import base
+map to_scene:
+    Game -> Field<"values", Grid<3>>
+    Game.values[Int] -> Button<"value">
+map simulation_events:
+    for<X> Game.values[X] -> Unseen
+
+#--- argument.rl
+import base
+map to_scene:
+    Game -> Button<"a", OnClick<GamePick, Unseen>>
+
+#--- element.rl
+import base
+map to_scene:
+    Game -> Field<"values", Grid<3, OnClick<GamePick>>>
+
+#--- hover.rl
+import base
+map to_scene:
+    Game -> WithEvents<Item, OnHover<GamePick, Constant<1>>>

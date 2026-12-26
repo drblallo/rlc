@@ -61,6 +61,8 @@ namespace
 		mlir::DenseMap<mlir::Type, mlir::rlc::ClassDeclaration> typeToClass;
 		mlir::DenseMap<mlir::Type, mlir::rlc::EnumDeclarationOp> typeToEnum;
 		mlir::DenseMap<llvm::StringRef, mlir::Type> nameToType;
+		// the type of self has the traits of the template parameters, which the
+		// type of the class does not have
 		llvm::SmallVector<mlir::rlc::FunctionOp, 2> funs;
 		for (auto fun : op.getOps<mlir::rlc::FunctionOp>())
 			if (fun.getIsMemberFunction())
@@ -81,7 +83,10 @@ namespace
 		for (auto fun : funs)
 		{
 			auto selfType = fun.getArgumentTypes()[0];
-			auto decl = typeToClass[selfType];
+			auto decl = typeToClass.lookup(selfType);
+			if (auto cls = mlir::dyn_cast<mlir::rlc::ClassType>(selfType);
+					not decl and cls)
+				decl = typeToClass.lookup(nameToType.lookup(cls.getName()));
 			if (typeToEnum.contains(selfType))
 			{
 				auto casted = typeToEnum[selfType];
@@ -164,7 +169,7 @@ namespace mlir::rlc
 							fun and op.hasAttr("map_row"))
 					{
 						auto result = mlir::cast<ReturnTypeStatement>(
-								fun.getBody().front().front());
+								firstWritten(fun.getBody().front()));
 						end = result.getShugarizedType().getLocation().getEnd();
 					}
 					if (next == nullptr or not areConsecutive(end, next->getLoc()))

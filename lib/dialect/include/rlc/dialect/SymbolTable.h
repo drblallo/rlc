@@ -130,6 +130,11 @@ namespace mlir::rlc
 	bool emitErrorIfDeferred(mlir::Operation* user, llvm::StringRef name);
 	TypeTable makeTypeTable(mlir::ModuleOp);
 
+	// The written types whose class constrains its template parameters, and
+	// where each was written.
+	using PendingRequirements =
+			llvm::SmallVector<std::pair<mlir::Location, mlir::Type>, 2>;
+
 	class RLCTypeConverter
 	{
 		public:
@@ -176,6 +181,13 @@ namespace mlir::rlc
 		// scopes created afterwards inherit the setting.
 		void setDeferCompileTimeCalls(bool defer) { deferCompileTimeCalls = defer; }
 
+		// The types with requirements converted so far by this converter and by
+		// those of its inner scopes, for emitRequirements.
+		PendingRequirements& getPendingRequirements()
+		{
+			return *pendingRequirements;
+		}
+
 		private:
 		TypeTable types;
 		mlir::TypeConverter converter;
@@ -188,6 +200,7 @@ namespace mlir::rlc
 		// the converters of its inner scopes, null when the evaluation failed. It
 		// makes each call evaluated, and its errors reported, only once.
 		std::shared_ptr<llvm::DenseMap<mlir::Type, mlir::Type>> evaluatedCalls;
+		std::shared_ptr<PendingRequirements> pendingRequirements;
 	};
 
 	class ModuleBuilder

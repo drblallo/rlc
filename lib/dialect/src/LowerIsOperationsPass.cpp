@@ -15,6 +15,7 @@ limitations under the License.
 */
 #include "llvm/ADT/TypeSwitch.h"
 #include "mlir/IR/BuiltinDialect.h"
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/CompileTimeEvaluator.hpp"
 #include "rlc/dialect/Operations.hpp"
 #include "rlc/dialect/Passes.hpp"
@@ -119,8 +120,23 @@ namespace mlir::rlc
 		void runOnOperation() override
 		{
 			mlir::rlc::ModuleBuilder builder(getOperation());
+			bool failed = false;
 			for (auto* op : mlir::rlc::nonCompileTimeOperations(getOperation()))
+			{
 				lowerIsOperations(op, builder.getSymbolTable());
+				// the branches never taken by a template are not known yet
+				if (auto fun = mlir::dyn_cast<mlir::rlc::FunctionOp>(op);
+						fun and fun.isTemplate().succeeded())
+					continue;
+				failed |= checkAndEraseRequirements(
+											getOperation(),
+											op,
+											builder.getSymbolTable(),
+											/*skipBranches=*/false)
+											.failed();
+			}
+			if (failed)
+				signalPassFailure();
 		}
 	};
 }	 // namespace mlir::rlc

@@ -345,6 +345,9 @@ import ui.javascript_classes
 cls<Int Max, Int Width> Bar:
     Bool unused
 
+fun<Int Max, Int Width> is_widget(Bar<Max, Width> kind):
+    return
+
 gen bar_body(Python language, Int most, Int width):
     """
     def measure(self, value, ctx):
@@ -381,6 +384,8 @@ map to_scene:
     Game -> Field<"health", Bar<10, 100>>
 ```
 
+* `is_widget` lets you put the bar inside `Column`, `Field` and the other widgets.
+  It does nothing else.
 * `measure` returns the size of the widget, or `None` (`null` in JavaScript) to show
   nothing.
 * `draw` draws the value inside `self.rect`. `ctx.theme` has the colors and sizes,

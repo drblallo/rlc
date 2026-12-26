@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/OverloadResolver.hpp"
 
 #include "TemplateArguments.hpp"
@@ -62,16 +63,16 @@ mlir::LogicalResult mlir::rlc::OverloadResolver::deduceSubstitutions(
 	if (auto templateParameter =
 					mlir::dyn_cast<mlir::rlc::TemplateParameterType>(calleeArgument))
 	{
+		// known already, with its trait
+		if (auto iter = substitutions.find(templateParameter);
+				iter != substitutions.end())
+			return mlir::success(iter->second == callSiteArgument);
+
 		if (templateParameter.getTrait() != nullptr and
 				templateParameter.getTrait()
 						.typeRespectsTrait(callPoint, callSiteArgument, *symbolTable)
 						.failed())
 			return mlir::failure();
-
-		if (auto iter = substitutions.find(templateParameter);
-				iter != substitutions.end())
-			if (iter->second != callSiteArgument)
-				return mlir::failure();
 
 		substitutions[templateParameter] = callSiteArgument;
 		return mlir::success();
@@ -90,10 +91,26 @@ mlir::LogicalResult mlir::rlc::OverloadResolver::deduceSubstitutions(
 		if (!bindTemplateArguments(
 						parameters, pair.second.getExplicitTemplateParameters(), bindings))
 			return mlir::failure();
-		for (auto [callee, callsite] : llvm::zip(parameters, bindings))
+		for (auto [index, callee, callsite] :
+				 llvm::enumerate(parameters, bindings))
+		{
+			// Writing the class already assumed that its arguments implement the
+			// traits it asks for, even where that is not known yet, as with the
+			// K of fun<K> f(Framed<K> x).
+			auto parameter =
+					mlir::dyn_cast<mlir::rlc::TemplateParameterType>(callee);
+			if (parameter and parameter.getTrait() and
+					mlir::rlc::classRequires(pair.second, index, parameter.getTrait()))
+			{
+				auto [iter, inserted] = substitutions.try_emplace(parameter, callsite);
+				if (not inserted and iter->second != callsite)
+					return mlir::failure();
+				continue;
+			}
 			if (deduceSubstitutions(callPoint, substitutions, callee, callsite)
 							.failed())
 				return mlir::failure();
+		}
 
 		// The concrete members of a pack need not have the same indices as
 		// their patterns. All deductions came from the explicit arguments.

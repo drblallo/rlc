@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/SymbolTable.h"
 
 #include <set>
@@ -475,6 +476,7 @@ static void registerConversions(
 		mlir::ModuleOp& module,
 		bool& deferCompileTimeCalls,
 		llvm::DenseMap<mlir::Type, mlir::Type>& evaluatedCalls,
+		mlir::rlc::PendingRequirements& pendingRequirements,
 		bool deshugarizeAliases = true)
 {
 	converter.addConversion(
@@ -692,6 +694,11 @@ static void registerConversions(
 				{
 					return std::nullopt;
 				}
+				// the conversion that keeps aliases is only for printing
+				if (deshugarizeAliases and
+						not use.getExplicitTemplateParameters().empty() and
+						mlir::rlc::hasRequirements(maybeType))
+					pendingRequirements.emplace_back(errorPoint, maybeType);
 
 				if (auto casted =
 								mlir::dyn_cast<mlir::rlc::IntegerLiteralType>(use.getSize()))
@@ -841,7 +848,11 @@ static void registerConversions(
 				{
 					if (auto trait = mlir::dyn_cast<mlir::rlc::TraitMetaType>(maybeType))
 						return mlir::rlc::TemplateParameterType::get(
-								t.getContext(), t.getName(), trait, mlir::Type());
+								t.getContext(),
+								t.getName(),
+								trait,
+								mlir::Type(),
+								t.getIsPack());
 
 					// a type in place of a trait declares a parameter that receives a
 					// value of that type
@@ -875,7 +886,8 @@ mlir::rlc::RLCTypeConverter::RLCTypeConverter(mlir::ModuleOp op)
 		: types(makeTypeTable(op)),
 			loc(op.getLoc()),
 			module(op),
-			evaluatedCalls(std::make_shared<llvm::DenseMap<mlir::Type, mlir::Type>>())
+			evaluatedCalls(std::make_shared<llvm::DenseMap<mlir::Type, mlir::Type>>()),
+			pendingRequirements(std::make_shared<PendingRequirements>())
 {
 	registerConversions(
 			converter,
@@ -884,7 +896,8 @@ mlir::rlc::RLCTypeConverter::RLCTypeConverter(mlir::ModuleOp op)
 			unknownNames,
 			module,
 			deferCompileTimeCalls,
-			*evaluatedCalls);
+			*evaluatedCalls,
+			*pendingRequirements);
 	registerConversions(
 			shugarizedConverter,
 			types,
@@ -893,6 +906,7 @@ mlir::rlc::RLCTypeConverter::RLCTypeConverter(mlir::ModuleOp op)
 			module,
 			deferCompileTimeCalls,
 			*evaluatedCalls,
+			*pendingRequirements,
 			false);
 }
 
@@ -903,7 +917,8 @@ mlir::rlc::RLCTypeConverter::RLCTypeConverter(
 			unknownNames(parentScopeConverter->unknownNames),
 			module(parentScopeConverter->module),
 			deferCompileTimeCalls(parentScopeConverter->deferCompileTimeCalls),
-			evaluatedCalls(parentScopeConverter->evaluatedCalls)
+			evaluatedCalls(parentScopeConverter->evaluatedCalls),
+			pendingRequirements(parentScopeConverter->pendingRequirements)
 {
 	registerConversions(
 			converter,
@@ -912,7 +927,8 @@ mlir::rlc::RLCTypeConverter::RLCTypeConverter(
 			unknownNames,
 			module,
 			deferCompileTimeCalls,
-			*evaluatedCalls);
+			*evaluatedCalls,
+			*pendingRequirements);
 	registerConversions(
 			shugarizedConverter,
 			types,
@@ -921,6 +937,7 @@ mlir::rlc::RLCTypeConverter::RLCTypeConverter(
 			module,
 			deferCompileTimeCalls,
 			*evaluatedCalls,
+			*pendingRequirements,
 			false);
 }
 

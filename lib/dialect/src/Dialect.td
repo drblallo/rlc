@@ -41,6 +41,28 @@ def RLC_Dialect : Dialect {
 	// hold values, as Turn in using Turn = Label<Text{...}>. Mangled names, and
 	// so wrappers, use them in place of the long names the values make.
 	llvm::DenseMap<mlir::Type, std::string> valueTypeNames;
+
+	// What a template class asks of its arguments, as cls<Widget K> Framed
+	// asks that K implements Widget. It is kept out of the type of the class,
+	// so that a type is the same whether or not it is constrained.
+	struct ClassRequirements
+	{
+		struct Requirement
+		{
+			mlir::Type type;
+			// null when what is asked is that the requirements of type hold, as
+			// for a field that has a constrained class
+			mlir::StringAttr trait;
+		};
+		llvm::SmallVector<mlir::Type, 2> parameters;
+		llvm::SmallVector<Requirement, 2> required;
+	};
+	llvm::StringMap<ClassRequirements> classRequirements;
+	// The types whose requirements hold. Functions are only added, so a type
+	// that is here stays here.
+	llvm::DenseSet<mlir::Type> satisfiedRequirements;
+	// The types already reported because their requirements do not hold.
+	llvm::DenseSet<mlir::Type> reportedRequirements;
   }];
 }
 #endif

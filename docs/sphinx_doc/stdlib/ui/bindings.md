@@ -311,6 +311,13 @@ fun<G, Handlers...> resolve_event(
 Button 0 is the mouse without a button.
 
 ```rlc
+fun<G, K> check_widget(UIScope<G> scope, K kind)
+```
+
+Reports a rule that shows something with a kind that is not a Widget. The
+traits of the kinds only check their arguments.
+
+```rlc
 fun<G, V, T> enter_simulation(UIScope<G> scope, V path, T value)
 fun<G, V> leave_simulation(UIScope<G> scope, V value)
 fun<G, E> append_events(UIScope<G> scope, E handlers, Vector<ResolvedClick> clicks)
@@ -379,15 +386,6 @@ trait<T> PathPosition:
 
 The position of a PathIndex a simulation_events rule captured.
 
-## UISelect
-
-```rlc
-trait<T> UISelect:
-    fun selection_name(T select) -> StringLiteral
-```
-
-**Satisfied by:** [`Select`](../ui/scene.md#select).
-
 ## Functions
 
 ```rlc
@@ -440,7 +438,6 @@ Whether A is an action of G, or one of several.
 
 ```rlc
 fun<Int N> path_position(PathIndex<Int, N> index) -> Int
-fun<StringLiteral Name> selection_name(Select<Name> select) -> StringLiteral
 ```
 
 ```rlc
@@ -523,7 +520,6 @@ The names of the values of an argument, from the smallest, or none when
 its type has no list of values.
 
 ```rlc
-fun choose_names(Values choice, Vector<String> names)
 fun<Int Count, StringLiteral[Count] Names> choose_names(
     Choice<Count, Names> choice,
     Vector<String> names
@@ -606,3 +602,9 @@ fun paths_type(type C) -> type
 fun pending_events(type V, type P) -> type
 fun child_events(type K, type P) -> type
 ```
+
+```rlc
+fun<E> check_handler(E handler, StringLiteral location)
+```
+
+Reports a rule of events or simulation_events that gives something else.

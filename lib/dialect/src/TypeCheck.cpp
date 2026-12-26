@@ -21,6 +21,8 @@ limitations under the License.
 #include "llvm/ADT/StringSet.h"
 #include "mlir/IR/BuiltinDialect.h"
 #include "mlir/Pass/Pass.h"
+#include "rlc/dialect/Dialect.h"
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/CompileTimeEvaluator.hpp"
 #include "rlc/dialect/FunctionTypeChecker.hpp"
 #include "rlc/dialect/IRBuilder.hpp"
@@ -288,7 +290,9 @@ static mlir::LogicalResult declareActionEntities(mlir::ModuleOp op)
 }
 
 static mlir::LogicalResult deduceClassBody(
-		mlir::ModuleOp op, mlir::rlc::ClassDeclaration decl)
+		mlir::ModuleOp op,
+		mlir::rlc::ClassDeclaration decl,
+		const llvm::StringSet<>& traitNames)
 {
 	mlir::rlc::ModuleBuilder builder(op);
 	mlir::IRRewriter& rewriter = builder.getRewriter();
@@ -302,6 +306,7 @@ static mlir::LogicalResult deduceClassBody(
 	llvm::SmallVector<mlir::rlc::ClassFieldAttr> newFields;
 
 	llvm::SmallVector<mlir::Type, 2> checkedTemplateParameters;
+	mlir::rlc::RLCDialect::ClassRequirements requirements;
 
 	auto scopedConverter = mlir::rlc::RLCTypeConverter(&builder.getConverter());
 	scopedConverter.setErrorLocation(decl.getLoc());
@@ -310,7 +315,23 @@ static mlir::LogicalResult deduceClassBody(
 		auto unchecked = mlir::cast<mlir::rlc::UncheckedTemplateParameterType>(
 				mlir::cast<mlir::TypeAttr>(parameter).getValue());
 
+		// Traits are not known yet, since their functions mention classes. Only
+		// the name is kept, for when what the class asks can be checked.
+		mlir::StringAttr trait;
+		if (not unchecked.getValueType() and
+				traitNames.contains(unchecked.getTrait().getValue()))
+		{
+			trait = unchecked.getTrait();
+			unchecked = mlir::rlc::UncheckedTemplateParameterType::get(
+					op.getContext(),
+					unchecked.getName(),
+					rewriter.getStringAttr(""),
+					unchecked.getIsPack());
+		}
+
 		auto checkedParameterType = scopedConverter.convertType(unchecked);
+		if (trait)
+			requirements.required.push_back({ checkedParameterType, trait });
 		if (not checkedParameterType)
 		{
 			return mlir::rlc::logError(op, "While analyzing class declaration, could not understand the semantics of " + mlir::rlc::prettyType(unchecked)) ;
@@ -391,6 +412,20 @@ static mlir::LogicalResult deduceClassBody(
 	decl.setTemplateParametersAttr(
 			rewriter.getTypeArrayAttr(checkedTemplateParameters));
 
+	// what the fields ask of the parameters of this class is asked by it too
+	auto& pending = scopedConverter.getPendingRequirements();
+	for (auto [location, type] : pending)
+		if (not mlir::rlc::canCheckRequirements(type))
+			requirements.required.push_back({ type, nullptr });
+	mlir::rlc::emitRequirements(rewriter, pending, /*onlyConcrete=*/true);
+	if (not requirements.required.empty())
+	{
+		requirements.parameters = checkedTemplateParameters;
+		op.getContext()
+				->getLoadedDialect<mlir::rlc::RLCDialect>()
+				->classRequirements[decl.getName()] = std::move(requirements);
+	}
+
 	return mlir::success();
 }
 
@@ -428,7 +463,14 @@ static mlir::LogicalResult resolveOrDeferAlias(
 		return mlir::success();
 	}
 	alias->removeAttr(mlir::rlc::deferredTypeNamesAttr);
-	return alias.typeCheck(builder);
+	mlir::OpBuilder assumptions(alias);
+	if (alias.typeCheck(builder).failed())
+		return mlir::failure();
+	mlir::rlc::emitRequirements(
+			assumptions,
+			builder.getConverter().getPendingRequirements(),
+			/*onlyConcrete=*/true);
+	return mlir::success();
 }
 
 static mlir::LogicalResult deduceEntitiesBodies(mlir::ModuleOp op)
@@ -437,11 +479,17 @@ static mlir::LogicalResult deduceEntitiesBodies(mlir::ModuleOp op)
 	if (getClassDeclarationSortedByDependencies(op, decls).failed())
 		return mlir::failure();
 
+	llvm::StringSet<> traitNames;
+	for (auto trait : op.getOps<mlir::rlc::UncheckedTraitDefinition>())
+		traitNames.insert(trait.getName());
+	for (auto trait : op.getOps<mlir::rlc::TraitDefinition>())
+		traitNames.insert(trait.getMetaType().getName());
+
 	for (auto& decl : decls)
 	{
 		if (auto casted = mlir::dyn_cast<mlir::rlc::ClassDeclaration>(decl))
 		{
-			if (deduceClassBody(op, casted).failed())
+			if (deduceClassBody(op, casted, traitNames).failed())
 				return mlir::failure();
 		}
 		else if (auto casted = mlir::dyn_cast<mlir::rlc::TypeAliasOp>(decl))
@@ -527,6 +575,12 @@ static mlir::LogicalResult resolveSignatures(
 		if (fun.typeCheckFunctionDeclaration(rewriter, converter).succeeded())
 		{
 			fun->removeAttr(mlir::rlc::deferredTypeNamesAttr);
+			// those of a template are checked in each of its instances
+			mlir::OpBuilder assumptions(fun);
+			if (not fun.isDeclaration())
+				assumptions.setInsertionPointToStart(&fun.getBody().front());
+			mlir::rlc::emitRequirements(
+					assumptions, converter.getPendingRequirements(), fun.isDeclaration());
 			continue;
 		}
 		if (unknownNames.empty())
@@ -739,6 +793,16 @@ static mlir::LogicalResult deduceOperationTypes(mlir::ModuleOp op)
 			return mlir::failure();
 	}
 	return mlir::success();
+}
+
+// Checks what the classes written so far ask of their arguments, now that
+// every function is known. What is in the branches of functions waits until
+// those never taken are removed.
+static mlir::LogicalResult checkTypeRequirements(mlir::ModuleOp op)
+{
+	mlir::rlc::ModuleBuilder builder(op);
+	return mlir::rlc::checkAndEraseRequirements(
+			op, op, builder.getSymbolTable(), /*skipBranches=*/true);
 }
 
 static mlir::LogicalResult deduceTraitTypes(mlir::ModuleOp op)
@@ -1390,6 +1454,8 @@ static mlir::LogicalResult typeCheckCompileTimeFunctions(
 	{
 		if (resolveTypePatterns(builder, fun, deferUnknownTypeNames).failed())
 			return mlir::failure();
+		// a pattern matches types that exist already
+		builder.getConverter().getPendingRequirements().clear();
 		if (fun->hasAttr(mlir::rlc::deferredTypeNamesAttr))
 			continue;
 		if (resolveCompileTimeSignature(builder, fun).failed())
@@ -1802,6 +1868,7 @@ namespace mlir::rlc
 				checkSignaturesHaveNoDependentCalls,
 				deduceRemainingGlobalTypes,
 				deduceOperationTypes,
+				checkTypeRequirements,
 				deduceEnumFieldTypes,
 				checkGlobalInitializationCycles,
 				checkNoUnevaluatedCompileTimeCalls,

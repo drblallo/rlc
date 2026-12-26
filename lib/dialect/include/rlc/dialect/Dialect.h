@@ -1,6 +1,8 @@
 #pragma once
 
 #include "mlir/Dialect/LLVMIR/LLVMDialect.h"
+#include "llvm/ADT/DenseSet.h"
+#include "llvm/ADT/StringMap.h"
 #include "mlir/IR/Dialect.h"
 #include "rlc/dialect/Dialect.inc"
 

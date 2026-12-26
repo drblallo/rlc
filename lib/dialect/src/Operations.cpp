@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/Operations.hpp"
 
 #include <limits>
@@ -3293,9 +3294,36 @@ mlir::LogicalResult mlir::rlc::typeCheck(
 		return mlir::failure();
 	}
 
+	// op may be replaced, but what comes before it stays
+	auto *block = op.getBlock();
+	auto *previous = block == nullptr ? nullptr : op.getPrevNode();
 	builder.getRewriter().setInsertionPoint(&op);
 	if (mlir::cast<mlir::rlc::TypeCheckable>(op).typeCheck(builder).failed())
 		return mlir::failure();
+
+	auto &pending = builder.getConverter().getPendingRequirements();
+	// the marker must stay the first operation of its action
+	if (pending.empty() or block == nullptr or
+			mlir::isa<mlir::rlc::UnderTypeCheckMarker>(op))
+		return mlir::success();
+	// Regions with an expression, such as the condition of an if, only hold what
+	// computes it. The assumption goes before the statement they belong to.
+	while (not block->empty())
+	{
+		auto yield = mlir::dyn_cast<mlir::rlc::Yield>(block->back());
+		if (not yield or yield.getNumOperands() == 0)
+			break;
+		auto *parent = block->getParentOp();
+		previous = parent->getPrevNode();
+		block = parent->getBlock();
+	}
+	mlir::OpBuilder assumptions(builder.getRewriter().getContext());
+	if (previous == nullptr)
+		assumptions.setInsertionPointToStart(block);
+	else
+		assumptions.setInsertionPointAfter(previous);
+	emitRequirements(
+			assumptions, pending, mlir::isa<mlir::ModuleOp>(block->getParentOp()));
 
 	return mlir::LogicalResult::success();
 }
@@ -4165,6 +4193,12 @@ mlir::rlc::CompileTimeFunctionOp::getShugarizedTypes()
 		if (parameter.getShugarizedType() != nullptr)
 			toReturn.push_back(parameter.getShugarizedType());
 	return toReturn;
+}
+
+mlir::LogicalResult mlir::rlc::RequireOp::typeCheck(
+		mlir::rlc::ModuleBuilder &builder)
+{
+	return mlir::success();
 }
 
 mlir::LogicalResult mlir::rlc::StaticPrintOp::typeCheck(

@@ -57,6 +57,9 @@ fun negate(Int x) -> Int:
 fun opposite(Int x) -> Int:
   return -x
 
+fun<T, Int size> is_stack(Pile<T, size> pile):
+  return
+
 fun<T, Int size> count(Pile<T, size> pile) -> Int:
   return pile.count
 
@@ -107,6 +110,7 @@ CHECK: fun first() -> Int {
 CHECK-NEXT: self.count > 0
 CHECK-NEXT: }
 CHECK-NOT: _hidden
+CHECK-NOT: is_stack
 CHECK: ### Functions on Pile
 CHECK: fun<T, Int size> count(Pile<T, size> pile) -> Int
 CHECK: ## play

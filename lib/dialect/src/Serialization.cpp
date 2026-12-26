@@ -19,6 +19,7 @@ limitations under the License.
 #include "mlir/IR/BuiltinTypes.h"
 #include "mlir/IR/IRMapping.h"
 #include "mlir/IR/OpDefinition.h"
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/ActionLiveness.hpp"
 #include "rlc/dialect/Dialect.h"
 #include "rlc/dialect/Interfaces.hpp"
@@ -127,21 +128,26 @@ namespace
 	void serializeTypeDecl(
 			mlir::Type type,
 			llvm::raw_ostream& OS,
-			mlir::rlc::SerializationContext& ctx)
+			mlir::rlc::SerializationContext& ctx,
+			// a class keeps the traits of its parameters out of their types
+			llvm::StringRef trait = "")
 	{
 		if (auto casted = dyn_cast<mlir::rlc::TemplateParameterType>(type))
 		{
+			if (casted.getTrait() != nullptr)
+				trait = casted.getTrait().getName();
+			if (not trait.empty())
+			{
+				OS << trait << (casted.getIsPack() ? "... " : " ");
+				serializeType(type, OS, ctx);
+				return;
+			}
 			if (casted.isValueParameter())
 			{
 				if (mlir::isa<mlir::FunctionType>(casted.getValueType()))
 					OS << "Function";
 				else
 					serializeType(casted.getValueType(), OS, ctx);
-				OS << " ";
-			}
-			if (casted.getTrait() != nullptr)
-			{
-				serializeType(casted.getTrait(), OS, ctx);
 				OS << " ";
 			}
 		}
@@ -682,18 +688,11 @@ void mlir::rlc::ClassDeclaration::serialize(
 	if (not type.getExplicitTemplateParameters().empty())
 	{
 		OS << "<";
-		for (auto parameter : llvm::drop_end(type.getExplicitTemplateParameters()))
-		{
-			serializeTypeDecl(
-					mlir::cast<mlir::rlc::RLCSerializable>(parameter), OS, ctx);
-			OS << ", ";
-		}
-		serializeTypeDecl(
-				mlir::cast<mlir::rlc::RLCSerializable>(
-						type.getExplicitTemplateParameters().back()),
-				OS,
-				ctx);
-
+		llvm::interleaveComma(
+				type.getExplicitTemplateParameters(), OS, [&](mlir::Type parameter) {
+					serializeTypeDecl(
+							parameter, OS, ctx, requiredTrait(type, parameter));
+				});
 		OS << ">";
 	}
 
@@ -1160,7 +1159,7 @@ void mlir::rlc::IfStatement::serialize(
 	if (auto castedParent =
 					mlir::dyn_cast<mlir::rlc::IfStatement>(getOperation()->getParentOp());
 			not castedParent or
-			&castedParent.getElseBranch().front().front() != getOperation())
+			firstWritten(castedParent.getElseBranch().front()) != getOperation())
 		ctx.indent(OS);
 	OS << "if ";
 	auto terminator = mlir::cast<mlir::rlc::Yield>(getCondition().front().back());
@@ -1177,7 +1176,7 @@ void mlir::rlc::IfStatement::serialize(
 		return;
 	ctx.indent(OS);
 	{
-		if (mlir::isa<mlir::rlc::IfStatement>(getElseBranch().front().front()))
+		if (mlir::isa<mlir::rlc::IfStatement>(firstWritten(getElseBranch().front())))
 		{
 			OS << "else ";
 			serializeBlock(getElseBranch().front(), OS, ctx, true);
@@ -1708,7 +1707,7 @@ void mlir::rlc::CompileTimeFunctionOp::serialize(
 			OS << ", ";
 		}
 		OS << " -> ";
-		auto result = mlir::cast<ReturnTypeStatement>(getBody().front().front());
+		auto result = mlir::cast<ReturnTypeStatement>(firstWritten(getBody().front()));
 		serializeType(result.getShugarizedType().getDisplayType(), OS, ctx);
 		serializeCommentOrNewLine(getOperation(), OS);
 		return;

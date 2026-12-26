@@ -346,6 +346,15 @@ class Source
 		return out;
 	}
 
+	// Whether a function has no comment and does nothing. It is only there to
+	// give a trait to a type, and the page lists the traits of each type.
+	bool isMarker(size_t line) const
+	{
+		size_t first = line + signature(line).size();
+		return commentAbove(line).empty() and first + 1 == endOf(line) and
+					 lines[first].trim() == "return";
+	}
+
 	// The header of a class and its public fields. A class without fields has
 	// a field named unused, which is not shown either.
 	std::vector<std::string> fields(size_t line) const
@@ -447,7 +456,8 @@ static bool readDeclaration(
 		return false;
 	else if (auto function = mlir::dyn_cast<FunctionOp>(op))
 	{
-		if (not function.isInternal())
+		if (not function.isInternal() and
+				not source.isMarker(source.startOf(function)))
 			add(Kind::function, function.getUnmangledName());
 	}
 	else if (auto function = mlir::dyn_cast<CompileTimeFunctionOp>(op))

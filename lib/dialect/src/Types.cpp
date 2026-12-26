@@ -886,6 +886,11 @@ mlir::LogicalResult mlir::rlc::TraitMetaType::typeRespectsTrait(
 		mlir::Type type,
 		mlir::rlc::SymbolTable<mlir::Value> &table)
 {
+	// a pack respects a trait when each of its types does
+	if (auto pack = mlir::dyn_cast<mlir::rlc::TypePackType>(type))
+		return mlir::success(llvm::all_of(pack.getElements(), [&](mlir::Type element) {
+			return typeRespectsTrait(callPoint, element, table).succeeded();
+		}));
 	for (size_t i : ::rlc::irange(getRequestedFunctionTypes().size()))
 	{
 		if (typeRespectsTraitFunctionDeclaration(callPoint, type, table, i)

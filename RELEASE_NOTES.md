@@ -36,6 +36,20 @@ Other changes that can be noticed:
 * In `python`, calling an empty `PyObject`, or passing one to a call, returns
   false. Literals can be converted, and functions called without arguments.
 
+## Traits on the parameters of classes
+
+A class can ask a trait of its template arguments, as in
+`cls<Widget... Kinds> Column`. A wrong argument is an error where it is
+written. See [the language reference](docs/sphinx_doc/language-reference.md).
+
+The widgets of interfaces use this. A widget of your own needs two more lines
+to go inside the others:
+
+```rlc
+fun is_widget(HealthBar kind):
+    return
+```
+
 ## Arithmetic compatibility
 
 Multiplication, division and remainder now group from left to right at the

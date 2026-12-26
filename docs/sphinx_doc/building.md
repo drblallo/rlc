@@ -106,6 +106,7 @@ The `stdlibdoc_is_up_to_date` test fails when a page differs from its module. Th
 - The first comment of a file describes the module if an empty line or an import follows it. License headers are left out.
 - `# ---- colors` starts a section of the page. A comment right below it introduces the section.
 - Names that start with an underscore are private and are left out, and so is a field named `unused`.
+- A function without a comment whose body is only `return` is left out. It gives a trait to a type, and the page lists the traits of each type.
 - Functions without a comment are shown together. A function without a comment that follows one with the same name shares its description.
 - Functions that follow each other and have the same comment, as operators do, are shown once with it.
 - Functions whose first parameter is a type of the module are shown with that type.

@@ -226,7 +226,7 @@ fun<G, T> resolve_argument(UIScope<G> scope, StringLiteral action, T arg, Bindin
     if arg is UIExpression<G>:
         append_term(scope, action, arg, expr)
     else:
-        error_at(scope.event_location, "expected Index, Constant, Add, Get, Selected or Call in UI event")
+        error_at(scope.event_location, s(type_name(T)) + " is not an EventArgument"s)
 
 fun<G, StringLiteral Name> append_term(UIScope<G> scope, StringLiteral action, Index<Name> arg, BindingExpression expr):
     let term : BindingTerm
@@ -315,12 +315,6 @@ fun<G, I, StringLiteral Name> append_term(UIScope<G> scope, StringLiteral action
     else:
         error_at(scope.event_location, "Get requires an Index binding or a path capture")
 
-trait<T> UISelect:
-    fun selection_name(T select) -> StringLiteral
-
-fun<StringLiteral Name> selection_name(Select<Name> select) -> StringLiteral:
-    return Name
-
 # the values of an enum argument, which is given by its index
 fun<T> enum_bounds(T value) -> ArgumentBounds:
     let bounds : ArgumentBounds
@@ -406,7 +400,7 @@ fun<G, A> click_with(UIScope<G> scope, A action, Vector<BindingExpression> argum
     click.name = type_name(A)
     click.arguments = arguments
     let count = arguments.size()
-    if action is UISelect:
+    if action is Selection:
         if count != 1:
             error_at(scope.event_location, "Select expects one argument, the value to select")
         click.select = true
@@ -668,7 +662,7 @@ fun<G, E> collect_events(UIScope<G> scope, E handler, Vector<ResolvedClick> out)
     if handler is UIEvent<G>:
         resolve_event(scope, handler, out)
     else:
-        error_at(scope.event_location, "unknown UI event")
+        error_at(scope.event_location, s(type_name(E)) + " is not an EventHandler"s)
 
 fun<G, A, Args...> resolve_event(UIScope<G> scope, OnClick<A, Args...> handler, Vector<ResolvedClick> out):
     let action : A
@@ -681,8 +675,6 @@ fun<G, A, Args...> resolve_event(UIScope<G> scope, OnRightClick<A, Args...> hand
 # button 0 is the mouse without a button
 fun<G, A, Args...> resolve_event(UIScope<G> scope, OnHover<A, Args...> handler, Vector<ResolvedClick> out):
     let action : A
-    if !(action is UISelect):
-        error_at(scope.event_location, "OnHover only takes a Select, not "s + s(type_name(A)))
     out.append(resolve_click(scope, action, handler, 0))
 
 fun<G, Handlers...> resolve_event(UIScope<G> scope, Events<Handlers...> group, Vector<ResolvedClick> out):
@@ -734,8 +726,20 @@ fun child_events(type K, type P) -> type:
         return Events<>
     return P
 
+# Reports a rule that shows something with a kind that is not a Widget. The
+# traits of the kinds only check their arguments.
+fun<G, K> check_widget(UIScope<G> scope, K kind):
+    if !(kind is Widget):
+        error_at(scope.scene_location, s(type_name(K)) + " is not a Widget"s)
+
+# Reports a rule of events or simulation_events that gives something else.
+fun<E> check_handler(E handler, StringLiteral location):
+    if !(handler is EventHandler):
+        error_at(location, s(type_name(E)) + " is not an EventHandler"s)
+
 fun<G, V, T> enter_simulation(UIScope<G> scope, V path, T value):
     let handlers : simulation_events(V)
+    check_handler(handlers, source_location(simulation_events(V)))
     if !(handlers is Events<>):
         let match : EventMatch
         match.location = source_location(simulation_events(V))

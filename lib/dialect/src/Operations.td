@@ -323,6 +323,25 @@ def RLC_StaticPrintOp : RLC_Dialect<"static_print", [DeclareOpInterfaceMethods<C
   }];
 }
 
+def RLC_RequireOp : RLC_Dialect<"require", [DeclareOpInterfaceMethods<CompileTimeEvaluable>, DeclareOpInterfaceMethods<TypeCheckable>]> {
+  let summary = "assumes that what a class asks of its template arguments holds.";
+
+  let description = [{
+	Emitted where a class with constrained template parameters is written, as
+	`Framed<T>` when it is declared `cls<Widget K> Framed`. Whether a type
+	implements a trait depends on functions that are not known yet at that
+	point, or on the `T` of a template. Instantiating a template replaces the
+	type, and removing a branch that is never taken removes the assumptions in
+	it. Those that are left are checked and removed.
+  }];
+
+  let arguments = (ins TypeAttrOf<AnyType>:$required);
+
+  let assemblyFormat = [{
+	$required attr-dict
+  }];
+}
+
 def RLC_TypeExpressionOp : RLC_Dialect<"type_expression", [DeclareOpInterfaceMethods<CompileTimeEvaluable>, DeclareOpInterfaceMethods<TypeCheckable>, DeclareOpInterfaceMethods<TypeUser>, DeclareOpInterfaceMethods<Serializable>]> {
   let summary = "a type passed as argument to a compile time function.";
 

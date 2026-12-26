@@ -24,6 +24,7 @@ limitations under the License.
 #include "rlc/dialect/Lifecycle.hpp"
 #include "rlc/dialect/Operations.hpp"
 #include "rlc/dialect/Passes.hpp"
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/TypeSubstitution.hpp"
 #include "rlc/dialect/conversion/TypeConverter.h"
 
@@ -256,6 +257,19 @@ namespace mlir::rlc
 			if (failed(lowerCheckedFields(builder, clone)))
 				compileTimeEvaluationFailed = true;
 			lowerIsOperations(clone, symbolTable);
+			if (checkAndEraseRequirements(
+							getOperation(),
+							clone,
+							symbolTable,
+							/*skipBranches=*/false,
+							[&] {
+								auto name =
+										mlir::cast<mlir::rlc::FunctionOp>(clone).getUnmangledName();
+								mlir::emitRemark(op.getLoc())
+										<< "in the instantiation of " << name << " used here";
+							})
+							.failed())
+				compileTimeEvaluationFailed = true;
 			lowerAssignOps(builder, clone);
 			lowerConstructOps(builder, clone);
 			lowerDestructors(destructorsCache, builder, clone);

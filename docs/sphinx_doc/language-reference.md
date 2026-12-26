@@ -289,6 +289,39 @@ Here `unbox(box)` deduces `T` as `Int`. An occurrence of the same
 parameter in another argument must agree. A trait before a type
 parameter restricts which types can match it.
 
+A class can restrict its parameters in the same way. `Widget... Kinds`
+restricts every type of a pack:
+
+```rlc
+trait<T> Widget:
+    fun is_widget(T kind)
+
+cls Label:
+    Int text
+
+cls Circle:
+    Int radius
+
+fun is_widget(Label kind):
+    return
+
+cls<Widget... Kinds> Column:
+    Kinds children...
+
+fun main() -> Int:
+    let column : Column<Label, Label>
+    return 0
+```
+
+`Column<Label, Circle>` is an error where it is written:
+
+```text
+error: Circle is not a Widget, so it cannot be an argument of Column
+```
+
+A template can write `Column<T>` without knowing whether `T` is a `Widget`.
+It is checked when the template is used, once `T` is known.
+
 ##### Value template arguments
 
 A parameter declared with a value type, such as `Int N`, binds a
