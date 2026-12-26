@@ -161,10 +161,17 @@ Every class has a function that draws:
 def draw(self, surface, value, ctx):
 ```
 
-**`value` is the part of the game to draw.** In this image, it is the blue box on the
-left. The green box is the class that draws it, with its base class in parentheses:
+| Argument | What it is |
+| --- | --- |
+| `self` | the object that draws. `self.indices` is its row and column |
+| `surface` | the window to paint on |
+| `value` | the part of the game to draw |
+| `ctx` | what all classes share. `ctx.targets` is the list of squares that can be clicked |
 
-![Game, board, slots and the single slots on the left, each passed as value to the UI class on the right](imgs/ui_simulation.svg)
+This image shows the arguments of each call, in order from 1 to 7. The blue box is
+passed as `value` to the green box beside it. The base class is in parentheses:
+
+![Game, board, slots and the single slots on the left, each passed as value to the draw function of the UI class on the right](imgs/ui_simulation.svg)
 
 Look at step 6. The slot contains `2`, so `BoardSlotsCell` gets `value = 2`. It uses
 the number to choose what to draw:
@@ -174,13 +181,12 @@ faces = [("", None), ("X", "red"), ("O", "orange")]
 faces[2]    # ("O", "orange"): an orange square with an O
 ```
 
-The other two lines in a green box are what the class has when it starts to draw:
+Two other things change between the calls:
 
-* `self.indices` is the position, as row and column. A click needs it to make the move.
-  Step 5 adds the row and step 6 the column.
-* `ctx.targets` is the list of squares that can be clicked. Each square adds itself
-  after it is drawn, so step 7 finds the square of step 6 in it. After the last square
-  there are nine.
+* `self.indices` gets the row in step 5 and the column in step 6. A click needs them to
+  make the move.
+* `ctx.targets` gets each square after it is drawn. That is why step 7 finds the square
+  of step 6 in it. After the last square there are nine.
 
 The rest of the board repeats steps 5 to 7 with other numbers.
 
