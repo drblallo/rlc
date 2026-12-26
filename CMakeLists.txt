@@ -152,7 +152,10 @@ add_custom_target(pip_package
 ##############################
 ###       STDLIBDOC        ###
 ##############################
-file(GLOB_RECURSE STDLIBFILES "${CMAKE_SOURCE_DIR}/stdlib/*.rl")
+file(GLOB_RECURSE STDLIBFILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/stdlib/*.rl")
+# changes when a module is added or removed, so that the pages are written again
+set(STDLIB_LIST "${CMAKE_BINARY_DIR}/stdlib_modules.txt")
+file(CONFIGURE OUTPUT "${STDLIB_LIST}" CONTENT "${STDLIBFILES}")
 set(STDLIB_DOC_DIR "${CMAKE_SOURCE_DIR}/docs/sphinx_doc/stdlib")
 set(MD_FILES "${CMAKE_BINARY_DIR}/stdlib/modules.md")
 foreach(RLFILE ${STDLIBFILES})
@@ -168,7 +171,7 @@ add_custom_command(
     COMMAND rlc-doc --library ${CMAKE_SOURCE_DIR}/stdlib -o ${CMAKE_BINARY_DIR}/stdlib
         --source-url=https://github.com/rl-language/rlc/blob/master/stdlib
         --entry-module=learn --entry-module=ui.pygame_entry --entry-module=ui.canvas_entry
-    DEPENDS rlc-doc ${STDLIBFILES})
+    DEPENDS rlc-doc ${STDLIBFILES} ${STDLIB_LIST})
 
 add_custom_target(stdlibdoc ALL DEPENDS ${MD_FILES})
 

@@ -293,8 +293,8 @@ comment, and `docs/sphinx_doc/building.md` has the conventions.
 modules together and asks `typeRespectsTrait` which types satisfy each trait
 of one parameter. `docs/sphinx_doc/_ext/stdlib_pages.py` links the types in
 code and marks what `_static/custom.css` styles: declarations are `rlc` blocks
-and examples are `rl` blocks. What is left without comments is
-`collections.graph` and the inside of the `ui` backends. The
+and examples are `rl` blocks. What is left without comments is the inside of
+the `ui` backends. The
 `tensorable_warning` of `BInt` and `LinearlyDistributedInt` has two parameters
 instead of the three of `CustomTensorWarnings`, so it is never called.
 
@@ -305,8 +305,8 @@ the buffer that `ml/ppo/env.py` reuses. This was not so before for
 `BoundedVector`, `HiddenInformation` and `Byte`, so the networks trained
 until then on games that use them have to be trained again.
 
-The modules were reviewed one by one. `collections.graph` is known to be
-broken (`get_size_outgoing` returns the id of the node, `remove_node` aborts)
-and only a test uses it: whether to remove it is still to be decided, as are
-merging `algorithms.equal` into `serialization.key_equal`, `collections.pair`
-into `collections.vector`, and moving `ui.inspect` next to the tests.
+The modules are being reviewed one by one with the user. `collections.graph`
+was removed: only its test used it, and removing nodes or edges was broken.
+Still to be decided are merging `algorithms.equal` into
+`serialization.key_equal`, `collections.pair` into `collections.vector`, and
+moving `ui.inspect` next to the tests.
