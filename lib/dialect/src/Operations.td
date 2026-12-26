@@ -43,7 +43,7 @@ def RLC_UncheckedTraitDefinition : RLC_Dialect<"unckecked_trait", [DeclareOpInte
 	rappresentation of a trait before the typechecking	
   }];
 
-  let arguments = (ins StrAttr:$name, StrArrayAttr:$template_parameters);
+  let arguments = (ins StrAttr:$name, TypeArrayAttr:$template_parameters);
 
   let regions = (region
 	SizedRegion<1>:$body
@@ -54,7 +54,9 @@ def RLC_UncheckedTraitDefinition : RLC_Dialect<"unckecked_trait", [DeclareOpInte
   }];
 
   let extraClassDeclaration = [{
-	llvm::SmallVector<mlir::rlc::TemplateParameterType, 4> getTemplateParameterTypes(); 
+	// the parameters after resolving the types of the values they receive, or an
+	// error
+	mlir::FailureOr<llvm::SmallVector<mlir::rlc::TemplateParameterType, 4>> convertTemplateParameters(mlir::rlc::RLCTypeConverter& converter);
   }];
 }
 

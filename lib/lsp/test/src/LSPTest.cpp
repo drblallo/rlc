@@ -14,6 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+#include <set>
+
 #include "gtest/gtest.h"
 #include "rlc/lsp/LSP.hpp"
 
@@ -65,4 +67,63 @@ TEST(LSPTest, functionTemplateArgument)
 		ASSERT_EQ(locations.size(), 1u);
 		EXPECT_EQ(locations.front().range.start.line, 2);
 	}
+}
+
+static constexpr const char* constrainedParameters =
+		"cls Circle:\n"
+		"    Bool unused\n"
+		"enum Language:\n"
+		"    python\n"
+		"    ruby\n"
+		"trait<T> Shape:\n"
+		"    fun area(T shape) -> Int\n"
+		"cls<Exactly<Circle> K, Shape S> Named:\n"
+		"    K kind\n"
+		"map shape_of -> Exactly<Circle>:\n"
+		"    for<T> T -> Circle\n"
+		"trait<Language L, T> Emittable:\n"
+		"    fun emit(T shape) -> Int\n";
+
+TEST(LSPTest, definitionOfConstraints)
+{
+	using namespace mlir::rlc::lsp;
+	LSPContext context;
+	LSPModuleInfo file("constraints.rl", constrainedParameters, 1, context);
+	auto lineOf = [&](llvm::lsp::Position cursor) {
+		std::vector<llvm::lsp::Location> locations;
+		file.getLocationsOf(cursor, locations);
+		return locations.size() == 1 ? locations.front().range.start.line : -1;
+	};
+	// the class and the trait before the parameters, and the class of the map
+	EXPECT_EQ(lineOf({ 7, 14 }), 0);
+	EXPECT_EQ(lineOf({ 7, 26 }), 5);
+	EXPECT_EQ(lineOf({ 9, 26 }), 0);
+	EXPECT_EQ(lineOf({ 11, 8 }), 2);
+}
+
+TEST(LSPTest, renameInConstraints)
+{
+	using namespace mlir::rlc::lsp;
+	LSPContext context;
+	auto uri = llvm::cantFail(
+			llvm::lsp::URIForFile::fromFile("/constraints.rl"));
+	auto renamed = [&](llvm::lsp::Position cursor) {
+		RLCServer server(context);
+		std::vector<llvm::lsp::Diagnostic> diagnostics;
+		server.addOrUpdateDocument(uri, constrainedParameters, 1, diagnostics);
+		EXPECT_TRUE(diagnostics.empty());
+		std::set<std::pair<int, std::string>> edits;
+		for (auto& file : server.rename(uri, "Other", cursor).changes)
+			for (auto& edit : file.second)
+				edits.insert({ edit.range.start.line, edit.newText });
+		return edits;
+	};
+	using Edits = std::set<std::pair<int, std::string>>;
+	EXPECT_EQ(
+			renamed({ 0, 6 }),
+			(Edits{ { 0, "Other" },
+							{ 7, "Exactly<Other>" },
+							{ 9, "Exactly<Other>" },
+							{ 10, "Other" } }));
+	EXPECT_EQ(renamed({ 2, 7 }), (Edits{ { 2, "Other" }, { 11, "Other" } }));
 }

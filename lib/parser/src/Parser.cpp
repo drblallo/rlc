@@ -19,6 +19,7 @@ limitations under the License.
 
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/Support/Error.h"
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/parser/Lexer.hpp"
 #include "rlc/utils/Error.hpp"
 
@@ -2187,7 +2188,20 @@ Parser::functionArguments()
  * parameter: ident ident? | ident ("[" int64 "]")+ ident
  *          | ident "..." ident?
  * a trait before a pack constrains each of its types, as in Widget... Kinds
+ * where a trait goes, Exactly<Name> accepts only the class Name
  */
+Expected<std::string> Parser::traitName()
+{
+	EXPECT(Token::Identifier);
+	std::string name = lIdent;
+	if (name != mlir::rlc::exactlyName or not acceptOpenAngle())
+		return name;
+	EXPECT(Token::Identifier);
+	name = mlir::rlc::exactlyTrait(lIdent);
+	EXPECT_CLOSE_ANGLE();
+	return name;
+}
+
 Expected<llvm::SmallVector<mlir::rlc::UncheckedTemplateParameterType, 2>>
 Parser::templateArguments()
 {
@@ -2198,8 +2212,8 @@ Parser::templateArguments()
 	do
 	{
 		auto typeBegin = mlir::cast<mlir::FileLineColLoc>(getCurrentSourcePos());
-		EXPECT(Token::Identifier);
-		auto first = lIdent;
+		TRY(trait, traitName());
+		auto first = *trait;
 		auto typeRange = [&]() -> mlir::Attribute {
 			return mlir::rlc::SourceRangeAttr::get(
 					typeBegin, mlir::cast<mlir::FileLineColLoc>(getLastTokenEndPos()));
@@ -2759,7 +2773,7 @@ Expected<mlir::rlc::EnumDeclarationOp> Parser::enumDeclaration()
 }
 
 /**
- * traitDefinition: trait "<" ident ">:\n" indent (functionDeclaration "\n")*
+ * traitDefinition: trait templateArguments ident ":\n" indent (functionDeclaration "\n")*
  * deindent
  */
 Expected<mlir::rlc::UncheckedTraitDefinition> Parser::traitDefinition()
@@ -2768,22 +2782,17 @@ Expected<mlir::rlc::UncheckedTraitDefinition> Parser::traitDefinition()
 	auto pos = builder.saveInsertionPoint();
 	auto onExit = [&, this]() { builder.restoreInsertionPoint(pos); };
 	EXPECT(Token::KeywordTrait, onExit());
-	EXPECT_OPEN_ANGLE(onExit());
-	llvm::SmallVector<std::string, 3> identifiers;
-	do
-	{
-		EXPECT(Token::Identifier, onExit());
-		identifiers.push_back(lIdent);
-	} while (accept<Token::Comma>());
-	EXPECT_CLOSE_ANGLE(onExit());
+	TRY(parameters, templateArguments(), onExit());
+	llvm::SmallVector<mlir::Type, 3> parameterTypes(
+			parameters->begin(), parameters->end());
+	auto typeRanges = templateTypeRanges;
 	EXPECT(Token::Identifier, onExit());
 	auto traitName = lIdent;
 	auto trait = builder.create<mlir::rlc::UncheckedTraitDefinition>(
 			location,
 			traitName,
-			builder.getStrArrayAttr(
-					llvm::SmallVector<llvm::StringRef, 3>(
-							identifiers.begin(), identifiers.end())));
+			builder.getTypeArrayAttr(parameterTypes));
+	trait->setAttr("template_type_ranges", builder.getArrayAttr(typeRanges));
 	builder.createBlock(&trait.getBody());
 	builder.setInsertionPoint(
 			&trait.getBody().front(), trait.getBody().front().begin());
@@ -2895,12 +2904,14 @@ Expected<mlir::Operation*> Parser::mapDeclaration()
 	auto name = builder.getStringAttr(lIdent);
 	// map NAME -> Trait: what the rules give must implement the trait
 	mlir::StringAttr trait;
-	auto traitLocation = getCurrentSourcePos();
+	mlir::rlc::SourceRangeAttr traitRange;
 	if (accept<Token::Arrow>())
 	{
-		traitLocation = getCurrentSourcePos();
-		EXPECT(Token::Identifier);
-		trait = builder.getStringAttr(lIdent);
+		auto begin = mlir::cast<mlir::FileLineColLoc>(getCurrentSourcePos());
+		TRY(written, traitName());
+		trait = builder.getStringAttr(*written);
+		traitRange = SourceRangeAttr::get(
+				begin, mlir::cast<mlir::FileLineColLoc>(getLastTokenEndPos()));
 	}
 	EXPECT(Token::Colons);
 	TRY(header, endOfLine());
@@ -2917,7 +2928,7 @@ Expected<mlir::Operation*> Parser::mapDeclaration()
 			if (trait)
 			{
 				first->setAttr("map_trait", trait);
-				first->setAttr("map_trait_location", mlir::LocationAttr(traitLocation));
+				first->setAttr("map_trait_range", traitRange);
 			}
 			if (*header)
 			{

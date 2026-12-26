@@ -1156,10 +1156,10 @@ void mlir::rlc::TraitMetaType::rlc_serialize(
 	llvm::SmallVector<mlir::Type, 2> nonTemplateTYpes;
 	for (auto type : llvm::drop_end(getTemplateParameters()))
 	{
-		if (not mlir::isa<mlir::rlc::TemplateParameterType>(type))
-		{
+		// the parameters of the trait itself, where no arguments are written
+		if (auto parameter = mlir::dyn_cast<mlir::rlc::TemplateParameterType>(type);
+				parameter and parameter.getName().starts_with("TraitType"))
 			continue;
-		}
 		nonTemplateTYpes.push_back(type);
 	}
 

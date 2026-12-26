@@ -23,6 +23,7 @@ limitations under the License.
 #include "rlc/dialect/Operations.hpp"
 #include "rlc/dialect/Passes.hpp"
 #include "rlc/dialect/Paths.hpp"
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/Types.hpp"
 #include "rlc/dialect/ValueLiterals.hpp"
 #include "rlc/parser/MultiFileParser.hpp"
@@ -322,7 +323,38 @@ class mlir::rlc::lsp::LSPModuleInfoImpl
 				});
 			}
 		});
-		return found;
+		return found ? found : parameterTypeAt(pos, name);
+	}
+
+	// The trait or class called name when pos is in what constrains a template
+	// parameter, as in cls<Exactly<Circle> K>, or in what a map gives.
+	mlir::Operation *parameterTypeAt(
+			const llvm::lsp::Position &pos, llvm::StringRef name)
+	{
+		auto isInside = [&](mlir::Attribute attribute) {
+			auto range = mlir::dyn_cast_or_null<mlir::rlc::SourceRangeAttr>(attribute);
+			return range and llvm::lsp::Range(
+													 locToPos(range.getStart()), locToPos(range.getEnd()))
+													 .contains(pos);
+		};
+		bool inside = false;
+		for (auto &op : module.getOps())
+		{
+			if (not opIsInSameFile(&op))
+				continue;
+			inside |= isInside(op.getAttr("map_trait_range"));
+			if (auto ranges = op.getAttrOfType<mlir::ArrayAttr>("template_type_ranges"))
+				inside |= llvm::any_of(ranges, isInside);
+		}
+		if (not inside)
+			return nullptr;
+		for (auto trait : module.getOps<mlir::rlc::TraitDefinition>())
+			if (trait.getMetaType().getName() == name)
+				return trait;
+		for (auto declaration : module.getOps<mlir::rlc::ClassDeclaration>())
+			if (declaration.getName() == name)
+				return declaration;
+		return nullptr;
 	}
 
 	// zero based positions
@@ -1392,8 +1424,20 @@ llvm::lsp::WorkspaceEdit RLCServer::rename(
 
 	// the types value template parameters are declared with, as Palette in
 	// cls<Palette P>
+	auto replaceText = [&](SourceRangeAttr range, std::string text) {
+		auto& edits = action.changes[range.getStart().getFilename().str()];
+		edits.emplace_back();
+		edits.back().newText = std::move(text);
+		edits.back().range.start = locToPos(range.getStart());
+		edits.back().range.end = locToPos(range.getEnd());
+	};
+	std::string oldName = prettyType(declType);
+	if (auto cls = mlir::dyn_cast<ClassType>(mlir::Type(declType)))
+		oldName = cls.getName().str();
+	// declared is the class that has the parameters, if it is one
 	auto renameInParameters = [&](mlir::Operation* op,
-																llvm::ArrayRef<mlir::Type> parameters) {
+																llvm::ArrayRef<mlir::Type> parameters,
+																mlir::Type declared = nullptr) {
 		auto ranges = op->getAttrOfType<mlir::ArrayAttr>("template_type_ranges");
 		if (not ranges or ranges.size() != parameters.size())
 			return;
@@ -1401,18 +1445,19 @@ llvm::lsp::WorkspaceEdit RLCServer::rename(
 		{
 			auto sourceRange = mlir::dyn_cast<mlir::rlc::SourceRangeAttr>(range);
 			auto casted = mlir::dyn_cast<mlir::rlc::TemplateParameterType>(parameter);
+			if (declared and sourceRange and casted and
+					exactlyClass(requiredTrait(declared, parameter)) == oldName)
+			{
+				replaceText(sourceRange, exactlyTrait(newName));
+				continue;
+			}
 			if (not sourceRange or not casted or casted.getValueType() == nullptr)
 				continue;
 			auto newType =
 					rewrittenType(casted.getValueType(), declType, renamedType);
 			if (not newType or newType == casted.getValueType())
 				continue;
-			auto file = sourceRange.getStart().getFilename().str();
-			action.changes[file].emplace_back();
-			action.changes[file].back().newText = toString(newType);
-			action.changes[file].back().range.start =
-					locToPos(sourceRange.getStart());
-			action.changes[file].back().range.end = locToPos(sourceRange.getEnd());
+			replaceText(sourceRange, toString(newType));
 		}
 	};
 	maybeInfo->getModule().walk([&](mlir::Operation* op) {
@@ -1424,7 +1469,14 @@ llvm::lsp::WorkspaceEdit RLCServer::rename(
 		}
 		if (auto decl = mlir::dyn_cast<mlir::rlc::ClassDeclaration>(op))
 			if (auto cls = mlir::dyn_cast<mlir::rlc::ClassType>(decl.getDeclaredType()))
-				renameInParameters(op, cls.getExplicitTemplateParameters());
+				renameInParameters(op, cls.getExplicitTemplateParameters(), cls);
+		if (auto trait = mlir::dyn_cast<mlir::rlc::TraitDefinition>(op))
+			renameInParameters(op, trait.getMetaType().getTemplateParameters());
+		if (auto trait = op->getAttrOfType<mlir::StringAttr>("map_trait");
+				trait and exactlyClass(trait) == oldName)
+			replaceText(
+					op->getAttrOfType<SourceRangeAttr>("map_trait_range"),
+					exactlyTrait(newName));
 	});
 
 	maybeInfo->getModule().walk([&](mlir::rlc::TypeUser user) {

@@ -128,6 +128,8 @@ namespace rlc
 		llvm::Expected<mlir::Operation*> mapDeclaration();
 		llvm::Expected<mlir::Operation*> functionDefinition(
 				bool isMemberFunction = false);
+		// a trait, or Exactly<Name>
+		llvm::Expected<std::string> traitName();
 		llvm::Expected<
 				llvm::SmallVector<mlir::rlc::UncheckedTemplateParameterType, 2>>
 		templateArguments();

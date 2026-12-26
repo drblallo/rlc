@@ -8,6 +8,28 @@
 
 namespace mlir::rlc
 {
+	std::string exactlyTrait(llvm::StringRef cls)
+	{
+		return (exactlyName + "<" + cls + ">").str();
+	}
+
+	llvm::StringRef exactlyClass(llvm::StringRef trait)
+	{
+		if (trait.consume_front(exactlyName) and trait.consume_front("<") and
+				trait.consume_back(">"))
+			return trait;
+		return "";
+	}
+
+	mlir::LogicalResult checkExactlyClass(
+			mlir::ModuleOp module, llvm::StringRef cls, mlir::Location location)
+	{
+		for (auto declaration : module.getOps<ClassDeclaration>())
+			if (declaration.getName() == cls)
+				return mlir::success();
+		return mlir::emitError(location) << "No known class named " << cls;
+	}
+
 	static RLCDialect& dialectOf(mlir::Type type)
 	{
 		return *type.getContext()->getLoadedDialect<RLCDialect>();
@@ -92,6 +114,8 @@ namespace mlir::rlc
 	static mlir::InFlightDiagnostic missingTrait(
 			mlir::Type type, llvm::StringRef trait, mlir::Location location)
 	{
+		if (auto cls = exactlyClass(trait); not cls.empty())
+			trait = cls;
 		auto error = mlir::emitError(location);
 		error << prettyType(type) << " is not "
 					<< (llvm::StringRef("AEIOU").contains(trait.front()) and
@@ -112,13 +136,24 @@ namespace mlir::rlc
 		return nullptr;
 	}
 
-	// typeRespectsTrait, remembering the types that do.
-	static bool implements(
+	// Whether type implements the trait called name, or is the class of
+	// Exactly<Name>. Remembers the types that respect a trait. Fails, after an
+	// error, when there is no such trait.
+	static mlir::FailureOr<bool> implements(
+			mlir::ModuleOp module,
 			mlir::Type type,
-			TraitMetaType trait,
+			mlir::StringAttr name,
 			mlir::Location location,
 			ValueTable& table)
 	{
+		if (auto exact = exactlyClass(name); not exact.empty())
+		{
+			auto cls = mlir::dyn_cast<ClassType>(type);
+			return cls and cls.getName() == exact;
+		}
+		auto trait = findTrait(module, name, location);
+		if (not trait)
+			return mlir::failure();
 		auto& satisfied = dialectOf(type).satisfiedTraits;
 		if (satisfied.contains({ type, trait }))
 			return true;
@@ -132,11 +167,10 @@ namespace mlir::rlc
 			mlir::ModuleOp module,
 			mlir::Type type,
 			mlir::Type argument,
-			TraitMetaType trait,
-			mlir::Location location,
-			ValueTable& table)
+			mlir::StringAttr trait,
+			mlir::Location location)
 	{
-		missingTrait(argument, trait.getName(), location)
+		missingTrait(argument, trait, location)
 				<< ", so it cannot be an argument of "
 				<< mlir::cast<ClassType>(type).getName();
 		for (auto decl : module.getOps<ClassDeclaration>())
@@ -164,19 +198,18 @@ namespace mlir::rlc
 						return checkRequirements(
 											 module, argument, location, table, emitErrors)
 								.succeeded();
-					auto trait = findTrait(module, name, location);
-					if (not trait)
-						return false;
 					llvm::SmallVector<mlir::Type> elements = { argument };
 					if (auto pack = mlir::dyn_cast<TypePackType>(argument))
 						elements = llvm::to_vector(pack.getElements());
 					for (auto element : elements)
-						if (not implements(element, trait, location, table))
-						{
-							if (emitErrors)
-								explain(module, type, element, trait, location, table);
-							return false;
-						}
+					{
+						auto result = implements(module, element, name, location, table);
+						if (mlir::succeeded(result) and *result)
+							continue;
+						if (mlir::succeeded(result) and emitErrors)
+							explain(module, type, element, name, location);
+						return false;
+					}
 					return true;
 				});
 		if (satisfied)
@@ -196,10 +229,10 @@ namespace mlir::rlc
 		auto name = require.getTraitAttr();
 		if (name == nullptr)
 			return checkRequirements(module, type, location, table, emitErrors);
-		auto trait = findTrait(module, name, location);
-		if (not trait)
+		auto result = implements(module, type, name, location, table);
+		if (mlir::failed(result))
 			return mlir::failure();
-		if (implements(type, trait, location, table))
+		if (*result)
 			return mlir::success();
 		if (emitErrors)
 			missingTrait(type, name.getValue(), location)
@@ -221,16 +254,24 @@ namespace mlir::rlc
 			if (not name)
 				continue;
 			mlir::Location location =
-					op.getAttrOfType<mlir::LocationAttr>("map_trait_location");
+					op.getAttrOfType<SourceRangeAttr>("map_trait_range").getStart();
 			auto map = op.getAttrOfType<mlir::StringAttr>("map_header");
-			auto trait = findTrait(module, name, location);
-			if (not trait)
-				return mlir::failure();
-			if (trait.getTemplateParameters().size() != 1)
-				return mlir::emitError(location)
-							 << "the trait of a map must have one parameter, but "
-							 << name.str() << " has "
-							 << trait.getTemplateParameters().size();
+			if (auto cls = exactlyClass(name); not cls.empty())
+			{
+				if (checkExactlyClass(module, cls, location).failed())
+					return mlir::failure();
+			}
+			else
+			{
+				auto trait = findTrait(module, name, location);
+				if (not trait)
+					return mlir::failure();
+				if (trait.getTemplateParameters().size() != 1)
+					return mlir::emitError(location)
+								 << "the trait of a map must have one parameter, but "
+								 << name.str() << " has "
+								 << trait.getTemplateParameters().size();
+			}
 			auto [previous, inserted] =
 					dialect.mapTraits.try_emplace(map.getValue(), name);
 			if (not inserted and previous->second != name)

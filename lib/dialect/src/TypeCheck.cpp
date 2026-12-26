@@ -319,9 +319,14 @@ static mlir::LogicalResult deduceClassBody(
 		// the name is kept, for when what the class asks can be checked.
 		mlir::StringAttr trait;
 		if (not unchecked.getValueType() and
-				traitNames.contains(unchecked.getTrait().getValue()))
+				(traitNames.contains(unchecked.getTrait().getValue()) or
+				 not mlir::rlc::exactlyClass(unchecked.getTrait()).empty()))
 		{
 			trait = unchecked.getTrait();
+			if (auto cls = mlir::rlc::exactlyClass(trait);
+					not cls.empty() and
+					mlir::rlc::checkExactlyClass(op, cls, decl.getLoc()).failed())
+				return mlir::failure();
 			unchecked = mlir::rlc::UncheckedTemplateParameterType::get(
 					op.getContext(),
 					unchecked.getName(),

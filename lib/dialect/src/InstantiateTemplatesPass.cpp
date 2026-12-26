@@ -379,6 +379,20 @@ namespace mlir::rlc
 				op.erase();
 			}
 
+			// x is Trait makes the functions of the trait available, and those that
+			// are templates themselves stay when they are not called
+			llvm::SmallVector<TemplateInstantiationOp> unused;
+			getOperation().walk<mlir::WalkOrder::PreOrder>([&](mlir::Operation* op) {
+				if (mlir::isa<mlir::rlc::CompileTimeFunctionOp>(op))
+					return mlir::WalkResult::skip();
+				if (auto casted = mlir::dyn_cast<TemplateInstantiationOp>(op);
+						casted and casted->use_empty())
+					unused.push_back(casted);
+				return mlir::WalkResult::advance();
+			});
+			for (auto op : unused)
+				op.erase();
+
 			llvm::DenseSet<mlir::rlc::ClassDeclaration> templateDecl;
 			for (auto decl : getOperation().getOps<mlir::rlc::ClassDeclaration>())
 			{

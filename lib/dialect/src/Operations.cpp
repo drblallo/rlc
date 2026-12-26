@@ -22,6 +22,7 @@ limitations under the License.
 
 #include "ActionResumptions.hpp"
 #include "TemplateArguments.hpp"
+#include "llvm/ADT/StringSet.h"
 #include "llvm/ADT/StringExtras.h"
 #include "mlir/IR/BuiltinTypes.h"
 #include "mlir/IR/IRMapping.h"
@@ -1996,8 +1997,9 @@ mlir::LogicalResult mlir::rlc::UncheckedTraitDefinition::typeCheck(
 {
 	auto &rewriter = builder.getRewriter();
 	auto _ = builder.addSymbolTable();
-	for (auto t : getTemplateParameterTypes())
-		builder.getConverter().registerType(t.getName(), t);
+	auto parameters = convertTemplateParameters(builder.getConverter());
+	if (mlir::failed(parameters))
+		return mlir::failure();
 
 	llvm::SmallVector<mlir::rlc::FunctionOp, 4> Ops(
 			getBody().getOps<mlir::rlc::FunctionOp>());
@@ -2018,25 +2020,32 @@ mlir::LogicalResult mlir::rlc::UncheckedTraitDefinition::typeCheck(
 	}
 
 	llvm::SmallVector<mlir::Type> typeNames;
-	for (auto t : getTemplateParameters())
+	for (auto t : *parameters)
 	{
 		typeNames.push_back(
 				TemplateParameterType::get(
 						getContext(),
-						("TraitType" + mlir::cast<mlir::StringAttr>(t).strref()).str(),
+						("TraitType" + t.getName()).str(),
 						nullptr,
-						mlir::Type()));
+						t.getValueType()));
 	}
 
 	auto type = mlir::rlc::TraitMetaType::get(
 			getContext(), getName(), typeNames, types, names, argNames);
 	rewriter.setInsertionPointAfter(*this);
 	auto op = rewriter.create<mlir::rlc::TraitDefinition>(getLoc(), type);
+	// kept for the formatter and the language server
+	op->setAttr(
+			"template_type_ranges", (*this)->getAttr("template_type_ranges"));
+	llvm::SmallVector<mlir::Attribute> functionParameters;
+	for (auto fun : getBody().getOps<mlir::rlc::FunctionOp>())
+		functionParameters.push_back(fun.getTemplateParameters());
+	op->setAttr("function_parameters", rewriter.getArrayAttr(functionParameters));
 
 	// replace the template parameters provided by the user with one prefixed
 	// with TraitType so that it does not clashes with regular names
 	mlir::rlc::TypeSubstitution renaming;
-	for (auto templateParameter : getTemplateParameterTypes())
+	for (auto templateParameter : *parameters)
 		renaming.add(
 				templateParameter,
 				mlir::rlc::TemplateParameterType::get(
@@ -3973,14 +3982,45 @@ mlir::SuccessorOperands mlir::rlc::SelectBranch::getSuccessorOperands(
 			mlir::MutableOperandRange(getOperation(), 0, 0));
 }
 
-llvm::SmallVector<mlir::rlc::TemplateParameterType, 4>
-mlir::rlc::UncheckedTraitDefinition::getTemplateParameterTypes()
+mlir::FailureOr<llvm::SmallVector<mlir::rlc::TemplateParameterType, 4>>
+mlir::rlc::UncheckedTraitDefinition::convertTemplateParameters(
+		mlir::rlc::RLCTypeConverter &converter)
 {
+	converter.setErrorLocation(getLoc());
+	auto refuse = [&](llvm::StringRef name) {
+		mlir::emitError(getLoc())
+				<< "the parameter " << name
+				<< " of a trait can be a type or a value, as in trait<Int N, T>";
+		return mlir::failure();
+	};
+	llvm::StringSet<> traits;
+	auto module = (*this)->getParentOfType<mlir::ModuleOp>();
+	for (auto trait : module.getOps<UncheckedTraitDefinition>())
+		traits.insert(trait.getName());
+	for (auto trait : module.getOps<TraitDefinition>())
+		traits.insert(trait.getMetaType().getName());
 	llvm::SmallVector<mlir::rlc::TemplateParameterType, 4> toReturn;
-	for (auto t : getTemplateParameters())
-		toReturn.push_back(
-				mlir::rlc::TemplateParameterType::get(
-						getContext(), mlir::cast<mlir::StringAttr>(t), nullptr, mlir::Type()));
+	for (auto type : getTemplateParameters().getAsValueRange<mlir::TypeAttr>())
+	{
+		auto written = mlir::cast<UncheckedTemplateParameterType>(type);
+		if (traits.contains(written.getTrait().getValue()))
+			return refuse(written.getName());
+		auto parameter = mlir::dyn_cast_or_null<mlir::rlc::TemplateParameterType>(
+				converter.convertType(type));
+		if (not parameter)
+			return mlir::failure();
+		if (parameter.getTrait() or parameter.getIsPack())
+			return refuse(parameter.getName());
+		toReturn.push_back(parameter);
+		converter.registerType(parameter.getName(), parameter);
+	}
+	if (toReturn.back().isValueParameter())
+	{
+		mlir::emitError(getLoc())
+				<< "the last parameter of a trait is the type that has it, so "
+				<< toReturn.back().getName() << " cannot be a value";
+		return mlir::failure();
+	}
 	return toReturn;
 }
 

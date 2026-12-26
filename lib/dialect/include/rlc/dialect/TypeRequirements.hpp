@@ -8,6 +8,16 @@ namespace mlir::rlc
 	class CompileTimeEvaluator;
 	class ReturnTypeStatement;
 
+	// Exactly<Name>, written where a trait goes, accepts the class Name whatever
+	// its template arguments are. It is kept as the name of a trait.
+	inline constexpr llvm::StringLiteral exactlyName = "Exactly";
+	std::string exactlyTrait(llvm::StringRef cls);
+	// The Name of Exactly<Name>, or an empty string when trait is not that.
+	llvm::StringRef exactlyClass(llvm::StringRef trait);
+	// Whether the class of Exactly<Name> is declared. Reports it otherwise.
+	mlir::LogicalResult checkExactlyClass(
+			mlir::ModuleOp module, llvm::StringRef cls, mlir::Location location);
+
 	// Whether type is a class that asks something of its template arguments
 	// that is not already known to hold.
 	bool hasRequirements(mlir::Type type);

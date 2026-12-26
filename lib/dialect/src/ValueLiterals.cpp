@@ -773,6 +773,21 @@ mlir::Type mlir::rlc::withWrittenLiterals(mlir::Type written, mlir::Type checked
 					zipWritten(
 							use.getExplicitTemplateParameters(),
 							alias.getExplicitTemplateParameters()));
+		if (auto trait = mlir::dyn_cast<TraitMetaType>(checked))
+		{
+			// the last parameter is the type that has the trait, never written
+			auto parameters = zipWritten(
+					use.getExplicitTemplateParameters(),
+					trait.getTemplateParameters().drop_back());
+			parameters.push_back(trait.getTemplateParameters().back());
+			return TraitMetaType::get(
+					context,
+					trait.getName(),
+					parameters,
+					trait.getRequestedFunctionTypes(),
+					trait.getRequestedFunctionNames(),
+					trait.getRequestedFunctionArgNames());
+		}
 		return checked;
 	}
 

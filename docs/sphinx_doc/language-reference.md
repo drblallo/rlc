@@ -322,6 +322,58 @@ error: Circle is not a Widget, so it cannot be an argument of Column
 A template can write `Column<T>` without knowing whether `T` is a `Widget`.
 It is checked when the template is used, once `T` is known.
 
+When only one class makes sense, write `Exactly` instead of a trait:
+
+```rlc
+cls<Int Radius> Circle:
+    Bool unused
+
+cls<Exactly<Circle> K> Named:
+    K kind
+
+fun main() -> Int:
+    let named : Named<Circle<3>>
+    return 0
+```
+
+`Named` takes a `Circle` with any arguments, and `Named<Int>` is an error:
+
+```text
+error: Int is not a Circle, so it cannot be an argument of Named
+```
+
+A map can use it too, as in `map shape_of -> Exactly<Circle>:`. A function does not
+need it, since it can take a `Circle<Radius>`.
+
+##### Traits with parameters
+
+A trait can have parameters before the type that implements it. They are types or
+values, such as a number or a member of an enum:
+
+```rlc
+enum Language:
+    english
+    italian
+
+cls<Language L> Text:
+    Bool unused
+
+trait<Language L, T> Written:
+    fun write(Text<L> text, T value) -> Int
+
+fun write(Text<Language::english> text, Bool value) -> Int:
+    return 1
+
+fun main() -> Int:
+    if !(true is Written<Language::english>):
+        return 1
+    if true is Written<Language::italian>:
+        return 2
+    return 0
+```
+
+`Bool` can be written in English, because there is a `write` for it, but not in Italian.
+
 ##### Value template arguments
 
 A parameter declared with a value type, such as `Int N`, binds a
