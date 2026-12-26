@@ -8,6 +8,14 @@ it evaluated to 8. Write `24 / (6 / 2)` to retain that result. Check mixed
 chains in random number calculations, board indexing and scoring before
 replaying stored games.
 
+## Functions as arguments
+
+A function that receives another function as an argument can call it. The
+compiler crashed before, unless it was assigned to a `ref` first.
+
+A template can call a function that is its template parameter, `F(args)`. See
+[function references](docs/value_template_arguments.md#function-references).
+
 ## Actions that use other actions
 
 The compiler no longer crashes when an action uses, directly and through

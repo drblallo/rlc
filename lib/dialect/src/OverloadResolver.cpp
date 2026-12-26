@@ -53,6 +53,12 @@ mlir::LogicalResult mlir::rlc::OverloadResolver::deduceSubstitutions(
 	if (mlir::rlc::isTemplateType(calleeArgument, isTemplate).failed())
 		return mlir::success(callSiteArgument == calleeArgument);
 
+	// what a function of a template parameter returns is not known yet, but it
+	// is the same type wherever it is written the same way
+	if (mlir::isa<mlir::rlc::TypeCallType>(calleeArgument) and
+			calleeArgument == callSiteArgument)
+		return mlir::success();
+
 	if (auto templateParameter =
 					mlir::dyn_cast<mlir::rlc::TemplateParameterType>(calleeArgument))
 	{
@@ -346,7 +352,7 @@ mlir::Value mlir::rlc::OverloadResolver::findOverload(
 	{
 		if (not mlir::isa<mlir::FunctionType>(candidate.getType()))
 			continue;
-		if (errorEmitter)
+		if (errorEmitter and candidate.getDefiningOp())
 			auto _ = logRemark(
 					candidate.getDefiningOp(),
 					("Candidate: " + prettyType(candidate.getType())));
@@ -364,7 +370,8 @@ static bool locsAreInSameFile(mlir::Location l, mlir::Location r)
 static llvm::SmallVector<mlir::Type, 2> templateArguments(mlir::Operation* op)
 {
 	llvm::SmallVector<mlir::Type, 2> toReturn;
-	auto function = llvm::dyn_cast<mlir::rlc::FunctionOp>(op);
+	// a function received as an argument is not defined by an operation
+	auto function = llvm::dyn_cast_or_null<mlir::rlc::FunctionOp>(op);
 	if (!function)
 		return toReturn;
 	for (auto parameter : function.getTemplateParameters())
@@ -372,6 +379,14 @@ static llvm::SmallVector<mlir::Type, 2> templateArguments(mlir::Operation* op)
 		toReturn.push_back(mlir::cast<mlir::TypeAttr>(parameter).getValue());
 	}
 	return toReturn;
+}
+
+// A variable or an argument that holds a function. Its type can name template
+// parameters of the function around it, but it is not a template itself.
+static bool holdsFunction(mlir::Value value)
+{
+	return mlir::isa<mlir::BlockArgument>(value) or
+				 value.getDefiningOp<mlir::rlc::DeclarationStatement>();
 }
 
 llvm::SmallVector<mlir::Value, 2> mlir::rlc::OverloadResolver::findOverloads(
@@ -391,8 +406,15 @@ llvm::SmallVector<mlir::Value, 2> mlir::rlc::OverloadResolver::findOverloads(
 			continue;
 
 		if (name.starts_with("_") and
-				not locsAreInSameFile(candidate.getDefiningOp()->getLoc(), callPoint))
+				not locsAreInSameFile(candidate.getLoc(), callPoint))
 			continue;
+
+		if (holdsFunction(candidate))
+		{
+			if (mlir::TypeRange(casted.getInputs()) == arguments)
+				matching.push_back(candidate);
+			continue;
+		}
 
 		if (auto casted = candidate.getDefiningOp<mlir::rlc::FunctionOp>())
 		{
@@ -425,7 +447,8 @@ mlir::Value mlir::rlc::OverloadResolver::instantiateOverload(
 			resolveInstance(loc, isMemberCall, name, arguments);
 	if (not overload)
 		return overload;
-	if (isTemplateType(overload.getType(), isTemplate).failed())
+	if (holdsFunction(overload) or
+			isTemplateType(overload.getType(), isTemplate).failed())
 		return overload;
 
 	return rewriter.create<mlir::rlc::TemplateInstantiationOp>(
@@ -442,6 +465,8 @@ mlir::rlc::OverloadResolver::resolveInstance(
 	auto overload = findOverload(loc, isMemberCall, name, arguments);
 	if (not overload)
 		return { overload, nullptr };
+	if (holdsFunction(overload))
+		return { overload, mlir::cast<mlir::FunctionType>(overload.getType()) };
 
 	auto instantiated = deduceTemplateCallSiteType(
 			loc,

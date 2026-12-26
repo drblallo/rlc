@@ -166,6 +166,49 @@ namespace mlir::rlc
 			return newInstantiation;
 		}
 
+		// the functions called through template parameters are known now
+		mlir::LogicalResult resolveFunctionParameters(
+				mlir::IRRewriter& rewriter, mlir::Operation* clone)
+		{
+			llvm::SmallVector<ValueLiteralUse, 2> uses;
+			clone->walk([&](ValueLiteralUse use) {
+				if (mlir::isa<mlir::FunctionType>(use.getResult().getType()) and
+						mlir::isa<ValueLiteralType>(use.getInputType()))
+					uses.push_back(use);
+			});
+			for (auto use : uses)
+			{
+				auto type = mlir::cast<mlir::FunctionType>(use.getResult().getType());
+				auto function =
+						use.getReferencedFunction(use.getInputType(), type.getInputs());
+				if (not function)
+					return mlir::failure();
+				for (auto* user : llvm::make_early_inc_range(use->getUsers()))
+				{
+					auto call = mlir::dyn_cast<CallOp>(user);
+					if (not call or call.getNumResults() == 0 or
+							not mlir::isa<VoidType>(call.getResult(0).getType()))
+						continue;
+					// a template cannot know that the function returns nothing
+					for (auto* destroy :
+							 llvm::make_early_inc_range(call.getResult(0).getUsers()))
+						if (mlir::isa<DestroyOp>(destroy))
+							destroy->erase();
+					if (not call.getResult(0).use_empty())
+						return logError(
+								call,
+								"Call of void returning function cannot be used as "
+								"expression");
+					rewriter.setInsertionPoint(call);
+					rewriter.create<CallOp>(
+							call.getLoc(), function.getResult(), false, call.getArgs());
+					rewriter.eraseOp(call);
+				}
+				rewriter.replaceOp(use, function.getResult());
+			}
+			return mlir::success();
+		}
+
 		bool compileTimeEvaluationFailed = false;
 
 		mlir::Value instantiate(
@@ -202,6 +245,9 @@ namespace mlir::rlc
 			// calls to compile time functions that depended on the template
 			// parameters can be evaluated now
 			if (mlir::rlc::evaluateCompileTimeConstructs(clone).failed())
+				compileTimeEvaluationFailed = true;
+
+			if (resolveFunctionParameters(rewriter, clone).failed())
 				compileTimeEvaluationFailed = true;
 
 			auto resolvedFunction =

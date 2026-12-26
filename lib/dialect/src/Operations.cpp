@@ -2259,6 +2259,34 @@ static mlir::LogicalResult maybeInstantiateAction(
 	return mlir::failure();
 }
 
+// The callee of F(args), where F is a Function template parameter. Which
+// function it is, and what it returns, is known once the template is
+// instantiated. Until then the call returns function_result(F).
+static mlir::Value functionParameterCallee(
+		mlir::rlc::ModuleBuilder &builder, mlir::rlc::CallOp call)
+{
+	auto reference =
+			call.getCallee().getDefiningOp<mlir::rlc::UnresolvedReference>();
+	if (not reference or call.getIsMemberCall() or
+			call->getParentOfType<mlir::rlc::CompileTimeFunctionOp>())
+		return nullptr;
+	auto type = builder.getConverter().getTypes().getOne(reference.getName());
+	auto parameter =
+			mlir::dyn_cast_or_null<mlir::rlc::TemplateParameterType>(type);
+	if (not parameter or not parameter.isValueParameter() or
+			not mlir::isa<mlir::FunctionType>(parameter.getValueType()))
+		return nullptr;
+
+	auto result = mlir::rlc::TypeCallType::get(
+			call.getContext(), "function_result", { parameter }, nullptr);
+	builder.getRewriter().setInsertionPoint(call);
+	return builder.getRewriter().create<mlir::rlc::ValueLiteralUse>(
+			reference.getLoc(),
+			mlir::FunctionType::get(
+					call.getContext(), call.getArgs().getTypes(), { result }),
+			parameter);
+}
+
 mlir::LogicalResult mlir::rlc::CallOp::typeCheck(
 		mlir::rlc::ModuleBuilder &builder)
 {
@@ -2267,6 +2295,17 @@ mlir::LogicalResult mlir::rlc::CallOp::typeCheck(
 	mlir::Operation *newCall = nullptr;
 	auto unresolvedCallee =
 			getCallee().getDefiningOp<mlir::rlc::UnresolvedReference>();
+	if (auto callee = functionParameterCallee(builder, *this))
+	{
+		rewriter.setInsertionPoint(getOperation());
+		auto call =
+				rewriter.create<mlir::rlc::CallOp>(getLoc(), callee, false, getArgs());
+		if (getOperation()->hasAttr("post_fix_call"))
+			call->setAttr("post_fix_call", rewriter.getUnitAttr());
+		rewriter.replaceOp(*this, call.getResults());
+		rewriter.eraseOp(unresolvedCallee);
+		return mlir::success();
+	}
 	if (isCallToCompileTimeFunction(*this))
 	{
 		rewriter.setInsertionPoint(getOperation());
@@ -3138,6 +3177,37 @@ mlir::LogicalResult mlir::rlc::ValueLiteralUse::typeCheck(
 		return logError(
 				*this, "Input type of a value use must be a value template parameter");
 	return mlir::success();
+}
+
+mlir::rlc::FunctionOp mlir::rlc::ValueLiteralUse::getReferencedFunction(
+		mlir::Type inputType, mlir::TypeRange arguments)
+{
+	auto literal = mlir::cast<mlir::rlc::ValueLiteralType>(inputType);
+	auto name = mlir::cast<mlir::rlc::NameLiteralAttr>(literal.getValue())
+									.getName()
+									.getValue();
+	auto module = getOperation()->getParentOfType<mlir::ModuleOp>();
+	for (auto fun : module.getOps<mlir::rlc::FunctionOp>())
+	{
+		// a reference names a function without overloads
+		if (fun.getIsMemberFunction() or fun.getUnmangledName() != name)
+			continue;
+		if (mlir::TypeRange(fun.getFunctionType().getInputs()) == arguments)
+			return fun;
+		auto _ = logError(
+				*this,
+				"The template argument " + name + " has type " +
+						prettyType(fun.getFunctionType()) + ", it cannot be called with (" +
+						llvm::join(
+								llvm::map_range(
+										arguments,
+										[](mlir::Type type) { return prettyType(type); }),
+								", ") +
+						")");
+		return nullptr;
+	}
+	auto _ = logError(*this, "Unknown free function " + name);
+	return nullptr;
 }
 
 mlir::LogicalResult mlir::rlc::IntegerLiteralUse::typeCheck(

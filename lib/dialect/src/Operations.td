@@ -1506,7 +1506,8 @@ def RLC_ValueLiteralUse : RLC_Dialect<"value_literal_use", [DeclareOpInterfaceMe
     The name of a template parameter such as Text T used as a value. Its
     input type is the parameter, replaced by the ValueLiteralType of the
     argument when the template is instantiated. Int parameters use
-    IntegerLiteralUse.
+    IntegerLiteralUse. The callee of F(args), where F is a Function parameter,
+    is one too, and becomes the function when the template is instantiated.
   }];
 
   let arguments = (ins TypeAttrOf<AnyType>:$input_type);
@@ -1514,6 +1515,13 @@ def RLC_ValueLiteralUse : RLC_Dialect<"value_literal_use", [DeclareOpInterfaceMe
 
   let assemblyFormat = [{
 	$input_type `:` type($result) attr-dict
+  }];
+
+  let extraClassDeclaration = [{
+	// The function that a Function parameter stands for, once it is known.
+	// Emits an error and returns null if it cannot be called with these types.
+	mlir::rlc::FunctionOp getReferencedFunction(
+			mlir::Type inputType, mlir::TypeRange arguments);
   }];
 }
 

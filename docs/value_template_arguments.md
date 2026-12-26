@@ -158,6 +158,19 @@ fun<Function F> handler_name(Handler<F> handler) -> StringLiteral:
 
 The function name contributes to the identity of the specialization.
 Compile-time code can inspect `function_inputs(F)` in declaration order
-and `function_result(F)` for the return type. The reference supplies
-metadata for generation and has no runtime storage. Direct calls through
-an unconstrained F are unsupported.
+and `function_result(F)` for the return type.
+
+A template function can call F as any other function.
+
+```rl
+fun<Function F> handle(Handler<F> handler, Int n) -> String:
+    let result = F(n)
+    if result is StringSerializable:
+        return to_string(result)
+    return "something else"s
+```
+
+The call returns a `function_result(F)`. As with a T, only what traits
+provide can be done with it until its type is checked with `is`.
+The arguments must have exactly the types that the function takes. This is
+checked when the template is instantiated.
