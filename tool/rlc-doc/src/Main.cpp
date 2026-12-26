@@ -609,6 +609,13 @@ struct Library
 	std::map<std::string, std::set<std::string>> traitsOfType;
 	std::map<std::string, std::set<std::string>> typesOfTrait;
 
+	// the path of a module in the library, without the extension
+	static std::string fileOf(std::string module)
+	{
+		std::replace(module.begin(), module.end(), '.', '/');
+		return module;
+	}
+
 	// the address of the page of a module, from the page of another
 	static std::string pageOf(llvm::StringRef module, llvm::StringRef from)
 	{
@@ -1024,8 +1031,15 @@ static bool readTraits(
 	llvm::SmallVector<std::string, 4> includeDirs = { LibraryPath };
 	llvm::SmallVector<std::string> inputs;
 	for (auto &module : modules)
-		if (not llvm::is_contained(EntryModules, module.name))
-			inputs.push_back(module.path);
+	{
+		if (llvm::is_contained(EntryModules, module.name))
+			continue;
+		// The path must be written as that of an import is, which on Windows has
+		// both separators. Otherwise the file is read twice.
+		llvm::SmallString<128> path(LibraryPath);
+		llvm::sys::path::append(path, Library::fileOf(module.name) + ".rl");
+		inputs.push_back(path.str().str());
+	}
 
 	llvm::SourceMgr sourceManager;
 	mlir::SourceMgrDiagnosticHandler diagnostics(sourceManager, &context);
