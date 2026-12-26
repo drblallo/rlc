@@ -30,7 +30,12 @@ cls<Action, UIValue... Args> OnClick:
 ```
 
 Makes an action when the widget is clicked. The arguments of the action come
-from `Args`.
+from `Args`, in the same order.
+
+```rl
+map simulation_events:
+    for<X, Y> Game.board[Y][X] -> OnClick<GameMark, X, Y>
+```
 
 **Satisfies:** [`Event`](#event).
 
@@ -41,7 +46,16 @@ cls<Action, UIValue... Args> OnRightClick:
     Args args...
 ```
 
-Makes an action when the widget is clicked with the right button.
+Makes an action when the widget is clicked with the right button. Here the
+selected unit shoots at the one that is clicked:
+
+```rl
+map simulation_events:
+    for<I> Game.units[I] -> Events<
+        OnClick<Select<"unit">, I>,
+        OnRightClick<GameShoot, Selected<"unit">, I>
+    >
+```
 
 **Satisfies:** [`Event`](#event).
 
@@ -51,12 +65,18 @@ Makes an action when the widget is clicked with the right button.
 cls<StringLiteral Name> Select
 ```
 
-A click that selects instead of acting on the game: OnClick\<Select\<Name>,
-I> stores the value of I under Name in the state of the interface, and
-the widget is drawn as selected while it holds that value. Clicking it
-again clears the selection. Selected\<Name> passes the value to an action,
-as in OnRightClick\<GameShoot, Selected\<"unit">, I>, which is not legal
-while nothing is selected.
+A click that selects instead of acting on the game. It stores a value under
+Name in the state of the interface, and the widget is drawn as selected while
+it holds that value. Clicking it again clears the selection. `Selected` passes
+the value to an action, which is not legal while nothing is selected.
+
+```rl
+map simulation_events:
+    for<I> Game.units[I] -> OnClick<Select<"unit">, I>
+
+map argument:
+    GameHeal.unit -> Selected<"unit">
+```
 
 **Satisfies:** [`SelectsValue`](../ui/clicks.md#selectsvalue).
 
@@ -73,8 +93,13 @@ cls<Exactly<Select> S, UIValue... Args> OnHover:
     Args args...
 ```
 
-A Select that is made as soon as the mouse is over the widget, and stays
-until it is over another one, as in OnHover\<Select\<"looked">, I>.
+A `Select` that is made as soon as the mouse is over the widget, and stays
+until it is over another one. A `Tooltip` shows what it selects.
+
+```rl
+map simulation_events:
+    for<I> Game.units[I] -> OnHover<Select<"looked">, I>
+```
 
 **Satisfies:** [`Event`](#event).
 
@@ -88,7 +113,18 @@ The action that a function returns, for a click that means a different action
 from time to time. The function takes the game followed by Int arguments, and
 returns an action of the game or an AnyGameAction. It is called to know
 whether the click is legal, so it must leave the game as it is: the interface
-applies the action.
+applies the action. Here a click heals a unit by as much as it lacks:
+
+```rl
+fun heal_fully(Game game, Int unit) -> GameHeal:
+    let action : GameHeal
+    action.unit = unit
+    action.amount = 10 - game.units[unit].health
+    return action
+
+map simulation_events:
+    for<I> Game.units[I] -> OnClick<ActionFrom<heal_fully>, I>
+```
 
 **Satisfies:** [`FunctionAction`](../ui/clicks.md#functionaction).
 
@@ -105,7 +141,15 @@ cls<Event... Handlers> Events:
     Handlers handlers...
 ```
 
-The events of a widget, as `OnClick` and `OnRightClick`.
+More than one event on the same widget.
+
+```rl
+map simulation_events:
+    for<I> Game.units[I] -> Events<
+        OnClick<Select<"unit">, I>,
+        OnRightClick<GameHeal, I, Constant<1>>
+    >
+```
 
 **Satisfies:** [`Event`](#event).
 
@@ -117,10 +161,15 @@ cls<Event... Handlers> FirstLegal:
 ```
 
 Clicks that share a button, of which the first that is legal is made. The
-order is that of the list:
+order is that of the list. Here a click on a unit shoots at it with the
+selected one, or heals it when that is not legal:
 
 ```rl
-FirstLegal<OnClick<GameMoveTo, X, Y>, OnClick<GameDeployAt, X, Y>>
+map simulation_events:
+    for<I> Game.units[I] -> FirstLegal<
+        OnClick<GameShoot, Selected<"unit">, I>,
+        OnClick<GameHeal, I, Constant<1>>
+    >
 ```
 
 **Satisfies:** [`Event`](#event).

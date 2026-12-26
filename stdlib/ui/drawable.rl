@@ -37,20 +37,32 @@ cls Text:
     StringLiteral suffix
 
 # The value, written as text.
+#
+#     map to_scene:
+#         Game -> Column<
+#             Field<"turn", Label<Text{prefix: "Turn "}>>,
+#             Field<"units", Label<Text{method: "size", suffix: " units"}>>
+#         >
 cls<Text T> Label:
     Bool unused
 
 fun<Text T> is_drawable(Label<T> kind):
     return
 
-# the shown text, continuing on another line after Width pixels
+# The shown text, continuing on another line after Width pixels.
+#
+#     map to_scene:
+#         Game -> Field<"story", Paragraph<220>>
 cls<Int Width> Paragraph:
     Bool unused
 
 fun<Int Width> is_drawable(Paragraph<Width> kind):
     return
 
-# the name of the member of an enum
+# The name of the member of an enum.
+#
+#     map to_scene:
+#         Game -> Field<"color", EnumLabel>
 cls EnumLabel:
     Bool unused
 
@@ -63,8 +75,12 @@ cls Face:
     Color color
 
 # A square showing one of the faces for each value of a bounded integer or an
-# enum: the first face for the smallest value. Count is deduced from the
-# faces, as in Cell<[Face{}, Face{text: "X"}]>.
+# enum: the first face for the smallest value. Count is deduced from the faces.
+#
+#     using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
+#
+#     map to_scene:
+#         Game.board[Int][Int] -> Mark
 cls<Int Count, Face[Count] Faces> Cell:
     Bool unused
 
@@ -74,14 +90,20 @@ fun<Int Count, Face[Count] Faces> is_drawable(Cell<Count, Faces> kind):
 fun<Int Count, Face[Count] Faces> is_clickable(Cell<Count, Faces> kind):
     return
 
-# a fixed text
+# A fixed text.
+#
+#     map to_scene:
+#         Game -> Column<Caption<"My game">, Field<"board">>
 cls<StringLiteral Title> Caption:
     Bool unused
 
 fun<StringLiteral Title> is_drawable(Caption<Title> kind):
     return
 
-# nothing, which takes no space and leaves no gap in a Column or a Row
+# Nothing, which takes no space and leaves no gap in a `Column` or a `Row`.
+#
+#     map to_scene:
+#         Unit.id -> Unseen
 cls Unseen:
     Bool unused
 
@@ -97,7 +119,10 @@ cls Circle:
     Int width
     Color color
 
-# a circle, as in Ring<Circle{radius: 20, width: 4, color: orange}>
+# A circle.
+#
+#     map to_scene:
+#         Game -> Row<Ring<Circle{radius: 20, width: 4, color: orange}>, Field<"turn">>
 cls<Circle C> Ring:
     Bool unused
 
@@ -113,8 +138,13 @@ cls Rectangle:
     Int height
     Color color
 
-# A rectangle filled with its color, as a table under the other Layers:
-# Filled<Rectangle{width: 880, height: 600, color: green}>.
+# A rectangle filled with its color, as a table under the other `Layers`.
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Filled<Rectangle{width: 880, height: 600, color: green}>,
+#             Field<"board">
+#         >
 cls<Rectangle R> Filled:
     Bool unused
 
@@ -127,15 +157,21 @@ fun<Rectangle R> is_clickable(Filled<R> kind):
 # The picture in File scaled to Width by Height pixels. The renderer is told
 # in which directory the files are. A file that is missing is drawn as a box
 # with its name.
+#
+#     map to_scene:
+#         Game -> Layers<Picture<"map.png", 880, 600>, Field<"board">>
 cls<StringLiteral File, Int Width, Int Height> Picture:
     Bool unused
 
 fun<StringLiteral File, Int Width, Int Height> is_drawable(Picture<File, Width, Height> kind):
     return
 
-# The picture whose file has the shown value in place of {} in Pattern, as in
-# PictureOf<"cards/{}.png", 120, 190>: a number, a text, or the name of the
-# member of an enum.
+# The picture whose file has the shown value in place of {} in Pattern: a
+# number, a text, or the name of the member of an enum. This shows
+# cards/7.png when the card is 7.
+#
+#     map to_scene:
+#         Game -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
 cls<StringLiteral Pattern, Int Width, Int Height> PictureOf:
     Bool unused
 
@@ -148,7 +184,13 @@ fun<StringLiteral Pattern, Int Width, Int Height> is_clickable(PictureOf<Pattern
 # ---- parts of the value
 
 # The field Name of the value, shown with the kind of its type, or with the
-# kind given after the name, as in Field<"turn", Label<Text{prefix: "turn "}>>.
+# kind given after the name.
+#
+#     map to_scene:
+#         Game -> Column<
+#             Field<"board">,
+#             Field<"turn", Label<Text{prefix: "Turn "}>>
+#         >
 cls<StringLiteral Name, Drawable... Kinds> Field:
     Kinds children...
 
@@ -156,15 +198,23 @@ fun<StringLiteral Name, Kinds...> is_drawable(Field<Name, Kinds...> kind):
     return
 
 # The fields Names of the value, in that order, each after its name and
-# shown with the kind of its type, as in NamedFields<["turn", "score"]>.
+# shown with the kind of its type.
+#
+#     map to_scene:
+#         Game -> NamedFields<["turn", "score"]>
 cls<Int Count, StringLiteral[Count] Names> NamedFields:
     Bool unused
 
 fun<Int Count, StringLiteral[Count] Names> is_drawable(NamedFields<Count, Names> kind):
     return
 
-# every field of the value, each after its name and shown with the kind of
-# its type: Kinds are those kinds, in the order of the fields
+# Every field of the value, each after its name and shown with the kind of
+# its type. A class without a rule is shown so. Kinds are the kinds of the
+# fields, in order.
+#
+#     map to_scene:
+#         # the four fields of a Player: name, health, coins, color
+#         Player -> Fields<Label<Text{}>, Label<Text{}>, Label<Text{}>, EnumLabel>
 cls<Drawable... Kinds> Fields:
     Kinds children...
 
@@ -179,8 +229,13 @@ fun<Kinds...> is_drawable(Fields<Kinds...> kind):
 # what everyone knows, or -2 for someone who sees everything. So can the
 # functions that give a pixel, after their other arguments.
 
-# K while F returns true, and otherwise the kind after it, or nothing, as in
-# When<is_over, Label<Text{method: "winner"}>>.
+# K while F returns true, and otherwise the kind after it, or nothing.
+#
+#     fun is_last(Game game) -> Bool:
+#         return game.turn == 10
+#
+#     map to_scene:
+#         Game -> When<is_last, Caption<"Last turn">, Field<"turn">>
 cls<Function F, Drawable K, Drawable... Otherwise> When:
     K child
     Otherwise otherwise...
@@ -188,8 +243,14 @@ cls<Function F, Drawable K, Drawable... Otherwise> When:
 fun<Function F, K, Otherwise...> is_drawable(When<F, K, Otherwise...> kind):
     return
 
-# K showing what F returns, as in Computed<cards_left, Label<Text{}>>. There
-# is nothing while the precondition of F does not hold.
+# K showing what F returns. There is nothing while the precondition of F does
+# not hold.
+#
+#     fun turns_left(Game game) -> Int:
+#         return 10 - game.turn
+#
+#     map to_scene:
+#         Game -> Computed<turns_left, Label<Text{suffix: " turns left"}>>
 cls<Function F, Drawable K> Computed:
     K child
 
@@ -197,11 +258,15 @@ fun<Function F, K> is_drawable(Computed<F, K> kind):
     return
 
 # K showing what F returns for the game and Args, which are arguments of a
-# click, as Selected<Name>. F takes the game followed by Ints. There is
-# nothing while nothing is selected, or while the precondition of F does not
-# hold, so this is a card of the selected unit:
+# click, as `Selected`. F takes the game followed by Ints. There is nothing
+# while nothing is selected, or while the precondition of F does not hold.
+# This shows the health of the selected unit:
 #
-#     ComputedFor<unit_card, Card, Selected<"unit">>
+#     fun health_of(Game game, Int unit) -> Int:
+#         return game.units[unit].health
+#
+#     map to_scene:
+#         Game -> ComputedFor<health_of, Label<Text{prefix: "Health "}>, Selected<"unit">>
 cls<Function F, Drawable K, UIValue... Args> ComputedFor:
     K child
     Args args...
@@ -210,11 +275,14 @@ fun<Function F, K, Args...> is_drawable(ComputedFor<F, K, Args...> kind):
     return
 
 # The circle C with K at its center. Its radius in pixels is what F returns
-# instead of that of C, as in
+# instead of that of C. As a `Computed`, it is not shown while the precondition
+# of F does not hold. This is a larger circle for a unit with more health:
 #
-#     Disc<base_radius, Circle{color: blue}, Label<Text{method: "wounds"}>>
+#     fun size_of(Unit unit) -> Int:
+#         return 10 + unit.health
 #
-# As a Computed, it is not shown while the precondition of F does not hold.
+#     map to_scene:
+#         Unit -> Disc<size_of, Circle{color: blue}, Field<"health">>
 cls<Function F, Circle C, Drawable K> Disc:
     K child
 
@@ -229,14 +297,21 @@ cls Stroke:
     Int width
     Color color
 
-# The shape whose corners F returns, drawn as S says. F returns a Vector or an array of any
-# class with Int or BInt fields x and y, in the order of the border. They are
-# pixels from the top left corner of what holds the shape, which takes no
-# space there, or from its place in a PlacedAt:
+# The shape whose corners F returns, drawn as S says. F returns a Vector or an
+# array of any class with Int or BInt fields x and y, in the order of the
+# border. They are pixels from the top left corner of what holds the shape,
+# which takes no space there, or from its place in a `PlacedAt`. As a `Computed`,
+# it is not shown while the precondition of F does not hold.
 #
-#     Layers<Table, Computed<lakes, PlacedAt<lake_at, Polygon<shore, Stroke{color: blue}>>>>
+#     fun shore(Game game) -> Vector<Pixel>:
+#         let corners : Vector<Pixel>
+#         corners.append(pixel(30, 4))
+#         corners.append(pixel(56, 50))
+#         corners.append(pixel(4, 50))
+#         return corners
 #
-# As a Computed, it is not shown while the precondition of F does not hold.
+#     map to_scene:
+#         Game -> Layers<Field<"board">, Polygon<shore, Stroke{color: blue}>>
 cls<Function F, Stroke S> Polygon:
     Bool unused
 
@@ -246,6 +321,9 @@ fun<Function F, Stroke S> is_drawable(Polygon<F, S> kind):
 # K, only to the player in the field owner of the shown value, or to
 # everyone when that is -1. The others see the kind after K, or nothing. This
 # is how a HiddenInformation is shown.
+#
+#     map to_scene:
+#         HiddenInformation<Card> -> OwnerOnly<Field<"value">, Caption<"a card">>
 cls<Drawable K, Drawable... Otherwise> OwnerOnly:
     K child
     Otherwise otherwise...
@@ -255,14 +333,20 @@ fun<K, Otherwise...> is_drawable(OwnerOnly<K, Otherwise...> kind):
 
 # ---- layout
 
-# children stacked vertically, each showing the whole value
+# Children stacked vertically, each showing the whole value.
+#
+#     map to_scene:
+#         Game -> Column<Caption<"My game">, Field<"board">, Field<"score">>
 cls<Drawable... Kinds> Column:
     Kinds children...
 
 fun<Kinds...> is_drawable(Column<Kinds...> kind):
     return
 
-# children side by side, each showing the whole value
+# Children side by side, each showing the whole value.
+#
+#     map to_scene:
+#         Game -> Row<Field<"board">, Field<"score">>
 cls<Drawable... Kinds> Row:
     Kinds children...
 
@@ -270,33 +354,46 @@ fun<Kinds...> is_drawable(Row<Kinds...> kind):
     return
 
 # Children side by side in lines of at most Width pixels, each showing the
-# whole value. The elements of a List and the buttons of ActionButtons, of
-# LegalButtons or of a Row of buttons continue on the next line, as in
-# Wrap<300, LegalButtons<GameWait, GameSail>>. Other children stay whole.
+# whole value. The elements of a `List` and the buttons of `ActionButtons`, of
+# `LegalButtons` or of a `Row` of buttons continue on the next line. Other
+# children stay whole.
+#
+#     map to_scene:
+#         Game -> Wrap<300, LegalButtons<GameWait, GamePaint>>
 cls<Int Width, Drawable... Kinds> Wrap:
     Kinds children...
 
 fun<Int Width, Kinds...> is_drawable(Wrap<Width, Kinds...> kind):
     return
 
-# children drawn over each other at the same place, the first at the bottom
+# Children drawn over each other at the same place, the first at the bottom.
+#
+#     map to_scene:
+#         Game -> Layers<Picture<"map.png", 880, 600>, Field<"score">>
 cls<Drawable... Kinds> Layers:
     Kinds children...
 
 fun<Kinds...> is_drawable(Layers<Kinds...> kind):
     return
 
-# the elements of an array in rows of Columns elements, each shown with
-# the kind of its type, or with the kind given after Columns, as in
-# Grid<3, Mark>
+# The elements of an array in rows of Columns elements, each shown with
+# the kind of its type, or with the kind given after Columns.
+#
+#     map to_scene:
+#         # two rows of three
+#         Game.hand -> Grid<3, Label<Text{}>>
 cls<Int Columns, Drawable... Kinds> Grid:
     Kinds children...
 
 fun<Int Columns, Kinds...> is_drawable(Grid<Columns, Kinds...> kind):
     return
 
-# A matrix is an outer array of rows. Keep both simulation steps so
-# row-level events and cell paths work just as in two explicit grids.
+# An array of rows. The rules of the squares, as Game.board[Int][Int], tell how
+# they look and what they do.
+#
+#     map to_scene:
+#         Game.board -> Grid2D
+#         Game.board[Int][Int] -> Label<Text{}>
 cls Grid2D:
     Bool unused
 
@@ -308,18 +405,27 @@ fun<T, Int Columns, Int Rows> matrix_layout(T[Columns][Rows] matrix) -> Grid<1, 
     let layout : Grid<1, Grid<Columns>>
     return layout
 
-# the elements of a vector or an array stacked vertically, each shown with
-# the kind of its type, or with the kind given, as in List<Label<Text{}>>
+# The elements of a vector or an array stacked vertically, each shown with
+# the kind of its type, or with the kind given.
+#
+#     map to_scene:
+#         Game -> Field<"units", List<Field<"health">>>
 cls<Drawable... Kinds> List:
     Kinds children...
 
 fun<Kinds...> is_drawable(List<Kinds...> kind):
     return
 
-# the elements of a vector or an array, each drawn on the square of a grid
-# at the column and row its fields X and Y hold, so that over a Grid in
-# Layers they appear on the squares of the grid. As in Grid, a kind given
+# The elements of a vector or an array, each drawn on the square of a grid
+# at the column and row its fields X and Y hold, so that over a `Grid` in
+# `Layers` they appear on the squares of the grid. As in `Grid`, a kind given
 # after Y replaces the kind of the type of the elements.
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Field<"board", Grid2D>,
+#             Field<"units", Scatter<"x", "y", Field<"health">>>
+#         >
 cls<StringLiteral X, StringLiteral Y, Drawable... Kinds> Scatter:
     Kinds children...
 
@@ -328,17 +434,45 @@ fun<StringLiteral X, StringLiteral Y, Kinds...> is_drawable(Scatter<X, Y, Kinds.
 
 # The elements of a vector or an array, each centered at the pixel that the
 # functions X and Y give, from the game and the position of the element in
-# the collection. As a Scatter it takes no space, so that it lies over a
-# picture in Layers. Elements at the same pixel are put side by side, and an
+# the collection. As a `Scatter` it takes no space, so that it lies over a
+# picture in `Layers`. Elements at the same pixel are put side by side, and an
 # element is not shown while the precondition of X or Y does not hold.
+#
+#     fun unit_x(Game game, Int unit) -> Int:
+#         return 20 + (game.units[unit].x * 40)
+#
+#     fun unit_y(Game game, Int unit) -> Int:
+#         return 20 + (game.units[unit].y * 40)
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Picture<"map.png", 880, 600>,
+#             Field<"units", Placed<unit_x, unit_y, Field<"health">>>
+#         >
 cls<Function X, Function Y, Drawable... Kinds> Placed:
     Kinds children...
 
 fun<Function X, Function Y, Kinds...> is_drawable(Placed<X, Y, Kinds...> kind):
     return
 
-# Placed with a single function F, which returns any class with Int or BInt
+# `Placed` with a single function F, which returns any class with Int or BInt
 # fields x and y.
+#
+#     cls Pixel:
+#         Int x
+#         Int y
+#
+#     fun unit_at(Game game, Int unit) -> Pixel:
+#         let place : Pixel
+#         place.x = 20 + (game.units[unit].x * 40)
+#         place.y = 20 + (game.units[unit].y * 40)
+#         return place
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Picture<"map.png", 880, 600>,
+#             Field<"units", PlacedAt<unit_at, Field<"health">>>
+#         >
 cls<Function F, Drawable... Kinds> PlacedAt:
     Kinds children...
 
@@ -353,10 +487,11 @@ cls CollectionOptions:
     Bool stacked
     Bool every_index
 
-# A Placed or a PlacedAt with other options. On the models of the units of a
-# game, model_at takes the game, the number of the unit and that of the model:
+# A `Placed` or a `PlacedAt` with other options. This draws the units that are
+# at the same pixel over each other:
 #
-#     WithOptions<CollectionOptions{every_index: true}, PlacedAt<model_at, Token>>
+#     map to_scene:
+#         Game.units -> WithOptions<CollectionOptions{stacked: true}, PlacedAt<unit_at, Field<"health">>>
 cls<CollectionOptions O, Drawable K> WithOptions:
     K child
 
@@ -365,7 +500,10 @@ fun<CollectionOptions O, K> is_drawable(WithOptions<O, K> kind):
 
 # ---- decoration
 
-# a text before the child, as in Titled<"turn ", Field<"turn">>
+# A text before the child.
+#
+#     map to_scene:
+#         Game -> Titled<"Turn ", Field<"turn">>
 cls<StringLiteral Title, Drawable K> Titled:
     K child
 
@@ -385,14 +523,20 @@ cls Area:
     Color border
     Bool centered
 
-# a child in a rectangle, as in Boxed<Area{width: 300, padding: 8}, K>
+# A child in a rectangle.
+#
+#     map to_scene:
+#         Game -> Boxed<Area{padding: 10, radius: 8, color: yellow}, Field<"score">>
 cls<Area A, Drawable K> Boxed:
     K child
 
 fun<Area A, K> is_drawable(Boxed<A, K> kind):
     return
 
-# the child with other sizes
+# The child with other sizes, another font or another color of the texts.
+#
+#     map to_scene:
+#         Game -> Style<Sizes{font: 44, weight: bold}, Field<"score">>
 cls<Sizes S, Drawable K> Style:
     K child
 
@@ -400,7 +544,10 @@ fun<Sizes S, K> is_drawable(Style<S, K> kind):
     return
 
 # The child on the background of a button, to click something else than a
-# Button: WithEvents<Framed<Computed<weapon, Label<Text{}>>>, OnClick<GameUse>>.
+# `Button`.
+#
+#     map to_scene:
+#         Game -> WithEvents<Framed<Field<"score">>, OnClick<GameWait>>
 cls<Drawable K> Framed:
     K child
 
@@ -413,6 +560,9 @@ fun<K> is_clickable(Framed<K> kind):
 # The child without the marks of what can be clicked now, for a scene where
 # that is nearly everything. What is selected and what is under the mouse are
 # still marked.
+#
+#     map to_scene:
+#         Game -> Unmarked<Field<"board">>
 cls<Drawable K> Unmarked:
     K child
 
@@ -421,9 +571,20 @@ fun<K> is_drawable(Unmarked<K> kind):
 
 # The child beside the mouse and over everything else, while the mouse rests on
 # a widget that has OnHover<Select<Name>, ...>. It takes no space and no clicks.
-# A card of the unit under the mouse is:
+# This shows the health of the unit under the mouse:
 #
-#     Tooltip<"looked", ComputedFor<unit_card, Card, Selected<"looked">>>
+#     fun health_of(Game game, Int unit) -> Int:
+#         return game.units[unit].health
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Field<"units">,
+#             Tooltip<"looked", ComputedFor<health_of, Label<Text{}>, Selected<"looked">>>
+#         >
+#         Unit -> Field<"color", Cell<[Face{text: "R"}, Face{text: "B"}]>>
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnHover<Select<"looked">, I>
 cls<StringLiteral Name, Drawable K> Tooltip:
     K child
 
@@ -433,6 +594,9 @@ fun<StringLiteral Name, K> is_drawable(Tooltip<Name, K> kind):
 # ---- clicks
 
 # A button with a title, and what it does.
+#
+#     map to_scene:
+#         Game -> Column<Field<"board">, Button<"I am done", OnClick<GameWait>>>
 cls<StringLiteral Title, Event... Handlers> Button:
     Handlers handlers...
 
@@ -442,7 +606,11 @@ fun<StringLiteral Title, Handlers...> is_drawable(Button<Title, Handlers...> kin
 fun<StringLiteral Title, Handlers...> is_clickable(Button<Title, Handlers...> kind):
     return
 
-# Inline handlers for a particular occurrence of a widget.
+# A widget with its own events. The rules of `simulation_events` give events to
+# a part of the game, wherever it is shown, and this only to one widget.
+#
+#     map to_scene:
+#         Game -> WithEvents<Ring<Circle{radius: 20, color: red}>, OnClick<GameWait>>
 cls<Drawable K, Event... Handlers> WithEvents:
     K child
     Handlers handlers...
@@ -455,18 +623,23 @@ fun<Clickable K, Handlers...> is_clickable(WithEvents<K, Handlers...> kind):
 
 # ---- buttons made from actions
 
-# A row of buttons for Actions, titled after them: ActionButtons<GameEndMove>
-# is a button "End move". The rules of `argument` tell where the arguments of
-# an action come from. One of them can have no rule, which makes a button for
-# each of its values: with an enum argument, ActionButtons<GameTurn> makes the
-# buttons "Turn left", "Turn right" and so on.
+# A row of buttons for Actions, titled after them: the button of GameEndMove
+# is "End move". The rules of `argument` tell where the arguments of an action
+# come from. One of them can have no rule, which makes a button for each of its
+# values, as "Paint red" and "Paint blue" here:
+#
+#     map to_scene:
+#         Game -> Column<Field<"board">, ActionButtons<GameEndMove, GamePaint>>
 cls<Actions...> ActionButtons:
     Actions items...
 
 fun<Actions...> is_drawable(ActionButtons<Actions...> kind):
     return
 
-# the buttons of ActionButtons that are legal, without the others
+# The buttons of `ActionButtons` that are legal, without the others.
+#
+#     map to_scene:
+#         Game -> Column<Field<"board">, LegalButtons<GameEndMove, GamePaint>>
 cls<Actions...> LegalButtons:
     Actions items...
 
@@ -478,9 +651,19 @@ fun<Actions...> is_drawable(LegalButtons<Actions...> kind):
 # functions X and Y give from the game and the arguments of the action, as
 # Ints, and those at the same pixel are put side by side. K is what a target
 # looks like, and what marks it under the mouse. It shows the action, as the
-# kinds of button_face do:
+# kinds of `button_face` do.
 #
-#     ActionSpots<GameMove, spot_x, spot_y, Ring<Circle{radius: 20, width: 4}>>
+#     fun square_x(Game game, Int x, Int y) -> Int:
+#         return 20 + (x * 40)
+#
+#     fun square_y(Game game, Int x, Int y) -> Int:
+#         return 20 + (y * 40)
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Field<"board">,
+#             ActionSpots<GameMark, square_x, square_y, Ring<Circle{radius: 16, width: 4}>>
+#         >
 cls<Action, Function X, Function Y, Drawable K> ActionSpots:
     Action action
     K child
@@ -488,8 +671,20 @@ cls<Action, Function X, Function Y, Drawable K> ActionSpots:
 fun<Action, Function X, Function Y, K> is_drawable(ActionSpots<Action, X, Y, K> kind):
     return
 
-# ActionSpots with a single function F, which returns any class with Int or
-# BInt fields x and y.
+# `ActionSpots` with a single function F, which returns any class with Int or
+# BInt fields x and y, as the Pixel of `PlacedAt`.
+#
+#     fun square_at(Game game, Int x, Int y) -> Pixel:
+#         let place : Pixel
+#         place.x = 20 + (x * 40)
+#         place.y = 20 + (y * 40)
+#         return place
+#
+#     map to_scene:
+#         Game -> Layers<
+#             Field<"board">,
+#             ActionSpotsAt<GameMark, square_at, Ring<Circle{radius: 16, width: 4}>>
+#         >
 cls<Action, Function F, Drawable K> ActionSpotsAt:
     Action action
     K child
@@ -498,7 +693,10 @@ fun<Action, Function F, K> is_drawable(ActionSpotsAt<Action, F, K> kind):
     return
 
 # The title of an action, as "End move" for GameEndMove. It shows an action, so
-# it goes in the rules of `button_face` and in ActionSpots.
+# it goes in the rules of `button_face` and in `ActionSpots`.
+#
+#     map button_face:
+#         GameEndMove -> Row<Picture<"flag.png", 20, 20>, ActionTitle>
 cls ActionTitle:
     Bool unused
 
@@ -559,14 +757,24 @@ map animated_value:
 
 # K for that many milliseconds from the start of the animation, during which
 # the progress of what is inside goes from 0 to 1000. An animation is over when
-# nothing in it lasts any more, and what is not in a Lasts is not shown.
+# nothing in it lasts any more, and what is not in a `Lasts` is not shown. Shot is
+# the class in the example of `Animation`.
+#
+#     map to_scene:
+#         Shot -> Lasts<400, Travels<"start", "end", Ring<Circle{radius: 4, color: yellow}>>>
 cls<Int Milliseconds, Drawable K> Lasts:
     K child
 
 fun<Int Milliseconds, K> is_drawable(Lasts<Milliseconds, K> kind):
     return
 
-# K that many milliseconds later
+# K that many milliseconds later. This explodes after the shot has arrived:
+#
+#     map to_scene:
+#         Shot -> Layers<
+#             Lasts<400, Travels<"start", "end", Ring<Circle{radius: 4}>>>,
+#             Delayed<400, Lasts<250, Expands<"end", Circle{radius: 20, color: orange}>>>
+#         >
 cls<Int Milliseconds, Drawable K> Delayed:
     K child
 
@@ -574,7 +782,10 @@ fun<Int Milliseconds, K> is_drawable(Delayed<Milliseconds, K> kind):
     return
 
 # K centered on the straight line between the pixels in two fields of the
-# value, of a class with Int fields x and y, and moving along it
+# value, of a class with Int fields x and y, and moving along it.
+#
+#     map to_scene:
+#         Shot -> Lasts<400, Travels<"start", "end", Picture<"arrow.png", 30, 30>>>
 cls<StringLiteral Start, StringLiteral End, Drawable K> Travels:
     K child
 
@@ -582,7 +793,10 @@ fun<StringLiteral Start, StringLiteral End, K> is_drawable(Travels<Start, End, K
     return
 
 # K centered at the pixel in a field of the value, and moving up by Pixels, as a
-# number of points does
+# number of points does.
+#
+#     map to_scene:
+#         Shot -> Lasts<800, Rises<"end", 30, Caption<"Hit!">>>
 cls<StringLiteral At, Int Pixels, Drawable K> Rises:
     K child
 
@@ -590,15 +804,26 @@ fun<StringLiteral At, Int Pixels, K> is_drawable(Rises<At, Pixels, K> kind):
     return
 
 # K centered at the pixel that F returns for the value and the progress, from 0
-# to 1000, which can follow any path
+# to 1000, which can follow any path. This one goes down faster and faster:
+#
+#     fun falls(Shot shot, Int progress) -> Pixel:
+#         let place = shot.start
+#         place.y = place.y + ((progress * progress) / 10000)
+#         return place
+#
+#     map to_scene:
+#         Shot -> Lasts<600, Follows<falls, Ring<Circle{radius: 6}>>>
 cls<Function F, Drawable K> Follows:
     K child
 
 fun<Function F, K> is_drawable(Follows<F, K> kind):
     return
 
-# a circle around the pixel in a field of the value, which grows from nothing
-# to the radius of C
+# A circle around the pixel in a field of the value, which grows from nothing
+# to the radius of C.
+#
+#     map to_scene:
+#         Shot -> Lasts<250, Expands<"end", Circle{radius: 20, width: 3, color: orange}>>
 cls<StringLiteral At, Circle C> Expands:
     Bool unused
 

@@ -9,7 +9,10 @@ trait<T> Event:
     fun<G, Language L> add_clicks(Emitter<G, L> out, T event, Vector<ResolvedClick> clicks)
 
 # Makes an action when the widget is clicked. The arguments of the action come
-# from `Args`.
+# from `Args`, in the same order.
+#
+#     map simulation_events:
+#         for<X, Y> Game.board[Y][X] -> OnClick<GameMark, X, Y>
 cls<Action, UIValue... Args> OnClick:
     Args args...
 
@@ -17,7 +20,14 @@ fun<G, Language L, Action, Args...> add_clicks(Emitter<G, L> out, OnClick<Action
     let action : Action
     clicks.append(click_of(out, action, event, 1))
 
-# Makes an action when the widget is clicked with the right button.
+# Makes an action when the widget is clicked with the right button. Here the
+# selected unit shoots at the one that is clicked:
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> Events<
+#             OnClick<Select<"unit">, I>,
+#             OnRightClick<GameShoot, Selected<"unit">, I>
+#         >
 cls<Action, UIValue... Args> OnRightClick:
     Args args...
 
@@ -25,20 +35,27 @@ fun<G, Language L, Action, Args...> add_clicks(Emitter<G, L> out, OnRightClick<A
     let action : Action
     clicks.append(click_of(out, action, event, 3))
 
-# A click that selects instead of acting on the game: OnClick<Select<Name>,
-# I> stores the value of I under Name in the state of the interface, and
-# the widget is drawn as selected while it holds that value. Clicking it
-# again clears the selection. Selected<Name> passes the value to an action,
-# as in OnRightClick<GameShoot, Selected<"unit">, I>, which is not legal
-# while nothing is selected.
+# A click that selects instead of acting on the game. It stores a value under
+# Name in the state of the interface, and the widget is drawn as selected while
+# it holds that value. Clicking it again clears the selection. `Selected` passes
+# the value to an action, which is not legal while nothing is selected.
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<Select<"unit">, I>
+#
+#     map argument:
+#         GameHeal.unit -> Selected<"unit">
 cls<StringLiteral Name> Select:
     Bool unused
 
 fun<StringLiteral Name> selection_name(Select<Name> select) -> StringLiteral:
     return Name
 
-# A Select that is made as soon as the mouse is over the widget, and stays
-# until it is over another one, as in OnHover<Select<"looked">, I>.
+# A `Select` that is made as soon as the mouse is over the widget, and stays
+# until it is over another one. A `Tooltip` shows what it selects.
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnHover<Select<"looked">, I>
 cls<Exactly<Select> S, UIValue... Args> OnHover:
     Args args...
 
@@ -50,7 +67,16 @@ fun<G, Language L, S, Args...> add_clicks(Emitter<G, L> out, OnHover<S, Args...>
 # from time to time. The function takes the game followed by Int arguments, and
 # returns an action of the game or an AnyGameAction. It is called to know
 # whether the click is legal, so it must leave the game as it is: the interface
-# applies the action.
+# applies the action. Here a click heals a unit by as much as it lacks:
+#
+#     fun heal_fully(Game game, Int unit) -> GameHeal:
+#         let action : GameHeal
+#         action.unit = unit
+#         action.amount = 10 - game.units[unit].health
+#         return action
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<ActionFrom<heal_fully>, I>
 cls<Function F> ActionFrom:
     Bool unused
 
@@ -61,7 +87,13 @@ fun<G, Language L, Function F> check_action_function(Emitter<G, L> out, ActionFr
     if !returns_action(F, G) or arity_after_game(F, G) != count:
         signature_error(out, out.event_location, function_name(F), type_name(G), "an action", count)
 
-# The events of a widget, as `OnClick` and `OnRightClick`.
+# More than one event on the same widget.
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> Events<
+#             OnClick<Select<"unit">, I>,
+#             OnRightClick<GameHeal, I, Constant<1>>
+#         >
 cls<Event... Handlers> Events:
     Handlers handlers...
 
@@ -71,9 +103,14 @@ fun<G, Language L, Handlers...> add_clicks(Emitter<G, L> out, Events<Handlers...
             add_clicks(out, handler, clicks)
 
 # Clicks that share a button, of which the first that is legal is made. The
-# order is that of the list:
+# order is that of the list. Here a click on a unit shoots at it with the
+# selected one, or heals it when that is not legal:
 #
-#     FirstLegal<OnClick<GameMoveTo, X, Y>, OnClick<GameDeployAt, X, Y>>
+#     map simulation_events:
+#         for<I> Game.units[I] -> FirstLegal<
+#             OnClick<GameShoot, Selected<"unit">, I>,
+#             OnClick<GameHeal, I, Constant<1>>
+#         >
 cls<Event... Handlers> FirstLegal:
     Handlers handlers...
 

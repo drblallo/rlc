@@ -38,15 +38,21 @@ fun<G, Language L, V> given_code(Emitter<G, L> out, V value) -> ValueCode:
     return result
 
 # Always the same number.
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<GameHeal, I, Constant<1>>
 cls<Int N> Constant:
     Bool unused
 
 fun<G, Language L, Int N> value_code(Emitter<G, L> out, Constant<N> value) -> ValueCode:
     return known_code(out, to_string(N))
 
-# The position of an element in its collection: the `I` that
-# `for<I> Game.units[I]` captures. N counts the collections around the element,
-# from the outermost.
+# The position of an element in its collection. It is not written: it is what
+# the I of `for<I>` stands for. N counts the collections around the element, from
+# the outermost, so Y is PathIndex<Int, 0> here, and X is PathIndex<Int, 1>:
+#
+#     map simulation_events:
+#         for<X, Y> Game.board[Y][X] -> OnClick<GameMark, X, Y>
 cls<T, Int N> PathIndex:
     Bool unused
 
@@ -54,7 +60,10 @@ fun<G, Language L, Int N> value_code(Emitter<G, L> out, PathIndex<Int, N> value)
     return known_code(out, index_code(out, N))
 
 # The field Name of the element at the position I, also inside of a child
-# widget: `Get<I, "id">` for the I of `for<I> Game.units[I]`.
+# widget. Here the action takes the id of the unit instead of its position:
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<GamePick, Get<I, "id">>
 cls<Exactly<PathIndex> I, StringLiteral Name> Get:
     I index
 
@@ -65,7 +74,10 @@ fun<G, Language L, Int N, StringLiteral Name> value_code(Emitter<G, L> out, Get<
         error_at(out.event_location, "expected an Int or BInt field named "s + s(Name) + " on the element of the path"s)
     return known_code(out, "as_number("s + out.elements.get(N) + "."s + s(Name) + ")"s)
 
-# The sum of two numbers.
+# The sum of two numbers. Here the first unit has the number 1:
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<GamePick, Add<I, Constant<1>>>
 cls<UIValue A, UIValue B> Add:
     A left
     B right
@@ -77,19 +89,30 @@ fun<G, Language L, A, B> value_code(Emitter<G, L> out, Add<A, B> value) -> Value
         error_at(out.event_location, "Selected and Call cannot be added to other arguments"s)
     return known_code(out, left.code + " + "s + right.code)
 
-# The value that a click stored with `Select<Name>`. The action is not legal
+# The value that a click stored with `Select`. The action is not legal
 # while nothing is selected.
+#
+#     map argument:
+#         GameHeal.unit -> Selected<"unit">
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<Select<"unit">, I>
 cls<StringLiteral Name> Selected:
     Bool unused
 
 fun<G, Language L, StringLiteral Name> value_code(Emitter<G, L> out, Selected<Name> value) -> ValueCode:
     return optional_code(out, "selected(state, "s + quoted(out, Name) + ")"s)
 
-# What the function F of the game returns for the game and the arguments, as
-# in OnClick<GamePlaceBlip, Call<spawn_index, X, Y>>. F takes the game
-# followed by Int arguments and returns an Int. The click is not legal when
-# the precondition of F does not hold, or when the action rejects the
+# What the function F of the game returns for the game and the arguments. F
+# takes the game followed by Int arguments and returns an Int. The click is not
+# legal when the precondition of F does not hold, or when the action rejects the
 # result, as a BInt does with a number out of its bounds.
+#
+#     fun missing_health(Game game, Int unit) -> Int:
+#         return 10 - game.units[unit].health
+#
+#     map simulation_events:
+#         for<I> Game.units[I] -> OnClick<GameHeal, I, Call<missing_health, I>>
 cls<Function F, UIValue... Args> Call:
     Args args...
 
@@ -104,7 +127,12 @@ fun<G, Language L, Function F, Args...> value_code(Emitter<G, L> out, Call<F, Ar
 # ---- the arguments of buttons
 
 # The value that a button stands for. An argument with this has a button for
-# each of its values.
+# each of its values. It is what an argument without a rule has, so it is only
+# needed to undo a rule for the type of the argument, here the enum Paint:
+#
+#     map argument:
+#         Paint -> Constant<0>
+#         GamePaint.color -> OwnValue
 cls OwnValue:
     Bool unused
 
