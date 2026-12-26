@@ -18,6 +18,7 @@ cls Counted:
 
 fun main() -> Int:
   let copies = __builtin_malloc_do_not_use<Int>(1)
+  copies[0] = 0
   let element : Counted
   element.value = 1
   element.copies = copies

@@ -54,6 +54,23 @@ namespace mlir::rlc
 				{ enumOp.getLoc(), enumOp.getLoc() });
 		rewriter.setInsertionPointToStart(bb);
 
+		// a number that is not that of a member would give a value without a name
+		auto newValue = f.getBody().front().getArgument(1);
+		auto message = ("from_int was given a number that is not that of a member "
+										"of enum " +
+										enumOp.getName())
+											 .str();
+		auto first = rewriter.create<mlir::rlc::Constant>(
+				enumOp.getLoc(), static_cast<int64_t>(0));
+		auto notBefore = rewriter.create<mlir::rlc::GreaterEqualOp>(
+				enumOp.getLoc(), newValue, first);
+		rewriter.create<mlir::rlc::AssertOp>(enumOp.getLoc(), notBefore, message);
+		auto last = rewriter.create<mlir::rlc::Constant>(
+				enumOp.getLoc(), static_cast<int64_t>(enumOp.countFields() - 1));
+		auto notAfter = rewriter.create<mlir::rlc::LessEqualOp>(
+				enumOp.getLoc(), newValue, last);
+		rewriter.create<mlir::rlc::AssertOp>(enumOp.getLoc(), notAfter, message);
+
 		auto value = rewriter.create<mlir::rlc::UnresolvedMemberAccess>(
 				enumOp.getLoc(),
 				mlir::rlc::UnknownType::get(rewriter.getContext()),

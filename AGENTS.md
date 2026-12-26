@@ -315,6 +315,6 @@ imports them. `hidden` and the action groups must not depend on machine
 learning, since interfaces and games use them. `Byte`, arrays and vectors are
 not enumerable. In `string`, numbers and lists that do not fit are not read,
 and `load_file` replaces the string; the interpreter does the same. Still to
-be decided is moving `ui.inspect` next to the tests. All tests passed after
-the split of `action`. The user asked not to run them between modules, so
-what came after was compiled and not tested.
+be decided is moving `ui.inspect` next to the tests. Enums have no `==` by
+design. All tests passed after the review of `enum_utils`. The user asked not
+to run them between modules.

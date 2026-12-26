@@ -18,8 +18,8 @@
 
 # Every enum, whose functions the compiler writes. `max` returns the position
 # of the last member, `as_int` that of the value, and `from_int` changes the
-# value to the member at a position. `as_string_literal` returns the name of
-# the member.
+# value to the member at a position, which must exist. `as_string_literal`
+# returns the name of the member.
 trait<T> Enum:
   fun max(T obj) -> Int
   fun is_enum(T obj) -> Bool

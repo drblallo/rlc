@@ -24,6 +24,8 @@ Other changes that can be noticed:
 * `BoundedVector.append` returns whether the element was added.
 * An `Int` or a `Byte` that is out of range and a list too long for a
   `BoundedVector` are not read from text.
+* `from_int` stops the program if the number is not that of a member of the
+  enum.
 * `load_file` replaces the string instead of adding to it.
 * `Byte`, arrays and vectors are reported as not enumerable, and a `Vector` in
   a state is always reported as ignored by machine learning.

@@ -30,12 +30,12 @@ int main() {
     rl_is_enum__Signal_r_bool(&is_enum, &signal);
     int64_t max_value;
     rl_max__Signal_r_int64_t(&max_value, &signal);
-    int64_t value = 5;
+    int64_t value = 2;
     rl_from_int__Signal_int64_t(&signal, &value);
     int64_t result;
     rl_as_int__Signal_r_int64_t(&result, &signal);
     char* str;
     char* s = "scizzor";
     rl_as_string_literal__Signal_r_strlit(&str, &signal);
-    return strcmp(str, s) == 0;
+    return strcmp(str, s) != 0;
 }
