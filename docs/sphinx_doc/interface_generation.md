@@ -155,9 +155,19 @@ A `Cell` is simpler. Its size is fixed, it remembers its place, and it draws a s
 
 ## The classes that come with RLC
 
-They are in `rlc.pygame_ui.base`. The classes of `ui.py`, in green, extend them:
+They are in `rlc.pygame_ui.base`. The classes of `ui.py`, in green, extend them. Each
+green box also shows what the class has when it starts to draw:
 
-![Node is at the top. Label, Cell and Layout extend it, and the classes of the game extend those](imgs/ui_hierarchy.svg)
+![Each class of the game beside the one it extends, with its value, indices and ctx.targets](imgs/ui_hierarchy.svg)
+
+Follow the numbers from 1:
+
+* `value` goes from the whole game to a single slot.
+* `self.indices` gets the row in step 5 and the column in step 6.
+* `ctx.targets` starts empty. Each square adds itself after it is drawn, so step 7
+  finds the square of step 6 in it. After the last square there are nine.
+
+The rest of the board repeats steps 5 to 7 with other numbers.
 
 | Class | What it is |
 | --- | --- |
