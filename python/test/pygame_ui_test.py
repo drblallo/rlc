@@ -13,7 +13,7 @@ pygame = pytest.importorskip("pygame")
 
 from rlc.pygame_ui import base
 from rlc.pygame_ui.base import (
-    ActionList, Button, Cell, Column, Context, Grid, Label, Layers, Row, Scatter, Styled,
+    ActionList, Button, Cell, Column, Context, Grid, Label, Layers, Row, Scatter, WithSizes,
     Theme, WithActionList, call, dispatch, draw, hit, prepare, select, selected, window_size,
 )
 
@@ -51,7 +51,7 @@ def frame(root, value, ctx, state=None):
 
 
 class Square(Cell):
-    faces = [("", None), ("X", "red"), ("O", (0, 0, 255))]
+    styles = [("", None), ("X", "red"), ("O", (0, 0, 255))]
 
 
 class Squares(Grid):
@@ -88,17 +88,17 @@ def test_column_and_row_stack_their_children_with_their_fields(ctx):
         assert second[axis] == first[axis] + first.size[axis] + 2
 
 
-def test_cell_faces_are_indexed_by_the_value_minus_first():
+def test_cell_styles_are_indexed_by_the_value_minus_first():
     class Dice(Cell):
-        faces = [("1", None), ("2", None)]
+        styles = [("1", None), ("2", None)]
         first = 1
 
-    assert Square(()).face(2) == ("O", (0, 0, 255))
-    assert Dice(()).face(2) == ("2", None)
+    assert Square(()).style(2) == ("O", (0, 0, 255))
+    assert Dice(()).style(2) == ("2", None)
 
 
 class Piece(Cell):
-    faces = [("P", None)]
+    styles = [("P", None)]
     buttons = (1, 3)
 
     def action(self, state, button):
@@ -168,7 +168,7 @@ def test_dispatch_applies_only_legal_clicks(ctx):
 
 
 def test_styled_changes_the_sizes_of_its_children(ctx):
-    class Big(Styled):
+    class Big(WithSizes):
         style = dict(cell_size=20, gap=0)
         children = [("grid", Squares, "")]
 
@@ -283,7 +283,7 @@ def test_what_shows_nothing_leaves_no_gap(ctx):
     frame(several, SimpleNamespace(a="one", b="two"), ctx, game)
     assert several.c.rect.top > last.top
     # a layout whose children show nothing shows nothing either
-    assert Styled.measure(type("Only", (Styled,), {"children": [("b", IsShort, "b")]})(()), long, ctx) is None
+    assert WithSizes.measure(type("Only", (WithSizes,), {"children": [("b", IsShort, "b")]})(()), long, ctx) is None
     other = ShortOrNot(())
     frame(other, "longer", ctx, game)
     assert other.shown[0][0].text(None) == "long"

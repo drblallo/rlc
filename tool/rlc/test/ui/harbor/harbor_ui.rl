@@ -70,7 +70,7 @@ using Map = Layers<
     ActionSpots<GamePost, post_x, post_y, Field<"guard", PictureOf<"guard_{}.png", 18, 18>>>
 >
 
-map button_face:
+map button_content:
     GameWait -> Caption<"Stay in the harbor">
 
 map to_scene:

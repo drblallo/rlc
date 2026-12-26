@@ -32,7 +32,7 @@ fun is_drawable(HealthBar kind):
     return
 ```
 
-**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`EveryIndex`](#everyindex), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Stacked`](#stacked), [`Style`](#style), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`Wrap`](#wrap).
+**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`EveryIndex`](#everyindex), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Stacked`](#stacked), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`WithSizes`](#withsizes), [`Wrap`](#wrap).
 
 ## Clickable
 
@@ -135,30 +135,30 @@ map to_scene:
 
 **Satisfies:** [`Drawable`](#drawable).
 
-### Face
+### Style
 
 ```rlc
-cls Face:
+cls Style:
     StringLiteral text
     Color color
 ```
 
 The text and the background color of a `Cell`, for one value. Leave out what
-you do not need: `Face{}` is an empty cell with the usual color.
+you do not need: `Style{}` is an empty cell with the usual color.
 
 **Example:**
 
 ```rl
-using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
+using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
 ```
 
 ### Cell
 
 ```rlc
-cls<Int Count, Face[Count] Faces> Cell
+cls<Int Count, Style[Count] Styles> Cell
 ```
 
-A square with a text and a color that depend on the value. The first `Face`
+A square with a text and a color that depend on the value. The first `Style`
 is for the smallest value, the second for the next one, and so on. In the
 example, 0 is an empty square, 1 is a red X and 2 is an O.
 
@@ -167,7 +167,7 @@ The value must be a `BInt` or an enum. There is no need to write `Count`.
 **Example:**
 
 ```rl
-using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
+using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
 
 map to_scene:
     Game.board[Int][Int] -> Mark
@@ -916,10 +916,10 @@ map to_scene:
 
 **Satisfies:** [`Drawable`](#drawable).
 
-### Style
+### WithSizes
 
 ```rlc
-cls<Sizes S, Drawable K> Style:
+cls<Sizes S, Drawable K> WithSizes:
     K child
 ```
 
@@ -929,7 +929,7 @@ Changes the sizes, the font or the text color of the widgets inside.
 
 ```rl
 map to_scene:
-    Game -> Style<Sizes{font: 44, weight: bold}, Field<"score">>
+    Game -> WithSizes<Sizes{font: 44, weight: bold}, Field<"score">>
 ```
 
 **Satisfies:** [`Drawable`](#drawable).
@@ -995,7 +995,7 @@ map to_scene:
         Field<"units">,
         Tooltip<"looked", ComputedFor<health_of, Label<Text{}>, Selected<"looked">>>
     >
-    Unit -> Field<"color", Cell<[Face{text: "R"}, Face{text: "B"}]>>
+    Unit -> Field<"color", Cell<[Style{text: "R"}, Style{text: "B"}]>>
 
 map simulation_events:
     for<I> Game.units[I] -> OnHover<Select<"looked">, I>
@@ -1159,21 +1159,21 @@ cls ActionTitle
 ```
 
 Writes the name of an action, such as "End move" for `GameEndMove`. Use it
-in `button_face` and in `ActionSpots`, which show actions.
+in `button_content` and in `ActionSpots`, which show actions.
 
 **Example:**
 
 ```rl
-map button_face:
+map button_content:
     GameEndMove -> Row<Picture<"flag.png", 20, 20>, ActionTitle>
 ```
 
 **Satisfies:** [`Drawable`](#drawable).
 
-### button_face
+### button_content
 
 ```rlc
-map button_face -> Drawable:
+map button_content -> Drawable:
     for<T> T -> ActionTitle
 ```
 
@@ -1184,7 +1184,7 @@ the example, each button of `GamePaint` shows its color.
 **Example:**
 
 ```rl
-map button_face:
+map button_content:
     GameWait -> Caption<"Stay in the harbor">
     GamePaint -> Row<Caption<"Use">, Field<"color">>
 ```

@@ -68,7 +68,7 @@ def main():
         assert spots[0] == [55, 100, 145] and spots[1] == [145, 100, 55], spots
 
         # the font of the turn is that of the file, and bold
-        style = dict(font_size=30, font_face="font.ttf", bold=True)
+        style = dict(font_size=30, font_name="font.ttf", bold=True)
         ctx = frame(0)
         assert ctx.styles, "the style is not used"
         styled = ctx.restyled(style)
@@ -77,9 +77,9 @@ def main():
         file.set_bold(True)
         assert styled.font.size("your turn") == file.size("your turn")
         # one that is missing is that of pygame
-        missing = ctx.restyled(dict(font_size=30, font_face="nowhere.ttf"))
+        missing = ctx.restyled(dict(font_size=30, font_name="nowhere.ttf"))
         assert missing.font.size("your turn") == pygame.font.Font(None, 30).size("your turn")
-        assert ctx.restyled(dict(font_face="No Such Font")).font.size("a") == ctx.font.size("a")
+        assert ctx.restyled(dict(font_name="No Such Font")).font.size("a") == ctx.font.size("a")
 
         # the list continues on more lines, and so do the buttons
         for _ in range(9):

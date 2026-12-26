@@ -42,7 +42,7 @@
 # CODE-NEXT:     x = "x"
 # CODE-NEXT:     y = "y"
 # CODE-NEXT:     item = (BoardUnitsKindCell, "kind")
-# CODE: class BoardStyle(Styled):
+# CODE: class BoardWithSizes(WithSizes):
 # CODE-NEXT:     style = dict(cell_size=22, font_size=20, gap=1)
 # CODE: class BoardTurnCountTitled(Titled):
 # CODE-NEXT:     title = "turn_count: "

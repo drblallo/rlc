@@ -1,4 +1,4 @@
-# Filled, Disc, Polygon, Framed, Unmarked and the color of a Style, for both backends.
+# Filled, Disc, Polygon, Framed, Unmarked and the color of a WithSizes, for both backends.
 # RUN: rlc %s %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py
 # RUN: FileCheck %s --check-prefix=CODE --input-file %t.py
 # RUN: python %S/shapes_test.py %pyscript %s %stdlib %S
@@ -63,7 +63,7 @@ map to_scene:
     Piece -> Disc<piece_radius, Circle{color: blue}, Field<"wounds">>
     Game -> Row<
         Layers<Table, Polygon<hill, Stroke{color: Rgb{r: 120, g: 80, b: 40}}>, Unmarked<Field<"piece">>>,
-        Style<Sizes{color: Rgb{r: 200, g: 0, b: 0}}, Computed<word, WithEvents<Framed<Label<Text{}>>, OnClick<GameSpeak>>>>,
+        WithSizes<Sizes{color: Rgb{r: 200, g: 0, b: 0}}, Computed<word, WithEvents<Framed<Label<Text{}>>, OnClick<GameSpeak>>>>,
         Filled<Rectangle{width: 5, height: 5}>
     >
 

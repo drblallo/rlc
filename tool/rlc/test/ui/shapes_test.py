@@ -54,7 +54,7 @@ with load_program_from_args(args, optimize=True) as program:
     # a click is legal on both, and only the one that is not Unmarked says it
     assert theme.active not in colors(surface, disc.rect)
     assert theme.active in colors(surface, framed.rect)
-    # the text of the Style is red on the background of a button
+    # the text of the WithSizes is red on the background of a button
     assert {(200, 0, 0), theme.cell} <= colors(surface, framed.rect)
     # without a color a Filled has that of a cell
     assert surface.get_at((framed.rect.right + theme.gap + 1, framed.rect.top + 1))[:3] == theme.cell

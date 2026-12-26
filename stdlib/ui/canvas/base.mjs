@@ -3,7 +3,7 @@
 //
 // The generated module declares one class for each distinct widget of the
 // scene of a game, with static fields that say what it shows: its children
-// and the fields each child receives, the text of a label, the faces of a
+// and the fields each child receives, the text of a label, the styles of a
 // cell, and which action a click builds. This module only provides what does
 // not depend on the game: building the children, the geometry of the
 // layouts, drawing, and delivering clicks. It mirrors
@@ -26,7 +26,7 @@ export const defaultTheme = {
   hover: "rgb(0, 156, 234)",
   selected: "rgb(235, 140, 20)",
   // a font file, or names of fonts as in CSS
-  font_face: "",
+  font_name: "",
   bold: false,
 };
 
@@ -130,7 +130,7 @@ export class Context {
 
   // pygame's default font at size n is about 0.7 n pixels high
   get font() {
-    const face = this.pictures.font(this.theme.font_face);
+    const face = this.pictures.font(this.theme.font_name);
     const size = Math.round(this.theme.font_size * 0.7);
     return `${this.theme.bold ? "bold " : ""}${size}px ${face ? `${face}, ` : ""}sans-serif`;
   }
@@ -372,14 +372,14 @@ function roundedRect(g, rect, radius) {
   g.roundRect(rect.x, rect.y, rect.w, rect.h, radius);
 }
 
-// A square showing the [text, color] pair of faces at the value minus
+// A square showing the [text, color] pair of styles at the value minus
 // first, where color is a CSS color or null for the theme.
 export class Cell extends Node {
-  static faces = [];
+  static styles = [];
   static first = 0;
 
-  face(value) {
-    return this.constructor.faces[as_number(value) - this.constructor.first];
+  style(value) {
+    return this.constructor.styles[as_number(value) - this.constructor.first];
   }
 
   measure(value, ctx) {
@@ -387,7 +387,7 @@ export class Cell extends Node {
   }
 
   draw(value, ctx) {
-    const [text, color] = this.face(value);
+    const [text, color] = this.style(value);
     const { x, y, w, h } = this.rect;
     ctx.g.fillStyle = color ?? ctx.theme.cell;
     ctx.g.fillRect(x, y, w, h);
@@ -854,8 +854,9 @@ export class Framed extends Container {
 
 // A button that shows its child, which receives the action that shown_action
 // builds, instead of a title.
-export class FaceButton extends Framed {
-  face = null;
+export class ContentButton extends Framed {
+  // the action that a click on the button makes
+  button_action = null;
 
   shown_action(state) {
     return null;
@@ -863,8 +864,8 @@ export class FaceButton extends Framed {
 
   parts(value, ctx) {
     if (ctx.state === null) return [];
-    this.face ??= this.shown_action(ctx.state);
-    return this.nodes.map(([node, read]) => [node, read(this.face)]);
+    this.button_action ??= this.shown_action(ctx.state);
+    return this.nodes.map(([node, read]) => [node, read(this.button_action)]);
   }
 
   // A button is there also when its child shows nothing.
@@ -886,7 +887,7 @@ export class LegalRow extends Row {
 
 // The children drawn with the sizes of the theme in the static field style
 // replaced.
-export class Styled extends Layers {
+export class WithSizes extends Layers {
   static style = {};
 
   measure(value, ctx) {

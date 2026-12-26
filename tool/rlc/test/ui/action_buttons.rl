@@ -64,7 +64,7 @@ map value_titles:
 
 map to_scene:
     Game -> Row<Controls, Field<"slots">>
-    Game.slots[Int] -> Cell<[Face{}, Face{text: "X"}]>
+    Game.slots[Int] -> Cell<[Style{}, Style{text: "X"}]>
 
 map simulation_events:
     for<I> Game.slots[I] -> Events<OnClick<Select<"slot">, I>, OnRightClick<GameFill, Call<mirrored, Call<increased, I>, Constant<1>>>>

@@ -114,7 +114,7 @@ that has its own.
 fun<G, Language L, A, C> action_face(Emitter<G, L> out, A action, C path) -> Child
 ```
 
-Writes the widget that button_face gives to the button of an action, or
+Writes the widget that button_content gives to the button of an action, or
 nothing for one that shows its title.
 
 ```rlc

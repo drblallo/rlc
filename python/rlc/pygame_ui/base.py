@@ -38,14 +38,14 @@ class Theme:
     selected: tuple = (235, 140, 20)
     # a font file, or names of fonts of the computer, and otherwise that of
     # pygame
-    font_face: str = ""
+    font_name: str = ""
     bold: bool = False
 
 
 def load_font(theme, assets="."):
     """The font of theme. A face with a dot is a file in assets, and others
     are fonts of the computer. One that is missing is that of pygame."""
-    face = theme.font_face
+    face = theme.font_name
     path = os.path.join(assets, face) if "." in face else face and pygame.font.match_font(face)
     font = None
     if path:
@@ -405,21 +405,21 @@ class EnumLabel(Label):
 
 
 class Cell(Node):
-    """A square showing the (text, color) pair of faces at the value minus
+    """A square showing the (text, color) pair of styles at the value minus
     first, where color is a pygame color name, an (r, g, b) tuple or None
     for the theme."""
 
-    faces = []
+    styles = []
     first = 0
 
-    def face(self, value):
-        return self.faces[as_number(value) - self.first]
+    def style(self, value):
+        return self.styles[as_number(value) - self.first]
 
     def measure(self, value, ctx):
         return (ctx.theme.cell_size, ctx.theme.cell_size)
 
     def draw(self, surface, value, ctx):
-        text, color = self.face(value)
+        text, color = self.style(value)
         surface.fill(pygame.Color(color) if color else ctx.theme.cell, self.rect)
         image = ctx.render(text)
         surface.blit(image, image.get_rect(center=self.rect.center))
@@ -809,11 +809,12 @@ class Framed(Container):
         super().draw(surface, value, ctx)
 
 
-class FaceButton(Framed):
+class ContentButton(Framed):
     """A button that shows its child, which receives the action that
     shown_action builds, instead of a title."""
 
-    face = None
+    # the action that a click on the button makes
+    button_action = None
 
     def shown_action(self, state):
         return None
@@ -821,9 +822,9 @@ class FaceButton(Framed):
     def parts(self, value, ctx):
         if ctx.state is None:
             return []
-        if self.face is None:
-            self.face = self.shown_action(ctx.state)
-        return [(node, read(self.face)) for node, read in self.nodes]
+        if self.button_action is None:
+            self.button_action = self.shown_action(ctx.state)
+        return [(node, read(self.button_action)) for node, read in self.nodes]
 
     def measure(self, value, ctx):
         # a button is there also when its child shows nothing
@@ -843,7 +844,7 @@ class LegalRow(Row):
                 if any(prepare(ctx.state, node, button) is not None for button in node.buttons)]
 
 
-class Styled(Layers):
+class WithSizes(Layers):
     """The children drawn with the sizes of the theme in style replaced."""
 
     style = {}

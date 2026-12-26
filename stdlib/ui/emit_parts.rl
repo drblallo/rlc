@@ -54,14 +54,14 @@ fun<G, Language L> add_pixels(Emitter<G, L> out, Vector<String> entries, StringL
     if given is Int:
         add_entry(out, entries, name, to_string(given))
 
-fun<G, Language L, V, C, P, Sizes S, K> emit(Emitter<G, L> out, Style<S, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
-    let made = widget_class(out, "Styled", "styled")
+fun<G, Language L, V, C, P, Sizes S, K> emit(Emitter<G, L> out, WithSizes<S, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "WithSizes", "with_sizes")
     let entries : Vector<String>
     add_pixels(out, entries, "cell_size", S.cell)
     add_pixels(out, entries, "font_size", S.font)
     add_pixels(out, entries, "gap", S.gap)
-    if s(S.face) != "":
-        add_entry(out, entries, "font_face", quoted(out, S.face))
+    if s(S.font_name) != "":
+        add_entry(out, entries, "font_name", quoted(out, S.font_name))
     if as_int(S.weight) != as_int(Weight::theme):
         add_entry(out, entries, "bold", bool_code(out, as_int(S.weight) == as_int(Weight::bold)))
     add_color(out, entries, "text", S.color)

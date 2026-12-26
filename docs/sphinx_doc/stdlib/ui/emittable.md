@@ -3,7 +3,7 @@
 Goes through the scene of a game and writes a class for each distinct widget.
 
 Each widget decides here what its class says: its children and the fields
-each child receives, the faces of a cell, the text of a label. `ui.emitter`
+each child receives, the styles of a cell, the text of a label. `ui.emitter`
 writes that in the language of the interface. What the widgets write is in
 `ui.emit_shown`, `ui.emit_parts`, `ui.emit_actions` and `ui.emit_animations`.
 

@@ -42,11 +42,11 @@ enum Weight:
     regular
     bold
 
-# The sizes, the font and the text color of a `Style`. What you leave out does not
+# The sizes, the font and the text color of a `WithSizes`. What you leave out does not
 # change.
 #
 #     map to_scene:
-#         Game -> Style<Sizes{font: 32, face: "fonts/map.ttf"}, Field<"score">>
+#         Game -> WithSizes<Sizes{font: 32, font_name: "fonts/map.ttf"}, Field<"score">>
 cls Sizes:
     # the side of a cell
     Size cell
@@ -56,7 +56,7 @@ cls Sizes:
     Size gap
     # The font: a file in the folder of the pictures, or names of fonts of the
     # computer, as "Georgia, serif". The first one found is used.
-    StringLiteral face
+    StringLiteral font_name
     Weight weight
     # the color of the texts
     Color color

@@ -61,7 +61,7 @@ RLC writes classes instead of functions. This is `draw_square` in `ui.py`:
 
 ```python
 class BoardSlotsCell(Cell):
-    faces = [("", None), ("X", "red"), ("O", "orange")]
+    styles = [("", None), ("X", "red"), ("O", "orange")]
 
     def action(self, state, button):
         row, column = self.indices
@@ -185,7 +185,7 @@ square, so they are kept in one object, `ctx`, and every `draw` gets it:
 
 ```python
 def draw(self, surface, value, ctx):       # of a square
-    text, color = self.faces[value]
+    text, color = self.styles[value]
     fill(self.rect, color or ctx.theme.cell)   # the gray of an empty square
     write(text, ctx.font)                      # the font of the window
 ```
@@ -224,8 +224,8 @@ Look at step 6. The slot contains `2`, so `BoardSlotsCell` gets `value = 2`. It 
 the number to choose what to draw:
 
 ```python
-faces = [("", None), ("X", "red"), ("O", "orange")]
-faces[2]    # ("O", "orange"): an orange square with an O
+styles = [("", None), ("X", "red"), ("O", "orange")]
+styles[2]    # ("O", "orange"): an orange square with an O
 ```
 
 In step 7, `ctx.targets` contains the square of step 6, which has just been drawn.
@@ -325,7 +325,7 @@ For the tic-tac-toe of this page, this prints:
 | --- | --- |
 | `Game.board` | `Column<Label<Text{prefix: "player ", method: "current_player"}>, Field<"slots">>` |
 | `Game.board.slots` | `Grid2D` |
-| `Game.board.slots[Int][Int]` | `Cell<3, [Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>` |
+| `Game.board.slots[Int][Int]` | `Cell<3, [Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>` |
 
 ## See your own ui.py
 

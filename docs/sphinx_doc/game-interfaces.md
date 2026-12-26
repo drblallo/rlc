@@ -71,12 +71,12 @@ board as a grid.
 
 ### 2. Draw X and O
 
-A `Cell` is a square with a different face for each number. The first face is for
+A `Cell` is a square with a different style for each number. The first style is for
 0, the next for 1, and so on:
 
 <!-- draw tic_marks -->
 ```rl
-using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>
+using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>
 
 map to_scene:
     Game.board.slots -> Grid2D
@@ -95,7 +95,7 @@ out the score:
 
 <!-- draw tic_turn -->
 ```rl
-using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>
+using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>
 using Turn = Label<Text{prefix: "Player ", method: "current_player"}>
 
 map to_scene:
@@ -187,10 +187,10 @@ soldiers are on top. `Scatter` puts each soldier on the square that its fields
 <!-- code battle_board -->
 ```rl
 using Tile = Cell<[
-    Face{color: Rgb{r: 190, g: 215, b: 160}},
-    Face{color: Rgb{r: 130, g: 180, b: 220}}
+    Style{color: Rgb{r: 190, g: 215, b: 160}},
+    Style{color: Rgb{r: 130, g: 180, b: 220}}
 ]>
-using Piece = Cell<[Face{text: "A", color: red}, Face{text: "B", color: yellow}]>
+using Piece = Cell<[Style{text: "A", color: red}, Style{text: "B", color: yellow}]>
 using Battlefield = Layers<Field<"map">, Field<"soldiers">>
 
 map to_scene:
@@ -414,7 +414,7 @@ window.
 
 ### Change colors and sizes
 
-`map to_theme` sets the colors of the whole window. `Style` changes the sizes of
+`map to_theme` sets the colors of the whole window. `WithSizes` changes the sizes of
 one part:
 
 <!-- draw battle_theme with battle_board -->
@@ -428,7 +428,7 @@ map to_theme:
 
 map to_scene:
     Game -> Column<
-        Style<Sizes{cell: 40, gap: 2}, Battlefield>,
+        WithSizes<Sizes{cell: 40, gap: 2}, Battlefield>,
         Titled<"Round ", Field<"round">>,
         Button<"End turn", OnClick<GameEndTurn>>
     >

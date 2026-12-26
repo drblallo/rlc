@@ -15,7 +15,7 @@
 # CHECK-NEXT:         return "player " + as_text(value.current_player())
 # CHECK: # Game.board.slots[i0][i1]: Cell
 # CHECK-NEXT: class BoardSlotsCell(Cell):
-# CHECK-NEXT:     faces = {{\[}}("", None), ("X", "red"), ("O", "blue")]
+# CHECK-NEXT:     styles = {{\[}}("", None), ("X", "red"), ("O", "blue")]
 # CHECK-EMPTY:
 # CHECK-NEXT:     buttons = (1,)
 # CHECK-EMPTY:

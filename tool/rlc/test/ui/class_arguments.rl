@@ -80,7 +80,7 @@ fun spot_at(Game game, Int x, Int y) -> Pixel:
     pixel.y = 12 + (70 * y)
     return pixel
 
-using Marks = Cell<[Face{text: "0"}, Face{text: "1"}, Face{text: "2"}]>
+using Marks = Cell<[Style{text: "0"}, Style{text: "1"}, Style{text: "2"}]>
 
 map argument:
     UnitID -> Selected<"unit">

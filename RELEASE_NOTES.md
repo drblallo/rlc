@@ -49,6 +49,10 @@ the same, but some names in the rules changed:
 | `Placed<x, y, StackAtPoint, widget>` | `Stacked<Placed<x, y, widget>>` |
 | `PlacedAt<at, EveryIndex, widget>` | `EveryIndex<PlacedAt<at, widget>>` |
 | `Portrait -> ClickTarget` in `map behaviours` | `fun is_clickable(Portrait kind)` |
+| `Cell<[Face{text: "X"}]>` | `Cell<[Style{text: "X"}]>` |
+| `Style<Sizes{font: 20}, widget>` | `WithSizes<Sizes{font: 20}, widget>` |
+| `map button_face` | `map button_content` |
+| `Sizes{face: "map.ttf"}` | `Sizes{font_name: "map.ttf"}` |
 | `Index<"x">` | `for<X> Game.board[X] -> ...` |
 
 `PassiveWidget` is gone. The modules `ui.python_classes` and
@@ -206,7 +210,7 @@ leave the game as it is, since it is called while drawing too.
 `Tooltip` shows a kind beside the mouse while it rests on a widget with
 `OnHover`.
 
-New in `ui.scene`: `Wrap`, `PlacedAt`, `ActionSpotsAt`, fonts in `Style`,
+New in `ui.scene`: `Wrap`, `PlacedAt`, `ActionSpotsAt`, fonts in `WithSizes`,
 and functions that take the viewer. Seats can be given to players written in
 Rulebook, with `--player 1=rl:choose` or `players: { 1: "rl:choose" }`.
 

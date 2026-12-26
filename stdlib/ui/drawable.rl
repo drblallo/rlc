@@ -82,30 +82,30 @@ fun is_drawable(EnumLabel kind):
     return
 
 # The text and the background color of a `Cell`, for one value. Leave out what
-# you do not need: `Face{}` is an empty cell with the usual color.
+# you do not need: `Style{}` is an empty cell with the usual color.
 #
-#     using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
-cls Face:
+#     using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
+cls Style:
     StringLiteral text
     Color color
 
-# A square with a text and a color that depend on the value. The first `Face`
+# A square with a text and a color that depend on the value. The first `Style`
 # is for the smallest value, the second for the next one, and so on. In the
 # example, 0 is an empty square, 1 is a red X and 2 is an O.
 #
 # The value must be a `BInt` or an enum. There is no need to write `Count`.
 #
-#     using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O"}]>
+#     using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O"}]>
 #
 #     map to_scene:
 #         Game.board[Int][Int] -> Mark
-cls<Int Count, Face[Count] Faces> Cell:
+cls<Int Count, Style[Count] Styles> Cell:
     Bool unused
 
-fun<Int Count, Face[Count] Faces> is_drawable(Cell<Count, Faces> kind):
+fun<Int Count, Style[Count] Styles> is_drawable(Cell<Count, Styles> kind):
     return
 
-fun<Int Count, Face[Count] Faces> is_clickable(Cell<Count, Faces> kind):
+fun<Int Count, Style[Count] Styles> is_clickable(Cell<Count, Styles> kind):
     return
 
 # Writes a text that is always the same.
@@ -613,11 +613,11 @@ fun<Area A, K> is_drawable(Boxed<A, K> kind):
 # Changes the sizes, the font or the text color of the widgets inside.
 #
 #     map to_scene:
-#         Game -> Style<Sizes{font: 44, weight: bold}, Field<"score">>
-cls<Sizes S, Drawable K> Style:
+#         Game -> WithSizes<Sizes{font: 44, weight: bold}, Field<"score">>
+cls<Sizes S, Drawable K> WithSizes:
     K child
 
-fun<Sizes S, K> is_drawable(Style<S, K> kind):
+fun<Sizes S, K> is_drawable(WithSizes<S, K> kind):
     return
 
 # Draws a widget on the background of a button. With a `WithEvents` around it,
@@ -658,7 +658,7 @@ fun<K> is_drawable(Unmarked<K> kind):
 #             Field<"units">,
 #             Tooltip<"looked", ComputedFor<health_of, Label<Text{}>, Selected<"looked">>>
 #         >
-#         Unit -> Field<"color", Cell<[Face{text: "R"}, Face{text: "B"}]>>
+#         Unit -> Field<"color", Cell<[Style{text: "R"}, Style{text: "B"}]>>
 #
 #     map simulation_events:
 #         for<I> Game.units[I] -> OnHover<Select<"looked">, I>
@@ -776,9 +776,9 @@ fun<Action, Function F, K> is_drawable(ActionSpotsAt<Action, F, K> kind):
     return
 
 # Writes the name of an action, such as "End move" for `GameEndMove`. Use it
-# in `button_face` and in `ActionSpots`, which show actions.
+# in `button_content` and in `ActionSpots`, which show actions.
 #
-#     map button_face:
+#     map button_content:
 #         GameEndMove -> Row<Picture<"flag.png", 20, 20>, ActionTitle>
 cls ActionTitle:
     Bool unused
@@ -790,10 +790,10 @@ fun is_drawable(ActionTitle kind):
 # action. The widget shows the action, so a `Field` shows one of its arguments. In
 # the example, each button of `GamePaint` shows its color.
 #
-#     map button_face:
+#     map button_content:
 #         GameWait -> Caption<"Stay in the harbor">
 #         GamePaint -> Row<Caption<"Use">, Field<"color">>
-map button_face -> Drawable:
+map button_content -> Drawable:
     for<T> T -> ActionTitle
 
 # ---- animations

@@ -232,7 +232,7 @@ overload resolution of maps skip what is still marked. The test is
 
 `ui.scene` has kinds for games with artwork: `Picture`, `PictureOf`,
 `Placed`, `ActionSpots`, `Ring`, `When`, `Computed`, `OwnerOnly` and
-`LegalButtons`, and `map button_face`. Both runtimes,
+`LegalButtons`, and `map button_content`. Both runtimes,
 `python/rlc/pygame_ui/base.py` and `stdlib/ui/canvas/base.mjs`, must change
 together. A widget that measures `None` (`null`) is left out by its parent,
 with its gap and its clicks. `Spots` and the action list compute the legal

@@ -6,7 +6,7 @@
 
 # What the buttons of actions show instead of a title, pictures named after
 # a value, and spots for the values that a selection does not give.
-# button_faces_canvas.rl runs the same interface in a browser.
+# button_content_canvas.rl runs the same interface in a browser.
 
 import action
 import bounded_arg
@@ -47,7 +47,7 @@ fun slot_y(Game game, Int source, Int target) -> Int:
 fun half(Game game) -> Int { game.turns % 2 == 0 }:
     return game.turns / 2
 
-map button_face:
+map button_content:
     GameDraw -> Field<"suit", PictureOf<"cards/{}.png", 40, 60>>
     GameShout -> Row<Caption<"voice">, Field<"value">>
     GameRest -> Caption<"Sit down">
@@ -66,11 +66,11 @@ map simulation_events:
 # CODE: class SwapActionSpots(Spots):
 # CODE-NEXT: makes = "GameSwap"
 # CODE-NEXT: values = [range(0, 3)]
-# CODE: class DrawCupsButton(FaceButton):
+# CODE: class DrawCupsButton(ContentButton):
 # CODE-NEXT: children = [("content", LastPictureOf, "suit")]
 # CODE: action.suit.value = 1
 # CODE-NEXT: return action
-# CODE: class ShoutNoButton(FaceButton):
+# CODE: class ShoutNoButton(ContentButton):
 # CODE: action.value = 0 != 0
 
 # CHECK-NOT: FAIL
@@ -81,7 +81,7 @@ map to_scene:
     Game -> Column<
         Field<"last", PictureOf<"cards/{}.png", 40, 60>>,
         Layers<
-            Field<"slots", Grid<3, Cell<3, [Face{text: "a"}, Face{text: "b"}, Face{text: "c"}]>>>,
+            Field<"slots", Grid<3, Cell<3, [Style{text: "a"}, Style{text: "b"}, Style{text: "c"}]>>>,
             ActionSpots<GameSwap, slot_x, slot_y, Ring<Circle{radius: 9, width: 3}>>
         >,
         Computed<half, Label<Text{prefix: "half "}>>,

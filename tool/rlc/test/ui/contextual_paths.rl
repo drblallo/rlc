@@ -8,7 +8,7 @@
 import tic_tac_toe
 import ui.inspect
 
-using Mark = Cell<[Face{}, Face{"X"}, Face{"O"}]>
+using Mark = Cell<[Style{}, Style{"X"}, Style{"O"}]>
 
 map to_scene:
     Game -> Field<"board">

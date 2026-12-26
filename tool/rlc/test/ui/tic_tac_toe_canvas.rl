@@ -17,7 +17,7 @@
 # CODE-NEXT:     return "player " + as_text(value.current_player());
 # CODE: // Game.board.slots[i0][i1]: Cell
 # CODE-NEXT: class BoardSlotsCell extends Cell {
-# CODE-NEXT:   static faces = {{\[\["", null\], \["X", "red"\], \["O", "blue"\]\]}};
+# CODE-NEXT:   static styles = {{\[\["", null\], \["X", "red"\], \["O", "blue"\]\]}};
 # CODE-EMPTY:
 # CODE-NEXT:   static buttons = [1];
 # CODE-EMPTY:

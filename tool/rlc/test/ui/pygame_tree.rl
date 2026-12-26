@@ -17,17 +17,17 @@ enum Side:
     right
 
 using Slot = Cell<[
-    Face{},
-    Face{text: "X", color: red},
-    Face{text: "O", color: Rgb{120, 150, 230}}
+    Style{},
+    Style{text: "X", color: red},
+    Style{text: "O", color: Rgb{120, 150, 230}}
 ]>
 
 map to_scene:
     BInt<0, 3> -> Slot
-    BInt<0, 3>[4] -> Style<Sizes{cell: 40, gap: 0}, Grid<2>>
+    BInt<0, 3>[4] -> WithSizes<Sizes{cell: 40, gap: 0}, Grid<2>>
     Board -> Column<Label<Text{prefix: "player ", method: "player"}>, Row<Field<"slots">, Field<"turn">>>
-    Side -> Cell<[Face{text: "<"}, Face{text: ">", color: gray}]>
-    BInt<1, 3> -> Cell<[Face{text: "1"}, Face{text: "2"}]>
+    Side -> Cell<[Style{text: "<"}, Style{text: ">", color: gray}]>
+    BInt<1, 3> -> Cell<[Style{text: "1"}, Style{text: "2"}]>
 
 @classes
 act play() -> Game:
@@ -47,8 +47,8 @@ fun show() -> Int:
     # TREE-NEXT: {{^}}        Label<Text{prefix: "player ", method: "player"}>,
     # TREE-NEXT: {{^}}        Row<Field<"slots">, Field<"turn">>
     # TREE-NEXT: {{^}}    >,
-    # TREE-NEXT: {{^}}    Cell<2, [Face{text: "<"}, Face{text: ">", color: gray}]>,
-    # TREE-NEXT: {{^}}    Cell<2, [Face{text: "1"}, Face{text: "2"}]>,
+    # TREE-NEXT: {{^}}    Cell<2, [Style{text: "<"}, Style{text: ">", color: gray}]>,
+    # TREE-NEXT: {{^}}    Cell<2, [Style{text: "1"}, Style{text: "2"}]>,
     # TREE-NEXT: {{^}}    Label<Text{}>,
     # TREE-NEXT: {{^}}    Label<Text{}>
     # TREE-NEXT: {{^}}>
@@ -60,25 +60,25 @@ fun show() -> Int:
 # CHECK-NEXT: def text(self, value):
 # CHECK-NEXT: return "player " + as_text(value.player())
 # CHECK-LABEL: class BoardSlotsCell(Cell):
-# CHECK-NEXT: faces = [("", None), ("X", "red"), ("O", (120, 150, 230))]
+# CHECK-NEXT: styles = [("", None), ("X", "red"), ("O", (120, 150, 230))]
 # CHECK-LABEL: class BoardSlotsGrid(Grid):
 # CHECK-NEXT: columns = 2
 # CHECK-NEXT: count = 4
 # CHECK-NEXT: item = (BoardSlotsCell, "")
-# CHECK-LABEL: class BoardSlotsStyle(Styled):
+# CHECK-LABEL: class BoardSlotsWithSizes(WithSizes):
 # CHECK-NEXT: style = dict(cell_size=40, gap=0)
 # CHECK-LABEL: class BoardRow(Row):
 # CHECK-NEXT: children = [
-# CHECK-NEXT: ("slots", BoardSlotsStyle, "slots"),
+# CHECK-NEXT: ("slots", BoardSlotsWithSizes, "slots"),
 # CHECK-NEXT: ("turn", Label, "turn"),
 # CHECK-LABEL: class BoardColumn(Column):
 # CHECK-NEXT: children = [
 # CHECK-NEXT: ("label", BoardLabel, ""),
 # CHECK-NEXT: ("row", BoardRow, ""),
 # CHECK-LABEL: class SideCell(Cell):
-# CHECK-NEXT: faces = [("<", None), (">", "gray")]
+# CHECK-NEXT: styles = [("<", None), (">", "gray")]
 # CHECK-LABEL: class LevelCell(Cell):
-# CHECK-NEXT: faces = [("1", None), ("2", None)]
+# CHECK-NEXT: styles = [("1", None), ("2", None)]
 # CHECK-NEXT: first = 1
 # CHECK-LABEL: class ScoreTitled(Titled):
 # CHECK-NEXT: title = "score: "

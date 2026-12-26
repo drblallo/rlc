@@ -7,7 +7,7 @@
 import tic_tac_toe
 import ui.scene
 
-using Mark = Cell<[Face{}, Face{text: "X"}, Face{text: "O"}]>
+using Mark = Cell<[Style{}, Style{text: "X"}, Style{text: "O"}]>
 
 # The positions of the row and of the column around a cell.
 using Row0 = PathIndex<Int, 0>

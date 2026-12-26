@@ -13,7 +13,7 @@
 
 # CODE-DAG: return pixel(state, "seat_at", i, state.viewer);
 # CODE-DAG: return pixel(state, "token_at", this.choices[0], state.viewer);
-# CODE-DAG: static style = { font_size: 30, font_face: "font.ttf", bold: true };
+# CODE-DAG: static style = { font_size: 30, font_name: "font.ttf", bold: true };
 # CODE-DAG: static asks_viewer = true;
 # CODE-DAG: class GameWrap extends Wrap {
 

@@ -21,11 +21,11 @@ import ui.scene
 # what each square of the map holds: nothing, a wall, a spawn point, an
 # open door and a closed door
 using Tile = Cell<[
-    Face{},
-    Face{color: Rgb{70, 70, 80}},
-    Face{text: "S", color: Rgb{230, 200, 120}},
-    Face{text: "/", color: Rgb{190, 160, 110}},
-    Face{text: "#", color: Rgb{140, 100, 60}}
+    Style{},
+    Style{color: Rgb{70, 70, 80}},
+    Style{text: "S", color: Rgb{230, 200, 120}},
+    Style{text: "/", color: Rgb{190, 160, 110}},
+    Style{text: "#", color: Rgb{140, 100, 60}}
 ]>
 
 # The number play gives to the spawn point on a square of the map, or -1.
@@ -44,14 +44,14 @@ fun spawn_index(Game game, Int x, Int y) -> Int:
 
 # a unit, by its kind: genestealer, marine or blip
 using Piece = Cell<[
-    Face{text: "G", color: Rgb{190, 120, 220}},
-    Face{text: "M", color: Rgb{110, 150, 240}},
-    Face{text: "?", color: Rgb{240, 170, 90}}
+    Style{text: "G", color: Rgb{190, 120, 220}},
+    Style{text: "M", color: Rgb{110, 150, 240}},
+    Style{text: "?", color: Rgb{240, 170, 90}}
 ]>
 
 # the units over the squares of the map, which are small enough for its
 # 28 rows of 29 squares
-using Map = Style<
+using Map = WithSizes<
     Sizes{cell: 22, font: 20, gap: 1},
     Layers<Field<"map">, Field<"units">>
 >

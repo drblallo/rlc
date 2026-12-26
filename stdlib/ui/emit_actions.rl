@@ -123,14 +123,14 @@ fun<G, Language L, A> append_buttons(Emitter<G, L> out, A action, Vector<Emitted
         widgets.append(action_button(out, action, click, title + " "s + name, content, assigned))
         value = value + 1
 
-# Writes the widget that button_face gives to the button of an action, or
+# Writes the widget that button_content gives to the button of an action, or
 # nothing for one that shows its title.
 fun<G, Language L, A, C> action_face(Emitter<G, L> out, A action, C path) -> Child:
-    let face : button_face(C)
+    let content : button_content(C)
     let nothing : Child
-    if face is ActionTitle:
+    if content is ActionTitle:
         return nothing
-    return emit_alone(out, face, action, source_location(button_face(C)))
+    return emit_alone(out, content, action, source_location(button_content(C)))
 
 gen<G, Language L> python_shown_action(Emitter<G, L> out, StringLiteral action, String assigned):
     """
@@ -158,7 +158,7 @@ gen<G, Language L> javascript_shown_action(Emitter<G, L> out, StringLiteral acti
 fun<G, Language L, A> action_button(Emitter<G, L> out, A action, ResolvedClick click, String title, Child content, String assigned) -> Emitted:
     let made = button_class(out, title)
     if content.name.size() != 0:
-        made = widget_class(out, "FaceButton", snake_case(out, title))
+        made = widget_class(out, "ContentButton", snake_case(out, title))
         let children : Vector<String>
         content.attribute = "content"s
         children.append(named_child_code(out, content))

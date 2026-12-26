@@ -28,14 +28,14 @@ fun<G, Language L, V, C, P> emit(Emitter<G, L> out, EnumLabel widget, V value, C
     made.caption = short_name(out, type_name(V))
     return made
 
-fun<G, Language L, V, C, P, Int Count, Face[Count] Faces> emit(Emitter<G, L> out, Cell<Count, Faces> widget, V value, Cursor<C, P> cursor) -> Emitted:
+fun<G, Language L, V, C, P, Int Count, Style[Count] Styles> emit(Emitter<G, L> out, Cell<Count, Styles> widget, V value, Cursor<C, P> cursor) -> Emitted:
     let made = widget_class(out, "Cell", "cell")
-    let faces : Vector<String>
+    let styles : Vector<String>
     let i = 0
     while i < Count:
-        faces.append(pair_code(out, quoted(out, Faces[i].text), color_code(out, Faces[i].color)))
+        styles.append(pair_code(out, quoted(out, Styles[i].text), color_code(out, Styles[i].color)))
         i = i + 1
-    add_field(out, made, "faces", list_code(out, faces))
+    add_field(out, made, "styles", list_code(out, styles))
     let first = value_range(value).low
     if first != 0:
         add_field(out, made, "first", to_string(first))

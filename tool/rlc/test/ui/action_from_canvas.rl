@@ -19,7 +19,7 @@ fun mark_tile(Game game, Int row, Int col) -> AnyGameAction { row < 3 }:
     chosen = mark
     return chosen
 
-using Tile = Cell<[Face{}, Face{"X"}, Face{"O"}]>
+using Tile = Cell<[Style{}, Style{"X"}, Style{"O"}]>
 
 map to_scene:
     Game -> Field<"board">

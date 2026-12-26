@@ -78,7 +78,7 @@ Adds a size that is not that of the theme.
 ```rlc
 fun<G, Language L, V, C, P, Sizes S, K> emit(
     Emitter<G, L> out,
-    Style<S, K> widget,
+    WithSizes<S, K> widget,
     V value,
     Cursor<C, P> cursor
 ) -> Emitted

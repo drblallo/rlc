@@ -43,7 +43,7 @@ error: Circle is not a Drawable, so it cannot be an argument of Column
 | `Field<"number">` | ![7](imgs/ui/w_field.png) | one field |
 | `Field<"number", Label<Text{prefix: "Turn "}>>` | ![Turn 7](imgs/ui/w_label.png) | a text, with something before or after it (`prefix`, `suffix`). `method` shows what a method returns |
 | `Field<"color", EnumLabel>` | ![green](imgs/ui/w_enum.png) | the name of an enum value |
-| `Field<"mark", Mark>` | ![A red square with X](imgs/ui/w_cell.png) | a square with one `Face` for each value. `Mark` is a `Cell` |
+| `Field<"mark", Mark>` | ![A red square with X](imgs/ui/w_cell.png) | a square with one `Style` for each value. `Mark` is a `Cell` |
 | `Field<"player", Fields<>>` | ![Score and coins](imgs/ui/w_fields.png) | every field, after its name |
 | `Field<"player", NamedFields<["coins"]>>` | ![Coins only](imgs/ui/w_named.png) | only the fields in the list |
 | `Field<"story", Paragraph<220>>` | ![A text on three lines](imgs/ui/w_paragraph.png) | a text that goes to a new line after that many pixels |
@@ -59,8 +59,8 @@ error: Circle is not a Drawable, so it cannot be an argument of Column
 | `Layers<Filled<Rectangle{width: 90, height: 40, color: yellow}>, Caption<"above">>` | ![A text on yellow](imgs/ui/w_layers.png) | one on top of the other, the first at the bottom |
 | `Field<"hand", Grid<3, Mark>>` | ![Two rows of three](imgs/ui/w_grid.png) | a list in rows of 3 |
 | `Field<"board", Grid2D>` | ![Two rows of four numbers](imgs/ui/w_grid2d.png) | an array of rows. Its cells follow their own rule |
-| `Style<Sizes{cell: 32, font: 20}, Field<"hand", List<Mark>>>` | ![Six squares, one under the other](imgs/ui/w_list.png) | a list, one under the other |
-| `Style<Sizes{cell: 32, font: 20}, Wrap<130, Field<"hand", List<Mark>>>>` | ![Six squares on two lines](imgs/ui/w_wrap.png) | side by side, with a new line after that many pixels |
+| `WithSizes<Sizes{cell: 32, font: 20}, Field<"hand", List<Mark>>>` | ![Six squares, one under the other](imgs/ui/w_list.png) | a list, one under the other |
+| `WithSizes<Sizes{cell: 32, font: 20}, Wrap<130, Field<"hand", List<Mark>>>>` | ![Six squares on two lines](imgs/ui/w_wrap.png) | side by side, with a new line after that many pixels |
 
 ## Things at a position
 
@@ -90,7 +90,7 @@ picture.
 | --- | --- | --- |
 | `Titled<"Coins: ", Field<"number">>` | ![Coins: 7](imgs/ui/w_titled.png) | a text before something |
 | `Boxed<Area{padding: 10, radius: 8, color: yellow}, Field<"number">>` | ![7 in a yellow box](imgs/ui/w_boxed.png) | a box around something. `Area` also has `width`, `height`, `border` and `centered` |
-| `Style<Sizes{font: 44, weight: bold}, Field<"number">>` | ![A large 7](imgs/ui/w_style.png) | other sizes, font or color |
+| `WithSizes<Sizes{font: 44, weight: bold}, Field<"number">>` | ![A large 7](imgs/ui/w_style.png) | other sizes, font or color |
 | `Framed<Field<"number">>` | ![7 on a button](imgs/ui/w_framed.png) | the background of a button |
 
 ## Buttons
@@ -158,15 +158,15 @@ A color is a name such as `red`, or `Rgb{r: 47, g: 56, b: 73}`.
 
 ## Fonts
 
-`Style<Sizes{face: "fonts/map.ttf", font: 32}, widget>` uses a font file from the
-folder of the pictures. `face` can also list fonts of the computer, as
+`WithSizes<Sizes{font_name: "fonts/map.ttf", font: 32}, widget>` uses a font file from the
+folder of the pictures. `font_name` can also list fonts of the computer, as
 `"Georgia, serif"`. The first one found is used.
 
 ## Functions of the examples
 
 <!-- code widgets_functions -->
 ```rl
-using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>
+using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: orange}]>
 
 cls Pixel:
     Int x

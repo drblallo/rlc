@@ -249,11 +249,11 @@ can have one choice. An `Int` always needs a rule, since it has too many values.
       GameBet.amount -> Titles<["low", "high"]>
   ```
 
-* `map button_face` replaces the text of a button. It can also show the value the
+* `map button_content` replaces the text of a button. It can also show the value the
   button stands for:
 
   ```rl
-  map button_face:
+  map button_content:
       GameWait -> Caption<"Stay in the harbor">
       GamePlay -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
   ```

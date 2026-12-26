@@ -13,7 +13,7 @@
 
 # CODE-DAG: return pixel(state, "seat_at", i, state.viewer)
 # CODE-DAG: return pixel(state, "token_at", self.choices[0], state.viewer)
-# CODE-DAG: style = dict(font_size=30, font_face="font.ttf", bold=True)
+# CODE-DAG: style = dict(font_size=30, font_name="font.ttf", bold=True)
 # CODE-DAG: asks_viewer = True
 # CODE-DAG: class GameWrap(Wrap):
 
@@ -114,7 +114,7 @@ using Table = Layers<
 
 map to_scene:
     Game -> Row<Table, Column<
-        Style<Sizes{font: 30, face: "font.ttf", weight: bold}, Computed<turn, Label<Text{}>>>,
+        WithSizes<Sizes{font: 30, font_name: "font.ttf", weight: bold}, Computed<turn, Label<Text{}>>>,
         Wrap<100, Caption<"taken">, Field<"taken", List<Label<Text{}>>>>,
         Wrap<150, LegalButtons<GameTake, GameSkip>>
     >>

@@ -7,7 +7,7 @@
 import tic_tac_toe
 import ui.scene
 
-using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: blue}]>
+using Mark = Cell<[Style{}, Style{text: "X", color: red}, Style{text: "O", color: blue}]>
 using Turn = Label<Text{prefix: "player ", method: "current_player"}>
 
 map to_scene:

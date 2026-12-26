@@ -1,7 +1,7 @@
 import battleship
 import ui.scene
 
-using Square = Cell<[Face{text: "?"}, Face{text: ".", color: blue}, Face{text: "X", color: red}]>
+using Square = Cell<[Style{text: "?"}, Style{text: ".", color: blue}, Style{text: "X", color: red}]>
 using Shots = Label<Text{prefix: "Shots used (of 5): "}>
 using Hits = Label<Text{prefix: "Hits (need 2): "}>
 
