@@ -155,17 +155,32 @@ A `Cell` is simpler. Its size is fixed, it remembers its place, and it draws a s
 
 ## From the simulation to the UI classes
 
-On the left are the parts of the game. On the right is the class that draws each one,
-with its base class in parentheses, and what it has when it starts to draw:
+Every class has a function that draws:
 
-![Game, board, slots and the single slots on the left, each with the UI class that draws it on the right](imgs/ui_simulation.svg)
+```python
+def draw(self, surface, value, ctx):
+```
 
-Follow the numbers from 1:
+**`value` is the part of the game to draw.** In this image, it is the blue box on the
+left. The green box is the class that draws it, with its base class in parentheses:
 
-* `value` goes from the whole game to a single slot.
-* `self.indices` gets the row in step 5 and the column in step 6.
-* `ctx.targets` starts empty. Each square adds itself after it is drawn, so step 7
-  finds the square of step 6 in it. After the last square there are nine.
+![Game, board, slots and the single slots on the left, each passed as value to the UI class on the right](imgs/ui_simulation.svg)
+
+Look at step 6. The slot contains `2`, so `BoardSlotsCell` gets `value = 2`. It uses
+the number to choose what to draw:
+
+```python
+faces = [("", None), ("X", "red"), ("O", "orange")]
+faces[2]    # ("O", "orange"): an orange square with an O
+```
+
+The other two lines in a green box are what the class has when it starts to draw:
+
+* `self.indices` is the position, as row and column. A click needs it to make the move.
+  Step 5 adds the row and step 6 the column.
+* `ctx.targets` is the list of squares that can be clicked. Each square adds itself
+  after it is drawn, so step 7 finds the square of step 6 in it. After the last square
+  there are nine.
 
 The rest of the board repeats steps 5 to 7 with other numbers.
 
