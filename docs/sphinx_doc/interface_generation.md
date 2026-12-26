@@ -211,8 +211,12 @@ the image below, while the settings stay the same.
 
 **`surface` is the window**, to paint on.
 
-This image shows the first seven calls of `draw` in a frame. The blue box is passed as
-`value` to the green box beside it. The base class is in parentheses:
+This image shows the first seven calls of `draw` in a frame:
+
+* The simulation is on the left, and the UI classes on the right. Both are trees: a box
+  is inside the one it is connected to.
+* A blue arrow is the `value` that a class gets. `board` goes to two classes.
+* The base class is in parentheses.
 
 ![Game, board, slots and the single slots on the left, each passed as value to the draw function of the UI class on the right](imgs/ui_simulation.svg)
 
