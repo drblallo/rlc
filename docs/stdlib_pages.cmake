@@ -3,6 +3,8 @@
 
 file(GLOB_RECURSE modules RELATIVE ${STDLIB} ${STDLIB}/*.rl)
 file(GLOB_RECURSE pages RELATIVE ${PAGES} ${PAGES}/*.md)
+# the list of the modules, which is not about any of them
+list(APPEND modules modules.rl)
 set(stale)
 foreach(module ${modules})
 	string(REGEX REPLACE "[.]rl$" ".md" page "${module}")

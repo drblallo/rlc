@@ -3,6 +3,7 @@
 
 import ui.javascript_classes
 
+# Returns the source of the interface, in JavaScript.
 fun emit_ui() -> String:
     let game : Game
     return javascript_classes(game)

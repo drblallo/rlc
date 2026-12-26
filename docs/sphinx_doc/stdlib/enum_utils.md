@@ -1,5 +1,7 @@
 # enum_utils
 
+What all the enums have in common, and loops over their members.
+
 ```rlc
 import enum_utils
 ```
@@ -17,21 +19,45 @@ trait<T> Enum:
   fun as_string_literal(T obj) -> StringLiteral
 ```
 
+Every enum, whose functions the compiler writes. `max` returns the position
+of the last member, `as_int` that of the value, and `from_int` changes the
+value to the member at a position. `as_string_literal` returns the name of
+the member.
+
+**Satisfied by:** [`Inherit`](ui/scene.md#inherit), [`Palette`](ui/scene.md#palette), [`Weight`](ui/scene.md#weight).
+
 ## EnumRange
 
 ```rlc
 cls<T> EnumRange
 ```
 
+The members of an enum, as `range` returns them for a loop.
+
 ### Methods of EnumRange
 
 ```rlc
 fun get(Int x) -> T
+```
+
+Returns the member at position `x`.
+
+```rlc
 fun size() -> Int
 ```
+
+The number of members.
 
 ## Functions
 
 ```rlc
 fun<Enum T> range(T t) -> EnumRange<T>
+```
+
+The members of the enum of `t`, to loop over them.
+
+```rl
+let suit : Suit
+for current in range(suit):
+    print(current)
 ```

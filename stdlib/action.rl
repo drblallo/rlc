@@ -14,6 +14,19 @@
 #limitations under the License.
 #
 
+# What is needed to play a game from the outside: listing its actions, telling
+# which are legal, applying them, reading them from texts and bytes, and
+# showing the state to machine learning.
+#
+# An action marked with `@classes` has a type for each of its actions, and an
+# alternative of all of them, as `AnyGameAction` for a game named `Game`. The
+# functions of this module take that alternative to know what to read or list.
+#
+#     let any : AnyGameAction
+#     let choices = enumerate(any)
+#     let legal = make_valid_actions_vector(choices, game)
+#     get_valid_actions(legal, choices, game)
+
 import collections.vector
 import serialization.to_byte_vector
 import serialization.print
@@ -22,9 +35,15 @@ import math.numeric
 import algorithms.equal
 import enum_utils
 
+# An action that can be applied to a game of type `FrameType`. `@classes`
+# makes one for each action of a game, as `GameMove`, and `AnyGameAction`,
+# which holds any of them. `can apply(action, game)` tells whether the game
+# allows it.
 trait<FrameType, ActionType> ApplicableTo:
   fun apply(ActionType action, FrameType frame)
 
+# Applies the actions one after the other, and stops at the first that the
+# game does not allow. Returns whether all of them were applied.
 fun<FrameType, ActionType> apply(Vector<ActionType> action, FrameType frame) -> Bool:
   for current in action:
     if current is ApplicableTo<FrameType>:
@@ -34,6 +53,10 @@ fun<FrameType, ActionType> apply(Vector<ActionType> action, FrameType frame) -> 
 
   return true
 
+# Reads actions from `input`, from the byte at `read_bytes` on, and applies to
+# `state` those that it allows. The others are skipped. `variant` tells the
+# type of the actions, as `AnyGameAction`, and holds the last one that was
+# read.
 fun<FrameType, AllActionsVariant> parse_and_execute(FrameType state, AllActionsVariant variant, Vector<Byte> input, Int read_bytes):
   while read_bytes + 8 <= input.size():
     if from_byte_vector(variant, input, read_bytes):
@@ -41,6 +64,8 @@ fun<FrameType, AllActionsVariant> parse_and_execute(FrameType state, AllActionsV
         if can apply(variant, state):
           apply(variant, state)
 
+# Returns the actions written in `input` from the byte at `read_bytes` on.
+# `variant` tells their type, as `AnyGameAction`.
 fun<AllActionsVariant> parse_actions(AllActionsVariant variant, Vector<Byte> input, Int read_bytes) -> Vector<AllActionsVariant>:
   let to_return : Vector<AllActionsVariant>
   # an action without arguments is only the 8 bytes that say which one it is
@@ -59,6 +84,9 @@ fun _consume_comment(String input, Int current):
   while input[current] != '\n' and current < input.size():
     current = current + 1
 
+# Returns the actions written in a text, as `print` writes them, up to the
+# first that cannot be read. A line that starts with `#` can come before each
+# of them.
 fun<AllActionsVariant> parse_actions(AllActionsVariant variant, String input) -> Vector<AllActionsVariant>:
   let to_return : Vector<AllActionsVariant>
   let counter = 0
@@ -93,12 +121,16 @@ fun<AllActionsVariant> parse_action_optimized(AllActionsVariant variant, Vector<
 
   return false
 
+# The same as with `read_bytes`, from the first byte.
 fun<AllActionsVariant> parse_actions(AllActionsVariant variant, Vector<Byte> input) -> Vector<AllActionsVariant>:
   return parse_actions(variant, input, 0)
 
+# The same, from the first byte.
 fun<FrameType, AllActionsVariant> parse_and_execute(FrameType state, AllActionsVariant variant, Vector<Byte> input):
   parse_and_execute(state, variant, input, 0)
 
+# Returns the vector that `get_valid_actions` writes to, with an element for
+# each of `all_actions`.
 fun<FrameType, ActionType> make_valid_actions_vector(Vector<ActionType> all_actions, FrameType state) -> Vector<Byte>:
   let valid_actions : Vector<Byte>
   let i = 0
@@ -107,15 +139,16 @@ fun<FrameType, ActionType> make_valid_actions_vector(Vector<ActionType> all_acti
     i = i + 1
   return valid_actions
 
-# how many candidates of the same kind are checked together
+# How many candidates of the same kind `get_valid_actions` checks together.
 const VALID_ACTIONS_CHUNK = 64
 
-# Writes in valid_actions whether each of all_actions can be applied to state.
+# Writes in `valid_actions` a 1 for each of `all_actions` that can be applied
+# to `state`, and a 0 for the others.
 #
-# The candidates of a kind follow each other in what enumerate returns, and are
-# checked together by a loop that knows their type. What a precondition asks of
-# the state alone, such as whether a nested action is the one that waits, is
-# then the same in the whole loop, and optimized builds ask it once.
+# The candidates of a kind follow each other in what `enumerate` returns, and
+# are checked together by a loop that knows their type. What a precondition
+# asks of the state alone, such as whether a nested action is the one that
+# waits, is then the same in the whole loop, and optimized builds ask it once.
 fun<FrameType, ActionType> get_valid_actions(Vector<Byte> valid_actions, Vector<ActionType> all_actions, FrameType state):
   let i = 0
   let kinds : ActionType
@@ -168,8 +201,8 @@ fun<FrameType, ActionType, Kind> _check_valid_chunk(Vector<Byte> valid_actions, 
     written = written + 1
   return first + count
 
-# method that bust be present in binary to ensure that all methods 
-# required by rlc-learn are available
+# Uses every function that `rlc-learn` needs, so that they are part of the
+# program and Python can call them. It is not meant to run.
 fun<FrameType, AllActionsVariant> gen_python_methods(FrameType state_var, AllActionsVariant variant):
   let state : FrameType
   let serialized = as_byte_vector(state)
@@ -207,6 +240,8 @@ fun<FrameType, AllActionsVariant> gen_python_methods(FrameType state_var, AllAct
   emit_observation_tensor_warnings(state)
   print_enumeration_errors(variant)
 
+# Reads the actions written in a file, as `parse_actions` does with a text.
+# Returns false if the file cannot be read.
 fun<ActionType> load_action_vector_file(String file_name, Vector<ActionType> out) -> Bool:
   let content : String
   if !load_file(file_name, content):
@@ -215,15 +250,15 @@ fun<ActionType> load_action_vector_file(String file_name, Vector<ActionType> out
   out = parse_actions(variant, content)
   return true
 
-# trait that must be implemented by a type to enumerate all
-# possible values of that types (ex: enumerate(bool) return 
-# {true, false})
-# 
-# this is used by machine learning techniques that need to
-# enumerate all possible actions.
+# A type that lists its own values: `enumerate` appends all of them to
+# `output`. A Bool appends true and false.
+#
+# Types that are made only of enumerable ones do not need it. They are listed
+# by `enumerate(value)`.
 trait<T> Enumerable:
   fun enumerate(T obj, Vector<T> output)
 
+# Appends true and false.
 fun enumerate(Bool b, Vector<Bool> output):
   output.append(true)
   output.append(false)
@@ -247,9 +282,14 @@ fun<T> _enumerate_impl(T obj, Int current_argument, Vector<T> out, Int num_args)
       return
     counter = counter + 1
 
+# A type that explains why it cannot be enumerated, or that looks for the
+# reason in its elements. `context` has the names of the fields that lead to
+# `x`.
 trait<T> CustomEnumerationError:
   fun enumeration_error(T x, String out, Vector<String> context)
 
+# Appends to `out` why the type has no list of values. The elements of arrays
+# and vectors are checked instead of them.
 fun enumeration_error(Int x, String out, Vector<String> context):
   out.append("ERROR: ")
   write_tensor_warning_context(out, context)
@@ -280,6 +320,8 @@ fun<T> enumeration_error(Vector<T> x, String out, Vector<String> context):
   get_enumeration_errors_impl(t, out, context)
   context.pop()
 
+# Appends to `out` what `get_enumeration_errors` returns. `context` has the
+# names of the fields that lead to `obj`.
 fun<T> get_enumeration_errors_impl(T obj, String out, Vector<String> context):
   if obj is CustomEnumerationError:
     obj.enumeration_error(out, context)
@@ -301,6 +343,8 @@ fun<T> get_enumeration_errors_impl(T obj, String out, Vector<String> context):
     get_enumeration_errors_impl(field, out, context)
     context.pop()
 
+# Returns the fields of a type that prevent it from being enumerated, and why,
+# or an empty string if there are none.
 fun<T> get_enumeration_errors(T obj) -> String:
   let to_return : String
   let context : Vector<String>
@@ -308,6 +352,8 @@ fun<T> get_enumeration_errors(T obj) -> String:
 
   return to_return
 
+# Prints what `get_enumeration_errors` returns. Returns true if there was
+# nothing to print.
 fun<T> print_enumeration_errors(T obj) -> Bool:
   let s = get_enumeration_errors(obj)
   if s.size() == 0:
@@ -315,6 +361,7 @@ fun<T> print_enumeration_errors(T obj) -> Bool:
   print(s)
   return false
 
+# Appends the members of an enum, in order.
 fun<Enum T> enumerate(T b, Vector<T> output):
   let i = 0
   while i != b.max() + 1:
@@ -323,6 +370,12 @@ fun<Enum T> enumerate(T b, Vector<T> output):
     output.append(b)
     i = i + 1
 
+# Returns every value of the type of `obj`. Those of a type that is not
+# `Enumerable` are the combinations of the values of its fields, and those of
+# an alternative are the values of each of its types.
+#
+#     let choice : BInt<0, 3>
+#     enumerate(choice).size() # 3
 fun<T> enumerate(T obj) -> Vector<T>:
   let to_return : Vector<T>
   if obj is Enumerable:
@@ -411,10 +464,14 @@ cls<Groups, AllActionsVariant> ActionGroupCache:
       self._filled.set(group, true)
     return self._tables.get(group)
 
-# trait that must be implemented to specify how
-# a given type is to be converted into a tensor
-# for machine learning consumptions. The encoding
-# should be, when possible, one-hot encoding.
+# A type that chooses how machine learning observes it.
+# `size_as_observation_tensor` returns how many numbers it takes, which must
+# not depend on the value. `write_in_observation_tensor` writes that many from
+# `counter` on, and moves `counter` after them. They should be from -1 to 1,
+# and one-hot when they stand for a choice. `observer_id` is the player that
+# observes, for what is not shown to everyone.
+#
+# Types that do not implement it are observed through their fields.
 trait<T> Tensorable:
   fun write_in_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int counter)
   fun size_as_observation_tensor(T obj) -> Int
@@ -429,6 +486,8 @@ fun write_zeros_in_observation_tensor(Int count, Vector<Float> output, Int index
     index = index + 1
     written = written + 1
 
+# Writes `value` as a one-hot vector: a number for each value from `min` to
+# `max - 1`, all of them 0 but that of `value`, which is 1.
 fun write_in_observation_tensor(Int value, Int min, Int max, Vector<Float> output, Int index):
   let counter = min
   while counter < max:
@@ -439,18 +498,24 @@ fun write_in_observation_tensor(Int value, Int min, Int max, Vector<Float> outpu
     index = index + 1
     counter = counter + 1
 
+# Writes nothing. What an Int without bounds means is not known, so it is not
+# observed, and `tensorable_warning` tells it.
 fun write_in_observation_tensor(Int obj, Int observer_id, Vector<Float> output, Int index):
   return
 
+# An Int is not observed.
 fun size_as_observation_tensor(Int obj) -> Int:
   return 0
 
+# Writes nothing, as for an Int.
 fun write_in_observation_tensor(Float obj, Int observer_id, Vector<Float> output, Int index):
   return
 
+# A Float is not observed.
 fun size_as_observation_tensor(Float obj) -> Int:
   return 0
 
+# Writes 1 for true and 0 for false.
 fun write_in_observation_tensor(Bool obj, Int observer_id, Vector<Float> output, Int index):
   if obj:
     output.get(index) = 1.0
@@ -458,30 +523,40 @@ fun write_in_observation_tensor(Bool obj, Int observer_id, Vector<Float> output,
     output.get(index) = 0.0
   index = index + 1
 
+# A Bool is a number.
 fun size_as_observation_tensor(Bool obj) -> Int:
   return 1
 
+# Writes a one-hot vector.
 fun write_in_observation_tensor(Byte obj, Int observer_id, Vector<Float> output, Int index):
   write_in_observation_tensor(int(obj), -128, 128, output, index)
 
+# A Byte has 256 values.
 fun size_as_observation_tensor(Byte obj) -> Int:
   return 256
 
+# Writes the elements one after the other.
 fun<T, Int X> write_in_observation_tensor(T[X] obj, Int observer_id, Vector<Float> output, Int index):
   let counter = 0
   while counter < X:
     _to_observation_tensor(obj[counter], observer_id, output, index)
     counter = counter + 1
 
+# An array takes the room of all of its elements.
 fun<T, Int X> size_as_observation_tensor(T[X] obj) -> Int:
   return _size_as_observation_tensor_impl(obj[0]) * X
 
+# Writes nothing, because a Vector can have any size. Use a `BoundedVector`
+# for what must be observed.
 fun<T> write_in_observation_tensor(Vector<T> obj, Int observer_id, Vector<Float> output, Int index):
   return
 
+# A Vector is not observed.
 fun<T> size_as_observation_tensor(Vector<T> obj) -> Int:
   return 0
 
+# Writes the elements one after the other, and zeros for those that are
+# missing up to `max_size`.
 fun<T, Int max_size> write_in_observation_tensor(BoundedVector<T, max_size> obj, Int observer_id, Vector<Float> output, Int index):
   let counter = 0
   while counter < obj.size():
@@ -492,20 +567,26 @@ fun<T, Int max_size> write_in_observation_tensor(BoundedVector<T, max_size> obj,
   let missing : T
   write_zeros_in_observation_tensor((max_size - obj.size()) * _size_as_observation_tensor_impl(missing), output, index)
 
+# A BoundedVector always takes the room of `max_size` elements.
 fun<T, Int max_size> size_as_observation_tensor(BoundedVector<T, max_size> obj) -> Int:
   let t : T
   return _size_as_observation_tensor_impl(t) * max_size
 
+# Writes a one-hot vector.
 fun<Int min, Int max> write_in_observation_tensor(BInt<min, max> obj, Int observer_id, Vector<Float> output, Int index):
   write_in_observation_tensor(obj.value, min, max, output, index)
 
+# A BInt has a number for each of its values.
 fun<Int min, Int max> size_as_observation_tensor(BInt<min, max> obj) -> Int:
   return max - min
 
+# Writes a number, which is -0.5 for `min` and less than 0.5 for all the
+# others.
 fun<Int min, Int max> write_in_observation_tensor(LinearlyDistributedInt<min, max> obj, Int observer_id, Vector<Float> output, Int index):
   output[index] = (float(obj.value - min) - (float(max - min) / 2.0)) / float(max - min)
   index = index + 1
 
+# A LinearlyDistributedInt is a single number.
 fun<Int min, Int max> size_as_observation_tensor(LinearlyDistributedInt<min, max> obj) -> Int:
   return 1
 
@@ -556,12 +637,17 @@ fun<T> _to_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int 
     for field of obj:
       _to_observation_tensor(field, observer_id, output, index)
 
+# Writes in `output` what the player `observer_id` sees of `obj`. `output`
+# must already have room for the `observation_tensor_size` of `obj`.
 fun<T> to_observation_tensor(T obj, Int observer_id, Vector<Float> output):
   _to_observation_tensor(obj, observer_id, output, 0)
 
+# The same, from the position `written_bytes` on, which is moved after what is
+# written. In spite of its name it counts numbers.
 fun<T> to_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int written_bytes):
   _to_observation_tensor(obj, observer_id, output, written_bytes)
 
+# Returns what the player `observer_id` sees of `obj`.
 fun<T> to_observation_tensor(T obj, Int observer_id) -> Vector<Float>:
   let output : Vector<Float>
   let x = _size_as_observation_tensor_impl(obj)
@@ -571,12 +657,18 @@ fun<T> to_observation_tensor(T obj, Int observer_id) -> Vector<Float>:
   _to_observation_tensor(obj, observer_id, output, 0)
   return output
 
+# How many numbers the observation of `obj` takes. It does not depend on its
+# value.
 fun<T> observation_tensor_size(T obj) -> Int:
   return _size_as_observation_tensor_impl(obj)
 
+# A type that warns when machine learning would not observe it, or that looks
+# for such types in its elements. `context` has the names of the fields that
+# lead to `x`.
 trait<T> CustomTensorWarnings:
   fun tensorable_warning(T x, String out, Vector<String> context)
 
+# Appends to `out` the names of the fields in `context`, separated by dots.
 fun write_tensor_warning_context(String out, Vector<String> context):
   let i = 0
   while i != context.size():
@@ -585,6 +677,8 @@ fun write_tensor_warning_context(String out, Vector<String> context):
       out.append(".")
     i = i + 1
 
+# Appends to `out` that values of this type are not observed. The elements of
+# arrays and vectors are checked instead of them.
 fun tensorable_warning(Int x, String out, Vector<String> context):
   out.append("WARNING: ")
   write_tensor_warning_context(out, context)
@@ -637,6 +731,9 @@ fun<T> _observation_tensor_warnings(T obj, String out, Vector<String> context):
       _observation_tensor_warnings(field, out, context)
       context.pop()
 
+# Returns the fields of `obj` that machine learning does not observe, and why,
+# or an empty string if there are none. Wrap in `Hidden` what is left out on
+# purpose.
 fun<T> to_observation_tensor_warnings(T obj) -> String:
   let x : Vector<String>
   x.append("obj"s)
@@ -644,6 +741,7 @@ fun<T> to_observation_tensor_warnings(T obj) -> String:
   _observation_tensor_warnings(obj, s, x)
   return s
 
+# Prints what `to_observation_tensor_warnings` returns, if there is something.
 fun<T> emit_observation_tensor_warnings(T obj):
   let errors = to_observation_tensor_warnings(obj)
   if errors.size() != 0:

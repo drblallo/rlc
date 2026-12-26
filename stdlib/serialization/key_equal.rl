@@ -12,11 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# When two keys of a dictionary are the same.
+
 import collections.vector
 
+# A type that chooses when two of its values are the same key. The others are
+# compared through their fields.
 trait<T> KeyEquivalent:
     fun compute_equal(T first, T second) -> Bool
 
+# Whether two values are the same.
 fun compute_equal(Int value1, Int value2) -> Bool:
     return value1 == value2
 
@@ -32,12 +37,14 @@ fun _equal_bytes(Byte[8] bytes1, Byte[8] bytes2) -> Bool:
         counter = counter + 1
     return true
 
+# Whether two values are the same.
 fun compute_equal(Bool value1, Bool value2) -> Bool:
     return value1 == value2
 
 fun compute_equal(Byte value1, Byte value2) -> Bool:
     return value1 == value2
 
+# Whether the elements are the same, in the same order.
 fun<T> compute_equal(Vector<T> vector1, Vector<T> vector2) -> Bool:
     if !(vector1.size() == vector2.size()):
         return false
@@ -49,6 +56,7 @@ fun<T> compute_equal(Vector<T> vector1, Vector<T> vector2) -> Bool:
         counter = counter + 1
     return true
 
+# Whether the elements are the same, in the same order.
 fun<T, Int N> compute_equal(T[N] array1, T[N] array2) -> Bool:
     let counter : Int
     counter = 0
@@ -97,5 +105,6 @@ fun<T> _equal_impl(T value1, T value2) -> Bool:
     # This return is now only hit for the Alternative case that doesn't match any variant
     return false
 
+# Whether two values of any type are the same key.
 fun<T> compute_equal_of(T value1, T value2) -> Bool:
     return _equal_impl(value1, value2)

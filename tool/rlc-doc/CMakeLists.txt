@@ -1,1 +1,1 @@
-rlcAddTool(rlc-doc rlc::parser)
+rlcAddTool(rlc-doc rlc::parser rlc::dialect)

@@ -12,16 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# How values are written as bytes and read back. States are saved, and actions
+# sent, this way.
+
 import collections.vector
 import enum_utils
 import string
 
-# Trait that must be implemented by a type 
-# to override the standad way it is added to
-# a vector of bytes
+# A type that chooses how it is written as bytes. The others are written
+# through their fields.
 trait<T> ByteVectorSerializable:
     fun append_to_vector(T to_add, Vector<Byte> output)
 
+# Appends the eight bytes of the number.
 fun append_to_vector(Int to_add, Vector<Byte> output):
     let array = __builtin_to_array(to_add)  
     let counter = 0
@@ -29,6 +32,7 @@ fun append_to_vector(Int to_add, Vector<Byte> output):
         output.append(array[counter])
         counter = counter + 1 
 
+# Appends the eight bytes of the number.
 fun append_to_vector(Float to_add, Vector<Byte> output):
     let array = __builtin_to_array(to_add)  
     let counter = 0
@@ -36,13 +40,16 @@ fun append_to_vector(Float to_add, Vector<Byte> output):
         output.append(array[counter])
         counter = counter + 1 
 
+# Appends one byte.
 fun append_to_vector(Bool to_add, Vector<Byte> output):
     let array = __builtin_to_array(to_add)  
     output.append(array[0])
 
+# Appends one byte.
 fun append_to_vector(Byte to_add, Vector<Byte> output):
     output.append(to_add)
 
+# Appends the position of the member, as an Int.
 fun<Enum T> append_to_vector(T to_add, Vector<Byte> output):
     let value = to_add.as_int()
     let array = __builtin_to_array(value)  
@@ -51,6 +58,7 @@ fun<Enum T> append_to_vector(T to_add, Vector<Byte> output):
         output.append(array[counter])
         counter = counter + 1 
 
+# Appends the number of elements, as an Int, and then the elements.
 fun<T> append_to_vector(Vector<T> to_add, Vector<Byte> output):
     append_to_vector(to_add.size(), output)
     let counter = 0
@@ -58,6 +66,7 @@ fun<T> append_to_vector(Vector<T> to_add, Vector<Byte> output):
         _to_vector_impl(to_add.get(counter), output)
         counter = counter + 1 
 
+# Appends the elements.
 fun<T, Int X> append_to_vector(T[X] to_add, Vector<Byte> output):
     let counter = 0
     while counter < X:
@@ -79,20 +88,21 @@ fun<T> _to_vector_impl(T to_add, Vector<Byte> output):
         for field of to_add:
             _to_vector_impl(field, output)
 
-# converts `to_convert` to a sequence of bytes and adds it
-# to `out`.
+# Appends to `out` what `as_byte_vector` returns.
 fun<T> append_to_byte_vector(T to_convert, Vector<Byte> out):
     _to_vector_impl(to_convert, out)
 
-# converts `to_convert` to a sequence of bytes 
+# Returns a value of any type as bytes, which `from_byte_vector` can read.
 fun<T> as_byte_vector(T to_convert) -> Vector<Byte>:
     let vec : Vector<Byte>
     _to_vector_impl(to_convert, vec)
     return vec
 
-# Trait that can be implemented to override the default conversion
-# from a array of bytes to a object.
-# It must be implemented if the trait has implemented ByteVectorSerializable
+# A type that chooses how it is read from bytes. One that implements
+# `ByteVectorSerializable` must implement it too, to be read back.
+#
+# `parse_from_vector` reads from the byte at `index` on and moves `index`
+# after what it read. It returns false if that is not possible.
 trait<T> ByteVectorParsable:
     fun parse_from_vector(T result, Vector<Byte> input, Int index) -> Bool
 
@@ -100,6 +110,7 @@ trait<T> ByteVectorParsable:
 fun wrapped(Int value, Int size) -> Int:
     return ((value % size) + size) % size
 
+# Reads eight bytes.
 fun parse_from_vector(Int result, Vector<Byte> input, Int index) -> Bool:
     if index + 8 > input.size():
         return false
@@ -112,6 +123,7 @@ fun parse_from_vector(Int result, Vector<Byte> input, Int index) -> Bool:
     result = __builtin_from_array<Int>(to_parse)    
     return true
 
+# Reads eight bytes.
 fun parse_from_vector(Float result, Vector<Byte> input, Int index) -> Bool:
     if input.size() < index + 8:
         return false
@@ -124,6 +136,7 @@ fun parse_from_vector(Float result, Vector<Byte> input, Int index) -> Bool:
     result = __builtin_from_array<Float>(to_parse)  
     return true
 
+# Reads one byte.
 fun parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool:
     if input.size() <= index:
         return false
@@ -133,6 +146,7 @@ fun parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool:
     result = __builtin_from_array<Bool>(to_parse)   
     return true
 
+# Reads one byte.
 fun parse_from_vector(Byte result, Vector<Byte> input, Int index) -> Bool:
     if input.size() <= index:
         return false
@@ -140,6 +154,7 @@ fun parse_from_vector(Byte result, Vector<Byte> input, Int index) -> Bool:
     index = index + 1
     return true
 
+# Reads the elements, in place of those that the vector has.
 fun<T> parse_from_vector(Vector<T> output, Vector<Byte> input, Int index) -> Bool:
     let size : Int
     if !parse_from_vector(size, input, index):
@@ -155,7 +170,7 @@ fun<T> parse_from_vector(Vector<T> output, Vector<Byte> input, Int index) -> Boo
         counter = counter + 1 
     return true
 
-# fails if there are more elements than the vector can hold
+# Reads the elements. Fails if there are more than `max_size`.
 fun<T, Int max_size> parse_from_vector(BoundedVector<T, max_size> output, Vector<Byte> input, Int index) -> Bool:
     let elements : Vector<T>
     if !parse_from_vector(elements, input, index):
@@ -167,7 +182,7 @@ fun<T, Int max_size> parse_from_vector(BoundedVector<T, max_size> output, Vector
         output.append(element)
     return true
 
-# fails if the null terminator is missing
+# Reads a string. Fails if the null terminator is missing.
 fun parse_from_vector(String output, Vector<Byte> input, Int index) -> Bool:
     let characters : Vector<Byte>
     if !parse_from_vector(characters, input, index):
@@ -182,6 +197,7 @@ fun parse_from_vector(String output, Vector<Byte> input, Int index) -> Bool:
         output.append(character)
     return true
 
+# Reads a member of an enum. Any number gives one.
 fun<Enum X> parse_from_vector(X to_add, Vector<Byte> input, Int index) -> Bool:
     let value = 0
     let success = _from_vector_impl(value, input, index)
@@ -191,6 +207,7 @@ fun<Enum X> parse_from_vector(X to_add, Vector<Byte> input, Int index) -> Bool:
     
     return success
 
+# Reads as many elements as the array has.
 fun<T, Int X> parse_from_vector(T[X] to_add, Vector<Byte> input, Int index) -> Bool:
     let counter = 0
     while counter < X:
@@ -222,14 +239,12 @@ fun<T> _from_vector_impl(T to_add, Vector<Byte> input, Int index) -> Bool:
                 return false
         return true
 
-# converts the bytes in `input` into a T and 
-# assigns the value to `result`. Returns false if the conversion failed.
+# Reads `result` from the bytes that `as_byte_vector` returns. Returns false
+# if that is not possible.
 fun<T> from_byte_vector(T result, Vector<Byte> input) -> Bool:
     return _from_vector_impl(result, input, 0)
 
-# converts the bytes in `input` starting at `read_bytes` into a T and 
-# assigns the value to `result`. Returns false if the conversion failed.
-# read_bytes is advanced up to the index of the first bytes not used to
-# parse `result`
+# The same, from the byte at `read_bytes` on. `read_bytes` is moved after what
+# is read.
 fun<T> from_byte_vector(T result, Vector<Byte> input, Int read_bytes) -> Bool:
     return _from_vector_impl(result, input, read_bytes)

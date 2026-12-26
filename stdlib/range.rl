@@ -12,18 +12,28 @@
 ## See the License for the specific language governing permissions and
 ## limitations under the License.
 
+# Loops over numbers.
+
+# The numbers from 0 to a size, as `range` returns them for a loop.
 cls Range:
     Int _size 
 
+    # Returns `i`.
     fun get(Int i) -> Int:
         return i
 
+    # How many numbers there are.
     fun size() -> Int:
         return self._size
 
+    # Changes how many numbers there are.
     fun set_size(Int new_size):
         self._size = new_size
 
+# The numbers from 0 to `size - 1`, to loop over them.
+#
+#     for i in range(3):
+#         print(i)
 fun range(Int size) -> Range:
     let range : Range
     range.set_size(size)

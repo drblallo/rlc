@@ -2,8 +2,7 @@ Standard library
 ================
 
 Use dotted module names in an ``import`` statement. For example,
-``import collections.vector`` makes ``Vector`` available. The final
-``.rl`` in a page title is the source file extension.
+``import collections.vector`` makes ``Vector`` available.
 
 * **Store data** with :doc:`collections/vector`, :doc:`collections/dictionary` and :doc:`string`.
 * **Represent choices** with :doc:`bounded_arg` and :doc:`enum_utils`.
@@ -13,13 +12,18 @@ Use dotted module names in an ``import`` statement. For example,
 * **Build an environment** with :doc:`machine_learning` and :doc:`../gym_tutorial`.
 * **Generate an interface** with :doc:`ui/index` and the :doc:`game interface guide <../game-interfaces>`.
 
-These pages cover selected modules. For the complete source tree, see the
-`stdlib directory <https://github.com/rl-language/rlc/tree/master/stdlib>`_.
-
 .. toctree::
+   :hidden:
    :maxdepth: 1
-   :caption: Contents:
    :glob:
 
    ./*/index
    ./*
+
+.. rubric:: Modules
+
+.. include:: modules.md
+   :parser: myst_parser.sphinx_
+
+These pages are written from the comments of the `source of the library
+<https://github.com/rl-language/rlc/tree/master/stdlib>`_.

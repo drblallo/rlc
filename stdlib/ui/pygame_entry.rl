@@ -4,6 +4,7 @@
 
 import ui.python_classes
 
+# Returns the source of the interface, in Python.
 fun emit_ui() -> String:
     let game : Game
     return python_classes(game)

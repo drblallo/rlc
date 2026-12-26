@@ -1,10 +1,13 @@
 # serialization.to_byte_vector
 
+How values are written as bytes and read back. States are saved, and actions
+sent, this way.
+
 ```rlc
 import serialization.to_byte_vector
 ```
 
-It also imports `collections.vector`, `enum_utils`, `string`.
+It also imports [`collections.vector`](../collections/vector.md), [`enum_utils`](../enum_utils.md), [`string`](../string.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/serialization/to_byte_vector.rl)
 
@@ -15,9 +18,10 @@ trait<T> ByteVectorSerializable:
     fun append_to_vector(T to_add, Vector<Byte> output)
 ```
 
-Trait that must be implemented by a type
-to override the standad way it is added to
-a vector of bytes
+A type that chooses how it is written as bytes. The others are written
+through their fields.
+
+**Satisfied by:** [`BInt`](../bounded_arg.md#bint), `Bool`, `Byte`, `Float`, [`Hidden`](../machine_learning.md#hidden), `Int`, [`LinearlyDistributedInt`](../bounded_arg.md#linearlydistributedint), [`Vector`](../collections/vector.md#vector), every [`Enum`](../enum_utils.md#enum).
 
 ## ByteVectorParsable
 
@@ -26,34 +30,59 @@ trait<T> ByteVectorParsable:
     fun parse_from_vector(T result, Vector<Byte> input, Int index) -> Bool
 ```
 
-Trait that can be implemented to override the default conversion
-from a array of bytes to a object.
-It must be implemented if the trait has implemented ByteVectorSerializable
+A type that chooses how it is read from bytes. One that implements
+`ByteVectorSerializable` must implement it too, to be read back.
+
+`parse_from_vector` reads from the byte at `index` on and moves `index`
+after what it read. It returns false if that is not possible.
+
+**Satisfied by:** [`BInt`](../bounded_arg.md#bint), `Bool`, [`BoundedVector`](../collections/vector.md#boundedvector), `Byte`, `Float`, [`Hidden`](../machine_learning.md#hidden), `Int`, [`LinearlyDistributedInt`](../bounded_arg.md#linearlydistributedint), [`String`](../string.md#string-1), [`Vector`](../collections/vector.md#vector), every [`Enum`](../enum_utils.md#enum).
 
 ## Functions
 
 ```rlc
 fun append_to_vector(Int to_add, Vector<Byte> output)
 fun append_to_vector(Float to_add, Vector<Byte> output)
+```
+
+Appends the eight bytes of the number.
+
+```rlc
 fun append_to_vector(Bool to_add, Vector<Byte> output)
 fun append_to_vector(Byte to_add, Vector<Byte> output)
+```
+
+Appends one byte.
+
+```rlc
 fun<Enum T> append_to_vector(T to_add, Vector<Byte> output)
+```
+
+Appends the position of the member, as an Int.
+
+```rlc
 fun<T> append_to_vector(Vector<T> to_add, Vector<Byte> output)
+```
+
+Appends the number of elements, as an Int, and then the elements.
+
+```rlc
 fun<T, Int X> append_to_vector(T[X] to_add, Vector<Byte> output)
 ```
+
+Appends the elements.
 
 ```rlc
 fun<T> append_to_byte_vector(T to_convert, Vector<Byte> out)
 ```
 
-converts `to_convert` to a sequence of bytes and adds it
-to `out`.
+Appends to `out` what `as_byte_vector` returns.
 
 ```rlc
 fun<T> as_byte_vector(T to_convert) -> Vector<Byte>
 ```
 
-converts `to_convert` to a sequence of bytes
+Returns a value of any type as bytes, which `from_byte_vector` can read.
 
 ```rlc
 fun wrapped(Int value, Int size) -> Int
@@ -64,37 +93,61 @@ The remainder of `value` divided by `size`, which is never negative.
 ```rlc
 fun parse_from_vector(Int result, Vector<Byte> input, Int index) -> Bool
 fun parse_from_vector(Float result, Vector<Byte> input, Int index) -> Bool
+```
+
+Reads eight bytes.
+
+```rlc
 fun parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool
 fun parse_from_vector(Byte result, Vector<Byte> input, Int index) -> Bool
+```
+
+Reads one byte.
+
+```rlc
 fun<T> parse_from_vector(Vector<T> output, Vector<Byte> input, Int index) -> Bool
 ```
 
+Reads the elements, in place of those that the vector has.
+
 ```rlc
-fun<T, Int max_size> parse_from_vector(BoundedVector<T, max_size> output, Vector<Byte> input, Int index) -> Bool
+fun<T, Int max_size> parse_from_vector(
+    BoundedVector<T, max_size> output,
+    Vector<Byte> input,
+    Int index
+) -> Bool
 ```
 
-fails if there are more elements than the vector can hold
+Reads the elements. Fails if there are more than `max_size`.
 
 ```rlc
 fun parse_from_vector(String output, Vector<Byte> input, Int index) -> Bool
+```
+
+Reads a string. Fails if the null terminator is missing.
+
+```rlc
 fun<Enum X> parse_from_vector(X to_add, Vector<Byte> input, Int index) -> Bool
+```
+
+Reads a member of an enum. Any number gives one.
+
+```rlc
 fun<T, Int X> parse_from_vector(T[X] to_add, Vector<Byte> input, Int index) -> Bool
 ```
 
-fails if the null terminator is missing
+Reads as many elements as the array has.
 
 ```rlc
 fun<T> from_byte_vector(T result, Vector<Byte> input) -> Bool
 ```
 
-converts the bytes in `input` into a T and
-assigns the value to `result`. Returns false if the conversion failed.
+Reads `result` from the bytes that `as_byte_vector` returns. Returns false
+if that is not possible.
 
 ```rlc
 fun<T> from_byte_vector(T result, Vector<Byte> input, Int read_bytes) -> Bool
 ```
 
-converts the bytes in `input` starting at `read_bytes` into a T and
-assigns the value to `result`. Returns false if the conversion failed.
-read_bytes is advanced up to the index of the first bytes not used to
-parse `result`
+The same, from the byte at `read_bytes` on. `read_bytes` is moved after what
+is read.

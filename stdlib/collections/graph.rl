@@ -11,6 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
+# Directed graphs whose nodes and edges have labels. Do not use it yet:
+# `get_size_outgoing` returns the id of the node, and `remove_node` can abort
+# the program.
+
 import collections.vector 
 
 cls<EdgeLabel> Edge:

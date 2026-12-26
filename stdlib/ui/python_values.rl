@@ -2,6 +2,7 @@
 
 import ui.values
 
+# Returns a text as a literal of Python.
 fun py_string(StringLiteral text) -> String:
     return quoted(text)
 

@@ -11,17 +11,18 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
+# Two values together, and vectors of them.
+
 import collections.vector
 
-# A parameterized container with two fields, first and second
+# Two values, which can have different types.
 cls<T1,T2> Pair:
   T1 first
   T2 second
 
-# Accepts two vectors x, y of types T1, T2 of any length and returns 
-# a vector with length equal to the shortest of the lengths of the 
-# two input vectors. output.get(i).first == x.get(i) and 
-# output.get(i).second == y.get(i) for all i from 0 to output.length()
+# Returns the pairs of elements of `x` and `y` that are at the same position.
+# What the longer vector has in excess is left out.
 fun<T1, T2> zip(Vector<T1> x,  Vector<T2> y) -> Vector<Pair<T1, T2>>:
   let to_return : Vector<Pair<T1, T2>>
   let i = 0

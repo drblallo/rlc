@@ -12,25 +12,30 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# returns the max between two numbers
+# Functions on numbers.
+
+# The larger of two numbers.
 fun max(Int a, Int b) -> Int:
   if a > b:
     return a
   return b
 
-# retursn the min between two numbers
+# The smaller of two numbers.
 fun min(Int a, Int b) -> Int:
   if b > a:
     return a
   return b
 
+# The square root of a number.
 ext fun sqrt(Float f) -> Float
 
+# The absolute value of a number.
 fun abs(Int a) -> Int:
   if 0 > a:
     return -a
   return a
 
+# Whether `value` is less than `distance` away from `target`.
 fun near(Float value, Float target, Float distance) -> Bool:
   return target + distance > value and target - distance < value
 

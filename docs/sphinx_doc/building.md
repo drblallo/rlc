@@ -107,6 +107,13 @@ The `stdlibdoc_is_up_to_date` test fails when a page differs from its module. Th
 - `# ---- colors` starts a section of the page. A comment right below it introduces the section.
 - Names that start with an underscore are private and are left out, and so is a field named `unused`.
 - Functions without a comment are shown together. A function without a comment that follows one with the same name shares its description.
+- Functions that follow each other and have the same comment, as operators do, are shown once with it.
+- Functions whose first parameter is a type of the module are shown with that type.
+- The first sentence about a module is its description in the list of the modules.
+
+The pages of a library, which `--library` writes, link the names of types and modules. The lists of the types that satisfy each trait come from the type checker. A module that uses declarations of the program it is compiled with, as `learn` does, cannot be type checked and must be given to `--entry-module` in `CMakeLists.txt`.
+
+The pages are plain Markdown. `_ext/stdlib_pages.py` and `_static/custom.css` choose how the site shows them.
 
 List the public declarations of a module that have no comment with `--undocumented`. The tool also works on your own programs.
 

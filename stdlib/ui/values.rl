@@ -35,9 +35,12 @@ fun palette_name(Palette color) -> StringLiteral:
 trait<T> Bounded:
     fun lowest(T value) -> Int
 
+# The value of the first face is `min`.
 fun<Int min, Int max> lowest(BInt<min, max> value) -> Int:
     return min
 
+# The number that the first face of a cell stands for, which is 0 for types
+# without bounds.
 fun<T> first_face(T value) -> Int:
     if value is Bounded:
         return lowest(value)

@@ -1,11 +1,17 @@
+# Random numbers.
+
 import collections.vector
 
+# A generator of random numbers. The same seed always gives the same numbers,
+# so a game that holds one can be replayed. Call `set_seed` before using it.
 cls RNG:
   Int[4] s
 
   fun _rotl(Int x, Int k) -> Int:
     return (x << k) | (x >> (64 - k))
 
+  # Returns a number from `min` (inclusive) to `max` (exclusive), all with the
+  # same probability.
   fun randint(Int min, Int max) -> Int:
     assert(min < max, "min cannot be greater or equal than max")
     let int_max = 0x0fffffffffffffff
@@ -25,6 +31,7 @@ cls RNG:
     z = (z ^ (z >> 27)) * 0x94d049bb133111eb
     return z ^ (z >> 31)
 
+  # Starts again from a seed.
   fun set_seed(Int new_seed):
     # a copy, since arguments are references
     let state = new_seed
@@ -36,6 +43,7 @@ cls RNG:
     if (s[0] | s[1] | s[2] | s[3]) == 0:
       s[0] = 1
 
+  # Returns the next 64 random bits, which can be a negative number.
   fun next() -> Int:
     ref s = self.s
     let result = self._rotl(s[1] * 5, 7) * 9
@@ -48,11 +56,15 @@ cls RNG:
     s[3] = self._rotl(s[3], 45)
     return result
 
+# Returns a generator that starts from a seed.
 fun make_rng(Int seed) -> RNG:
   let rng : RNG
   rng.set_seed(seed)
   return rng
 
+# Chooses the seed of a generator with 64 actions, one for each bit, so that
+# chance is a part of the actions of the game. `rng` is the generator once it
+# is done.
 act configure_rng() -> ConfigureRNG:
   frm rng : RNG
   frm seed : Int
@@ -65,15 +77,19 @@ act configure_rng() -> ConfigureRNG:
     i = i + 1
   rng.set_seed(seed)
 
+# Generators are not observed.
 fun size_as_observation_tensor(RNG obj) -> Int:
   return 0
 
+# It is not observed.
 fun size_as_observation_tensor(ConfigureRNG obj) -> Int:
   return 0
 
+# Writes nothing: knowing the generator would be knowing the future.
 fun write_in_observation_tensor(RNG obj, Int observer_id, Vector<Float> output, Int counter):
   return
 
+# Writes nothing.
 fun write_in_observation_tensor(ConfigureRNG obj, Int observer_id, Vector<Float> output, Int counter):
   return
 

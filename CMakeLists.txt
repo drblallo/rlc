@@ -154,21 +154,21 @@ add_custom_target(pip_package
 ##############################
 file(GLOB_RECURSE STDLIBFILES "${CMAKE_SOURCE_DIR}/stdlib/*.rl")
 set(STDLIB_DOC_DIR "${CMAKE_SOURCE_DIR}/docs/sphinx_doc/stdlib")
+set(MD_FILES "${CMAKE_BINARY_DIR}/stdlib/modules.md")
 foreach(RLFILE ${STDLIBFILES})
     file(RELATIVE_PATH REL_PATH "${CMAKE_SOURCE_DIR}" "${RLFILE}")
-    string(REGEX REPLACE "^stdlib/(.*)[.]rl$" "\\1" MODULE_NAME "${REL_PATH}")
-    string(REPLACE "/" "." MODULE_NAME "${MODULE_NAME}")
-    string(REPLACE ".rl" ".md" MD_FILE "${REL_PATH}")
-    set(MD_FILE_PATH "${CMAKE_BINARY_DIR}/${MD_FILE}")
-
-    add_custom_command(
-        OUTPUT ${MD_FILE_PATH}
-        COMMAND rlc-doc ${RLFILE} -o ${MD_FILE_PATH} --create-dirs=true
-            --module-name=${MODULE_NAME}
-            --source-url=https://github.com/rl-language/rlc/blob/master/${REL_PATH}
-        DEPENDS rlc-doc ${RLFILE})
-    list(APPEND MD_FILES "${MD_FILE_PATH}")
+    string(REGEX REPLACE "[.]rl$" ".md" MD_FILE "${REL_PATH}")
+    list(APPEND MD_FILES "${CMAKE_BINARY_DIR}/${MD_FILE}")
 endforeach()
+
+# The pages link each other, so they are written together. The entry modules
+# are compiled with a game, which declares what they use.
+add_custom_command(
+    OUTPUT ${MD_FILES}
+    COMMAND rlc-doc --library ${CMAKE_SOURCE_DIR}/stdlib -o ${CMAKE_BINARY_DIR}/stdlib
+        --source-url=https://github.com/rl-language/rlc/blob/master/stdlib
+        --entry-module=learn --entry-module=ui.pygame_entry --entry-module=ui.canvas_entry
+    DEPENDS rlc-doc ${STDLIBFILES})
 
 add_custom_target(stdlibdoc ALL DEPENDS ${MD_FILES})
 

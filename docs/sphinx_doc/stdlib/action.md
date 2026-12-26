@@ -1,10 +1,25 @@
 # action
 
+What is needed to play a game from the outside: listing its actions, telling
+which are legal, applying them, reading them from texts and bytes, and
+showing the state to machine learning.
+
+An action marked with `@classes` has a type for each of its actions, and an
+alternative of all of them, as `AnyGameAction` for a game named `Game`. The
+functions of this module take that alternative to know what to read or list.
+
+```rl
+let any : AnyGameAction
+let choices = enumerate(any)
+let legal = make_valid_actions_vector(choices, game)
+get_valid_actions(legal, choices, game)
+```
+
 ```rlc
 import action
 ```
 
-It also imports `collections.vector`, `serialization.to_byte_vector`, `serialization.print`, `bounded_arg`, `math.numeric`, `algorithms.equal`, `enum_utils`.
+It also imports [`collections.vector`](collections/vector.md), [`serialization.to_byte_vector`](serialization/to_byte_vector.md), [`serialization.print`](serialization/print.md), [`bounded_arg`](bounded_arg.md), [`math.numeric`](math/numeric.md), [`algorithms.equal`](algorithms/equal.md), [`enum_utils`](enum_utils.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/action.rl)
 
@@ -14,7 +29,7 @@ It also imports `collections.vector`, `serialization.to_byte_vector`, `serializa
 const VALID_ACTIONS_CHUNK = 64
 ```
 
-how many candidates of the same kind are checked together
+How many candidates of the same kind `get_valid_actions` checks together.
 
 ## ApplicableTo
 
@@ -23,6 +38,11 @@ trait<FrameType, ActionType> ApplicableTo:
   fun apply(ActionType action, FrameType frame)
 ```
 
+An action that can be applied to a game of type `FrameType`. `@classes`
+makes one for each action of a game, as `GameMove`, and `AnyGameAction`,
+which holds any of them. `can apply(action, game)` tells whether the game
+allows it.
+
 ## Enumerable
 
 ```rlc
@@ -30,12 +50,13 @@ trait<T> Enumerable:
   fun enumerate(T obj, Vector<T> output)
 ```
 
-trait that must be implemented by a type to enumerate all
-possible values of that types (ex: enumerate(bool) return
-{true, false})
+A type that lists its own values: `enumerate` appends all of them to
+`output`. A Bool appends true and false.
 
-this is used by machine learning techniques that need to
-enumerate all possible actions.
+Types that are made only of enumerable ones do not need it. They are listed
+by `enumerate(value)`.
+
+**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), every [`Enum`](enum_utils.md#enum).
 
 ## CustomEnumerationError
 
@@ -43,6 +64,12 @@ enumerate all possible actions.
 trait<T> CustomEnumerationError:
   fun enumeration_error(T x, String out, Vector<String> context)
 ```
+
+A type that explains why it cannot be enumerated, or that looks for the
+reason in its elements. `context` has the names of the fields that lead to
+`x`.
+
+**Satisfied by:** `Float`, `Int`, [`Vector`](collections/vector.md#vector).
 
 ## ResumptionGroups
 
@@ -82,10 +109,16 @@ trait<T> Tensorable:
   fun size_as_observation_tensor(T obj) -> Int
 ```
 
-trait that must be implemented to specify how
-a given type is to be converted into a tensor
-for machine learning consumptions. The encoding
-should be, when possible, one-hot encoding.
+A type that chooses how machine learning observes it.
+`size_as_observation_tensor` returns how many numbers it takes, which must
+not depend on the value. `write_in_observation_tensor` writes that many from
+`counter` on, and moves `counter` after them. They should be from -1 to 1,
+and one-hot when they stand for a choice. `observer_id` is the player that
+observes, for what is not shown to everyone.
+
+Types that do not implement it are observed through their fields.
+
+**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, [`ConfigureRNG`](rng.md#configure_rng), `Float`, [`Hidden`](machine_learning.md#hidden), [`HiddenInformation`](machine_learning.md#hiddeninformation), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`RNG`](rng.md#rng-1), [`Vector`](collections/vector.md#vector).
 
 ## CustomTensorWarnings
 
@@ -94,63 +127,195 @@ trait<T> CustomTensorWarnings:
   fun tensorable_warning(T x, String out, Vector<String> context)
 ```
 
+A type that warns when machine learning would not observe it, or that looks
+for such types in its elements. `context` has the names of the fields that
+lead to `x`.
+
+**Satisfied by:** `Float`, `Int`, [`Vector`](collections/vector.md#vector).
+
 ## Functions
 
 ```rlc
 fun<FrameType, ActionType> apply(Vector<ActionType> action, FrameType frame) -> Bool
-fun<FrameType, AllActionsVariant> parse_and_execute(FrameType state, AllActionsVariant variant, Vector<Byte> input, Int read_bytes)
-fun<AllActionsVariant> parse_actions(AllActionsVariant variant, Vector<Byte> input, Int read_bytes) -> Vector<AllActionsVariant>
-fun<AllActionsVariant> parse_actions(AllActionsVariant variant, String input) -> Vector<AllActionsVariant>
 ```
 
+Applies the actions one after the other, and stops at the first that the
+game does not allow. Returns whether all of them were applied.
+
 ```rlc
-fun<AllActionsVariant> parse_action_optimized(AllActionsVariant variant, Vector<Byte> input, Int read_bytes) -> Bool
+fun<FrameType, AllActionsVariant> parse_and_execute(
+    FrameType state,
+    AllActionsVariant variant,
+    Vector<Byte> input,
+    Int read_bytes
+)
+```
+
+Reads actions from `input`, from the byte at `read_bytes` on, and applies to
+`state` those that it allows. The others are skipped. `variant` tells the
+type of the actions, as `AnyGameAction`, and holds the last one that was
+read.
+
+```rlc
+fun<AllActionsVariant> parse_actions(
+    AllActionsVariant variant,
+    Vector<Byte> input,
+    Int read_bytes
+) -> Vector<AllActionsVariant>
+```
+
+Returns the actions written in `input` from the byte at `read_bytes` on.
+`variant` tells their type, as `AnyGameAction`.
+
+```rlc
+fun<AllActionsVariant> parse_actions(
+    AllActionsVariant variant,
+    String input
+) -> Vector<AllActionsVariant>
+```
+
+Returns the actions written in a text, as `print` writes them, up to the
+first that cannot be read. A line that starts with `#` can come before each
+of them.
+
+```rlc
+fun<AllActionsVariant> parse_action_optimized(
+    AllActionsVariant variant,
+    Vector<Byte> input,
+    Int read_bytes
+) -> Bool
 ```
 
 Parses an action whose kind takes a single byte. The kind is the remainder of
 that byte divided by the number of kinds, so that every byte is valid.
 
 ```rlc
-fun<AllActionsVariant> parse_actions(AllActionsVariant variant, Vector<Byte> input) -> Vector<AllActionsVariant>
-fun<FrameType, AllActionsVariant> parse_and_execute(FrameType state, AllActionsVariant variant, Vector<Byte> input)
-fun<FrameType, ActionType> make_valid_actions_vector(Vector<ActionType> all_actions, FrameType state) -> Vector<Byte>
+fun<AllActionsVariant> parse_actions(
+    AllActionsVariant variant,
+    Vector<Byte> input
+) -> Vector<AllActionsVariant>
 ```
 
+The same as with `read_bytes`, from the first byte.
+
 ```rlc
-fun<FrameType, ActionType> get_valid_actions(Vector<Byte> valid_actions, Vector<ActionType> all_actions, FrameType state)
+fun<FrameType, AllActionsVariant> parse_and_execute(
+    FrameType state,
+    AllActionsVariant variant,
+    Vector<Byte> input
+)
 ```
 
-Writes in valid_actions whether each of all_actions can be applied to state.
-
-The candidates of a kind follow each other in what enumerate returns, and are
-checked together by a loop that knows their type. What a precondition asks of
-the state alone, such as whether a nested action is the one that waits, is
-then the same in the whole loop, and optimized builds ask it once.
+The same, from the first byte.
 
 ```rlc
-fun<FrameType, AllActionsVariant> gen_python_methods(FrameType state_var, AllActionsVariant variant)
+fun<FrameType, ActionType> make_valid_actions_vector(
+    Vector<ActionType> all_actions,
+    FrameType state
+) -> Vector<Byte>
 ```
 
-method that bust be present in binary to ensure that all methods
-required by rlc-learn are available
+Returns the vector that `get_valid_actions` writes to, with an element for
+each of `all_actions`.
 
 ```rlc
-fun<ActionType> load_action_vector_file(String file_name, Vector<ActionType> out) -> Bool
+fun<FrameType, ActionType> get_valid_actions(
+    Vector<Byte> valid_actions,
+    Vector<ActionType> all_actions,
+    FrameType state
+)
+```
+
+Writes in `valid_actions` a 1 for each of `all_actions` that can be applied
+to `state`, and a 0 for the others.
+
+The candidates of a kind follow each other in what `enumerate` returns, and
+are checked together by a loop that knows their type. What a precondition
+asks of the state alone, such as whether a nested action is the one that
+waits, is then the same in the whole loop, and optimized builds ask it once.
+
+```rlc
+fun<FrameType, AllActionsVariant> gen_python_methods(
+    FrameType state_var,
+    AllActionsVariant variant
+)
+```
+
+Uses every function that `rlc-learn` needs, so that they are part of the
+program and Python can call them. It is not meant to run.
+
+```rlc
+fun<ActionType> load_action_vector_file(
+    String file_name,
+    Vector<ActionType> out
+) -> Bool
+```
+
+Reads the actions written in a file, as `parse_actions` does with a text.
+Returns false if the file cannot be read.
+
+```rlc
 fun enumerate(Bool b, Vector<Bool> output)
+```
+
+Appends true and false.
+
+```rlc
 fun enumeration_error(Int x, String out, Vector<String> context)
 fun enumeration_error(Float x, String out, Vector<String> context)
 fun<T> enumeration_error(OwningPtr<T> x, String out, Vector<String> context)
 fun<T, Int size> enumeration_error(T[size] x, String out, Vector<String> context)
 fun<T> enumeration_error(Vector<T> x, String out, Vector<String> context)
+```
+
+Appends to `out` why the type has no list of values. The elements of arrays
+and vectors are checked instead of them.
+
+```rlc
 fun<T> get_enumeration_errors_impl(T obj, String out, Vector<String> context)
+```
+
+Appends to `out` what `get_enumeration_errors` returns. `context` has the
+names of the fields that lead to `obj`.
+
+```rlc
 fun<T> get_enumeration_errors(T obj) -> String
+```
+
+Returns the fields of a type that prevent it from being enumerated, and why,
+or an empty string if there are none.
+
+```rlc
 fun<T> print_enumeration_errors(T obj) -> Bool
+```
+
+Prints what `get_enumeration_errors` returns. Returns true if there was
+nothing to print.
+
+```rlc
 fun<Enum T> enumerate(T b, Vector<T> output)
+```
+
+Appends the members of an enum, in order.
+
+```rlc
 fun<T> enumerate(T obj) -> Vector<T>
 ```
 
+Returns every value of the type of `obj`. Those of a type that is not
+`Enumerable` are the combinations of the values of its fields, and those of
+an alternative are the values of each of its types.
+
+```rl
+let choice : BInt<0, 3>
+enumerate(choice).size() # 3
+```
+
 ```rlc
-fun<Group, AllActionsVariant> append_group_actions(Group group, Vector<AllActionsVariant> out)
+fun<Group, AllActionsVariant> append_group_actions(
+    Group group,
+    Vector<AllActionsVariant> out
+)
 ```
 
 Appends every value of every action in a resumption group to out,
@@ -163,7 +328,11 @@ fun<Groups> count_action_groups(Groups groups) -> Int
 Number of distinct resumption groups of a Resumption\*Action alternative.
 
 ```rlc
-fun<Groups, AllActionsVariant> append_group_actions(Groups groups, Int target, Vector<AllActionsVariant> out)
+fun<Groups, AllActionsVariant> append_group_actions(
+    Groups groups,
+    Int target,
+    Vector<AllActionsVariant> out
+)
 ```
 
 Appends to out the candidate actions of the group at position target
@@ -178,35 +347,236 @@ has nothing to show must still fill the room that size_as_observation_tensor
 declares: the tensor can hold the observation of another player.
 
 ```rlc
-fun write_in_observation_tensor(Int value, Int min, Int max, Vector<Float> output, Int index)
-fun write_in_observation_tensor(Int obj, Int observer_id, Vector<Float> output, Int index)
+fun write_in_observation_tensor(
+    Int value,
+    Int min,
+    Int max,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes `value` as a one-hot vector: a number for each value from `min` to
+`max - 1`, all of them 0 but that of `value`, which is 1.
+
+```rlc
+fun write_in_observation_tensor(
+    Int obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes nothing. What an Int without bounds means is not known, so it is not
+observed, and `tensorable_warning` tells it.
+
+```rlc
 fun size_as_observation_tensor(Int obj) -> Int
-fun write_in_observation_tensor(Float obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+An Int is not observed.
+
+```rlc
+fun write_in_observation_tensor(
+    Float obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes nothing, as for an Int.
+
+```rlc
 fun size_as_observation_tensor(Float obj) -> Int
-fun write_in_observation_tensor(Bool obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+A Float is not observed.
+
+```rlc
+fun write_in_observation_tensor(
+    Bool obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes 1 for true and 0 for false.
+
+```rlc
 fun size_as_observation_tensor(Bool obj) -> Int
-fun write_in_observation_tensor(Byte obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+A Bool is a number.
+
+```rlc
+fun write_in_observation_tensor(
+    Byte obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes a one-hot vector.
+
+```rlc
 fun size_as_observation_tensor(Byte obj) -> Int
-fun<T, Int X> write_in_observation_tensor(T[X] obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+A Byte has 256 values.
+
+```rlc
+fun<T, Int X> write_in_observation_tensor(
+    T[X] obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes the elements one after the other.
+
+```rlc
 fun<T, Int X> size_as_observation_tensor(T[X] obj) -> Int
-fun<T> write_in_observation_tensor(Vector<T> obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+An array takes the room of all of its elements.
+
+```rlc
+fun<T> write_in_observation_tensor(
+    Vector<T> obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes nothing, because a Vector can have any size. Use a `BoundedVector`
+for what must be observed.
+
+```rlc
 fun<T> size_as_observation_tensor(Vector<T> obj) -> Int
-fun<T, Int max_size> write_in_observation_tensor(BoundedVector<T, max_size> obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+A Vector is not observed.
+
+```rlc
+fun<T, Int max_size> write_in_observation_tensor(
+    BoundedVector<T, max_size> obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes the elements one after the other, and zeros for those that are
+missing up to `max_size`.
+
+```rlc
 fun<T, Int max_size> size_as_observation_tensor(BoundedVector<T, max_size> obj) -> Int
-fun<Int min, Int max> write_in_observation_tensor(BInt<min, max> obj, Int observer_id, Vector<Float> output, Int index)
+```
+
+A BoundedVector always takes the room of `max_size` elements.
+
+```rlc
+fun<Int min, Int max> write_in_observation_tensor(
+    BInt<min, max> obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes a one-hot vector.
+
+```rlc
 fun<Int min, Int max> size_as_observation_tensor(BInt<min, max> obj) -> Int
-fun<Int min, Int max> write_in_observation_tensor(LinearlyDistributedInt<min, max> obj, Int observer_id, Vector<Float> output, Int index)
-fun<Int min, Int max> size_as_observation_tensor(LinearlyDistributedInt<min, max> obj) -> Int
+```
+
+A BInt has a number for each of its values.
+
+```rlc
+fun<Int min, Int max> write_in_observation_tensor(
+    LinearlyDistributedInt<min, max> obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int index
+)
+```
+
+Writes a number, which is -0.5 for `min` and less than 0.5 for all the
+others.
+
+```rlc
+fun<Int min, Int max> size_as_observation_tensor(
+    LinearlyDistributedInt<min, max> obj
+) -> Int
+```
+
+A LinearlyDistributedInt is a single number.
+
+```rlc
 fun<T> to_observation_tensor(T obj, Int observer_id, Vector<Float> output)
-fun<T> to_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int written_bytes)
+```
+
+Writes in `output` what the player `observer_id` sees of `obj`. `output`
+must already have room for the `observation_tensor_size` of `obj`.
+
+```rlc
+fun<T> to_observation_tensor(
+    T obj,
+    Int observer_id,
+    Vector<Float> output,
+    Int written_bytes
+)
+```
+
+The same, from the position `written_bytes` on, which is moved after what is
+written. In spite of its name it counts numbers.
+
+```rlc
 fun<T> to_observation_tensor(T obj, Int observer_id) -> Vector<Float>
+```
+
+Returns what the player `observer_id` sees of `obj`.
+
+```rlc
 fun<T> observation_tensor_size(T obj) -> Int
+```
+
+How many numbers the observation of `obj` takes. It does not depend on its
+value.
+
+```rlc
 fun write_tensor_warning_context(String out, Vector<String> context)
+```
+
+Appends to `out` the names of the fields in `context`, separated by dots.
+
+```rlc
 fun tensorable_warning(Int x, String out, Vector<String> context)
 fun tensorable_warning(Float x, String out, Vector<String> context)
 fun<T> tensorable_warning(OwningPtr<T> x, String out, Vector<String> context)
 fun<T, Int size> tensorable_warning(T[size] x, String out, Vector<String> context)
 fun<T> tensorable_warning(Vector<T> x, String out, Vector<String> context)
+```
+
+Appends to `out` that values of this type are not observed. The elements of
+arrays and vectors are checked instead of them.
+
+```rlc
 fun<T> to_observation_tensor_warnings(T obj) -> String
+```
+
+Returns the fields of `obj` that machine learning does not observe, and why,
+or an empty string if there are none. Wrap in `Hidden` what is left out on
+purpose.
+
+```rlc
 fun<T> emit_observation_tensor_warnings(T obj)
 ```
+
+Prints what `to_observation_tensor_warnings` returns, if there is something.

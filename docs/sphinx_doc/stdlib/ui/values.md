@@ -7,7 +7,7 @@ text of strings, the names of colors and enums, the first face of a cell.
 import ui.values
 ```
 
-It also imports `string`, `bounded_arg`, `collections.vector`, `ui.scene`.
+It also imports [`string`](../string.md), [`bounded_arg`](../bounded_arg.md), [`collections.vector`](../collections/vector.md), [`ui.scene`](../ui/scene.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/values.rl)
 
@@ -18,7 +18,9 @@ trait<T> Bounded:
     fun lowest(T value) -> Int
 ```
 
-the smallest value of a type a cell shows, which shows its first face
+The smallest value of a type a cell shows, which shows its first face.
+
+**Satisfied by:** [`BInt`](../bounded_arg.md#bint).
 
 ## EnumMembers
 
@@ -29,7 +31,9 @@ trait<T> EnumMembers:
     fun as_string_literal(T value) -> StringLiteral
 ```
 
-the functions the compiler declares for each enum
+The functions the compiler declares for each enum.
+
+**Satisfied by:** every [`Enum`](../enum_utils.md#enum).
 
 ## Functions
 
@@ -38,22 +42,30 @@ fun quoted(String text) -> String
 fun quoted(StringLiteral text) -> String
 ```
 
-text between double quotes, with quotes, backslashes and newlines escaped
-as both Python and JavaScript read them
+Text between double quotes, with quotes, backslashes and newlines escaped
+as both Python and JavaScript read them.
 
 ```rlc
 fun palette_name(Palette color) -> StringLiteral
 ```
 
-the names of Palette, as pygame and the canvas know them
+The names of Palette, as pygame and the canvas know them.
 
 ```rlc
 fun<Int min, Int max> lowest(BInt<min, max> value) -> Int
+```
+
+The value of the first face is `min`.
+
+```rlc
 fun<T> first_face(T value) -> Int
 ```
+
+The number that the first face of a cell stands for, which is 0 for types
+without bounds.
 
 ```rlc
 fun<V> enum_names(V value) -> Vector<String>
 ```
 
-the names of the members of the enum V, in order
+The names of the members of the enum V, in order.

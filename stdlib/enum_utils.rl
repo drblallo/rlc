@@ -14,6 +14,12 @@
 #limitations under the License.
 #
 
+# What all the enums have in common, and loops over their members.
+
+# Every enum, whose functions the compiler writes. `max` returns the position
+# of the last member, `as_int` that of the value, and `from_int` changes the
+# value to the member at a position. `as_string_literal` returns the name of
+# the member.
 trait<T> Enum:
   fun max(T obj) -> Int
   fun is_enum(T obj) -> Bool
@@ -21,19 +27,27 @@ trait<T> Enum:
   fun from_int(T obj, Int new_value)
   fun as_string_literal(T obj) -> StringLiteral
 
+# The members of an enum, as `range` returns them for a loop.
 cls<T> EnumRange:
+  # Returns the member at position `x`.
   fun get(Int x) -> T:
     let to_return : T
     if to_return is Enum:
       from_int(to_return, x)
     return to_return
 
+  # The number of members.
   fun size() -> Int:
     let to_return : T
     if to_return is Enum:
       return max(to_return) + 1
     return 0
 
+# The members of the enum of `t`, to loop over them.
+#
+#     let suit : Suit
+#     for current in range(suit):
+#         print(current)
 fun<Enum T> range(T t) -> EnumRange<T>:
   let to_return : EnumRange<T>
   return to_return

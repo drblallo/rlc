@@ -1,9 +1,14 @@
+# Comparing values of any type.
+
 import collections.vector
 import string
 
+# A type that chooses when two of its values are equal. `equal` compares the
+# others through their fields.
 trait<T> Comparable:
     fun custom_equal(T lhs, T rhs) -> Bool
 
+# Whether two values are the same.
 fun custom_equal(Int lhs, Int rhs) -> Bool:
     return lhs == rhs
 
@@ -19,6 +24,7 @@ fun custom_equal(Float lhs, Float rhs) -> Bool:
 fun custom_equal(StringLiteral lhs, StringLiteral rhs) -> Bool:
     return s(lhs) == rhs
 
+# Whether the elements are equal, in the same order.
 fun<T, Int X> custom_equal(T[X] lhs, T[X] rhs) -> Bool:
     let counter = 0
     while counter < X:
@@ -27,6 +33,7 @@ fun<T, Int X> custom_equal(T[X] lhs, T[X] rhs) -> Bool:
         counter = counter + 1
     return true
 
+# Whether the elements are equal, in the same order.
 fun<T> custom_equal(Vector<T> lhs, Vector<T> rhs) -> Bool:
     if lhs.size() != rhs.size():
         return false
@@ -37,9 +44,8 @@ fun<T> custom_equal(Vector<T> lhs, Vector<T> rhs) -> Bool:
         counter = counter + 1
     return true
 
-# Whether two values are the same, comparing their fields, or using
-# custom_equal for the types that implement Comparable. Two alternatives are
-# the same if they hold the same type and the same value.
+# Whether two values of any type are equal. Two alternatives are if they hold
+# the same type and equal values.
 fun<T> equal(T lhs, T rhs) -> Bool:
     if lhs is Comparable:
         return custom_equal(lhs, rhs)

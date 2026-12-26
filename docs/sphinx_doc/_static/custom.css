@@ -1,0 +1,109 @@
+/* The pages of the standard library, whose parts _ext/stdlib_pages.py marks. */
+
+/* Signatures are long, so these pages use more of a wide window. The text
+   keeps lines of a length that is easy to read. */
+.wy-nav-content:has(.rl-type, .rl-entry) {
+  max-width: 1100px;
+}
+
+.rl-type p,
+.rl-entry p {
+  max-width: 46rem;
+}
+
+/* what each type is, next to its name */
+.rl-type {
+  --rl-color: #57606a;
+  border-top: 1px solid #e1e4e5;
+  margin-top: 2.2rem;
+  padding-top: 1.2rem;
+}
+
+.rl-cls { --rl-color: #1f6fa8; }
+.rl-trait { --rl-color: #7b3fa0; }
+.rl-enum { --rl-color: #22763f; }
+.rl-act { --rl-color: #a84a12; }
+.rl-map { --rl-color: #0f706f; }
+
+.rl-type > :is(h2, h3, h4)::before {
+  background: var(--rl-color);
+  border-radius: 3px;
+  color: #fff;
+  content: "alias";
+  display: inline-block;
+  font-family: Lato, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-right: 0.6rem;
+  padding: 0.3rem 0.45rem;
+  vertical-align: middle;
+}
+
+.rl-cls > :is(h2, h3, h4)::before { content: "class"; }
+.rl-trait > :is(h2, h3, h4)::before { content: "trait"; }
+.rl-enum > :is(h2, h3, h4)::before { content: "enum"; }
+.rl-act > :is(h2, h3, h4)::before { content: "action"; }
+.rl-map > :is(h2, h3, h4)::before { content: "map"; }
+
+.rl-type > div[class^="highlight"] {
+  border-left: 4px solid var(--rl-color);
+}
+
+/* a function, with its description under it */
+.rl-entry {
+  margin-bottom: 1.4rem;
+}
+
+.rl-entry > div[class^="highlight"]:first-child {
+  background: #f3f6f8;
+  border: 0;
+  border-left: 4px solid #b9c4cc;
+  margin: 0 0 0.5rem;
+}
+
+.rl-entry > div[class^="highlight"]:first-child .highlight {
+  background: none;
+}
+
+.rst-content .rl-entry > :not(:first-child) {
+  margin-left: 1.25rem;
+}
+
+.rl-entry p,
+.rl-entry ul {
+  margin-bottom: 0.6rem;
+}
+
+:is(.rl-type, .rl-entry) div[class^="highlight"] pre {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* types that are links look like code until they are pointed at */
+:is(.rl-type, .rl-entry) pre a {
+  text-decoration: underline dotted #9aa5ad;
+  text-underline-offset: 3px;
+}
+
+:is(.rl-type, .rl-entry) pre a:hover {
+  text-decoration: underline;
+}
+
+/* the names of types and modules that lead to their page */
+.rst-content a code.literal {
+  color: #1f6fa8;
+}
+
+/* the list of the modules */
+.rst-content table.docutils:has(a code.literal) {
+  width: 100%;
+}
+
+.rst-content table.docutils:has(a code.literal) td {
+  white-space: normal;
+}
+
+.rst-content table.docutils:has(a code.literal) td:first-child code.literal {
+  white-space: nowrap;
+}

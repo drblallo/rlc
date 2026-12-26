@@ -21,7 +21,7 @@ simulation_events rule captures is the index N.
 import ui.widget_classes
 ```
 
-It also imports `string`, `range`, `ui.bindings`, `ui.scene`, `ui.values`, `collections.vector`, `bounded_arg`, `action`.
+It also imports [`string`](../string.md), [`range`](../range.md), [`ui.bindings`](../ui/bindings.md), [`ui.scene`](../ui/scene.md), [`ui.values`](../ui/values.md), [`collections.vector`](../collections/vector.md), [`bounded_arg`](../bounded_arg.md), [`action`](../action.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/widget_classes.rl)
 
@@ -70,6 +70,149 @@ cls<G, L> Emitter:
     Vector<Vector<String>> element_fields
 ```
 
+### Functions on Emitter
+
+```rlc
+fun<G, Language L> named(Emitter<G, L> out, String name) -> Bool
+```
+
+```rlc
+fun<G, Language L> declare(
+    Emitter<G, L> out,
+    Emitted widget,
+    String suggested,
+    String doc
+) -> Emitted
+```
+
+The class of widget: an existing class with the same base and body, or a
+new one named suggested.
+
+```rlc
+fun<G, Language L> argument(
+    Emitter<G, L> out,
+    StringLiteral location,
+    BindingExpression expr
+) -> String
+```
+
+The code of an argument of a click, whose event errors point at.
+
+```rlc
+fun<G, Language L> terms_code(
+    Emitter<G, L> out,
+    StringLiteral location,
+    BindingExpression expr,
+    Int begin,
+    Int end
+) -> String
+```
+
+The sum of the terms of expr from begin to end: constants, indices a path
+captured, fields of the elements it captured, the value of a selection or
+what a function returns.
+
+```rlc
+fun<G, Language L> clicks_of(Emitter<G, L> out, Vector<ResolvedClick> clicks) -> String
+```
+
+The buttons of a widget and the method that builds what a click does,
+followed by the method that tells whether it is selected when a click
+selects it.
+
+```rlc
+fun<G, Language L> button_class(
+    Emitter<G, L> out,
+    String title,
+    Vector<ResolvedClick> clicks,
+    String doc
+) -> Emitted
+```
+
+A button showing title that makes clicks, declared under a name made of
+the title.
+
+```rlc
+fun<G, Language L, A> append_buttons(
+    Emitter<G, L> out,
+    A action,
+    Vector<Emitted> widgets
+)
+fun<G, Language L, A, C> append_buttons(
+    Emitter<G, L> out,
+    A action,
+    C path,
+    String doc,
+    Vector<Emitted> widgets
+)
+```
+
+```rlc
+fun<G, Language L, Function X, Function Y> position_code(
+    Emitter<G, L> out,
+    Call<X> x,
+    Call<Y> y,
+    Vector<String> arguments
+) -> String
+```
+
+The pixel that X and Y give from the game and arguments.
+
+```rlc
+fun<G, Language L, Function F> position_code(
+    Emitter<G, L> out,
+    Call<F> position,
+    Vector<String> arguments
+) -> String
+```
+
+The pixel that F gives from the game and arguments.
+
+```rlc
+fun<G, Language L> click_arguments(
+    Emitter<G, L> out,
+    ResolvedClick click
+) -> Vector<String>
+fun<G, Language L, A, K> spots_widget(
+    Emitter<G, L> out,
+    A action,
+    K kind,
+    ActionValues values,
+    String position
+) -> Emitted
+fun<G, Language L> titled(Emitter<G, L> out, String title, Child child) -> Emitted
+```
+
+```rlc
+fun<G, Language L, V, Function F> asks_game(
+    Emitter<G, L> out,
+    V value,
+    Call<F> asked
+) -> Bool
+```
+
+Whether F takes the whole game instead of the shown value.
+
+```rlc
+fun<G, Language L> one_or_other(
+    Emitter<G, L> out,
+    StringLiteral name,
+    Vector<Child> children
+) -> Vector<Child>
+```
+
+The children of a kind that shows the first or the second.
+
+```rlc
+fun<G, Language L, V> check_pixel_field(
+    Emitter<G, L> out,
+    V value,
+    StringLiteral wanted
+)
+```
+
+Reports a field named wanted that is missing from value or is not a pixel.
+
 ## Functions
 
 ```rlc
@@ -91,6 +234,8 @@ cls<Steps...> PathSteps:
 trait<T> FieldStep:
     fun step_name(T step) -> StringLiteral
 ```
+
+**Satisfied by:** [`PathField`](../ui/scene.md#pathfield).
 
 ### Functions
 
@@ -115,7 +260,7 @@ end_move for "End move"
 fun short_name(StringLiteral name) -> String
 ```
 
-the name of a type up to its template arguments: Cell for Cell\<3, \[...\]>
+The name of a type up to its template arguments: Cell for Cell\<3, \[...\]>
 
 ```rlc
 fun steps_type(type P) -> type
@@ -126,7 +271,7 @@ fun<StringLiteral Name> step_name(PathField<Name> step) -> StringLiteral
 fun<P> path_name(P path) -> String
 ```
 
-BoardSlots for Game.board.slots\[i0\]\[i1\], the root type without fields
+BoardSlots for Game.board.slots\[i0\]\[i1\], the root type without fields.
 
 ```rlc
 fun<P> path_text(P path) -> String
@@ -138,7 +283,7 @@ Game.board.slots\[i0\]\[i1\]
 fun joined(String first, String second) -> String
 ```
 
-"turn_count.value" for the field turn_count followed by value
+"turn_count.value" for the field turn_count followed by value.
 
 ## The language of a backend
 
@@ -211,18 +356,7 @@ function returns for the value, or for the whole game. face_body is a
 button showing content, a widget that receives action, whose argument field
 has the value of the button when field is not empty.
 
-## Declaring classes
-
-```rlc
-fun<G, Language L> named(Emitter<G, L> out, String name) -> Bool
-```
-
-```rlc
-fun<G, Language L> declare(Emitter<G, L> out, Emitted widget, String suggested, String doc) -> Emitted
-```
-
-The class of widget: an existing class with the same base and body, or a
-new one named suggested.
+**Satisfied by:** [`JavaScript`](../ui/javascript_classes.md#javascript), [`Python`](../ui/python_classes.md#python).
 
 ## Traversal
 
@@ -254,65 +388,66 @@ fun<Language L, Colors C> theme_text(Theme<C> theme, L language) -> String
 ```
 
 ```rlc
-fun<T, G, Language L, C, P> class_widget(T value, Emitter<G, L> out, String expr, Cursor<C, P> pending) -> Emitted
+fun<T, G, Language L, C, P> class_widget(
+    T value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<C, P> pending
+) -> Emitted
 ```
 
-expr is the value as the language reads it from the root, which the
-arguments of clicks that read fields of elements need
+Expr is the value as the language reads it from the root, which the
+arguments of clicks that read fields of elements need.
 
 ```rlc
-fun<K, V, G, Language L, C, P> class_simulation(K kind, V value, Emitter<G, L> out, String expr, Cursor<C, P> pending) -> Emitted
+fun<K, V, G, Language L, C, P> class_simulation(
+    K kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<C, P> pending
+) -> Emitted
 ```
 
 Enter a new simulation value even when an explicit child overrides to_scene.
 
 ```rlc
-fun<V, K, G, Language L, C, P> class_kind(K kind, V value, Emitter<G, L> out, String expr, Cursor<C, P> pending) -> Emitted
+fun<V, K, G, Language L, C, P> class_kind(
+    K kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<C, P> pending
+) -> Emitted
 ```
 
 The widget of kind with the clicks on it, declared under a name made of
 its caption or the path it shows, and its kind.
 
 ```rlc
-fun<Ctx, V, K, G, Language L, P> class_child(K kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, V, K, G, Language L, P> class_child(
+    K kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 ## Clicks
 
 ```rlc
-fun<G, Language L> argument(Emitter<G, L> out, StringLiteral location, BindingExpression expr) -> String
-```
-
-The code of an argument of a click, whose event errors point at.
-
-```rlc
-fun<G, Language L> terms_code(Emitter<G, L> out, StringLiteral location, BindingExpression expr, Int begin, Int end) -> String
-```
-
-The sum of the terms of expr from begin to end: constants, indices a path
-captured, fields of the elements it captured, the value of a selection or
-what a function returns.
-
-```rlc
 fun can_be_missing(BindingExpression expr) -> Bool
 ```
 
-whether the argument has no value at times, as a selection
-
-```rlc
-fun<G, Language L> clicks_of(Emitter<G, L> out, Vector<ResolvedClick> clicks) -> String
-```
-
-The buttons of a widget and the method that builds what a click does,
-followed by the method that tells whether it is selected when a click
-selects it.
+Whether the argument has no value at times, as a selection.
 
 ```rlc
 fun named_call(String helper, String name, Vector<String> arguments) -> String
 ```
 
-a call of the helper of the runtimes with the function name of the game,
-which a string literal of the language gives
+A call of the helper of the runtimes with the function name of the game,
+which a string literal of the language gives.
 
 ## For the generators of games
 
@@ -322,13 +457,6 @@ functions and the templates of the language, as that of ActionButtons
 does.
 
 ```rlc
-fun<G, Language L> button_class(Emitter<G, L> out, String title, Vector<ResolvedClick> clicks, String doc) -> Emitted
-```
-
-A button showing title that makes clicks, declared under a name made of
-the title.
-
-```rlc
 fun contains(Vector<String> names, String name) -> Bool
 fun trimmed(String text) -> String
 ```
@@ -336,64 +464,147 @@ fun trimmed(String text) -> String
 ## Leaves
 
 ```rlc
-fun<Text T, V, G, Language L, P> widget_of(Label<T> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<Int Width, V, G, Language L, P> widget_of(Paragraph<Width> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<Int Count, Face[Count] Faces, V, G, Language L, P> widget_of(Cell<Count, Faces> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<V, G, Language L, P, StringLiteral Title, Handlers...> widget_of(Button<Title, Handlers...> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<G, Language L, A> append_buttons(Emitter<G, L> out, A action, Vector<Emitted> widgets)
-fun<G, Language L, A, C> append_buttons(Emitter<G, L> out, A action, C path, String doc, Vector<Emitted> widgets)
+fun<Text T, V, G, Language L, P> widget_of(
+    Label<T> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<Int Width, V, G, Language L, P> widget_of(
+    Paragraph<Width> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<Int Count, Face[Count] Faces, V, G, Language L, P> widget_of(
+    Cell<Count, Faces> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<V, G, Language L, P, StringLiteral Title, Handlers...> widget_of(
+    Button<Title, Handlers...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
 ```
 
 ```rlc
-fun<K, A, G, Language L> action_widget(K kind, A action, Emitter<G, L> out, StringLiteral location) -> Child
+fun<K, A, G, Language L> action_widget(
+    K kind,
+    A action,
+    Emitter<G, L> out,
+    StringLiteral location
+) -> Child
 ```
 
 The widget of kind showing action. Errors in it point at location.
 
 ```rlc
-fun<V, G, Language L, P, Actions...> widget_of(ActionButtons<Actions...> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<V, G, Language L, P, Actions...> widget_of(LegalButtons<Actions...> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
+fun<V, G, Language L, P, Actions...> widget_of(
+    ActionButtons<Actions...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<V, G, Language L, P, Actions...> widget_of(
+    LegalButtons<Actions...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
 ```
 
 ## Pixels that functions of the game give
 
 ```rlc
-fun<Language L> with_viewer(L language, Vector<String> arguments, Bool viewer) -> Vector<String>
+fun<Language L> with_viewer(
+    L language,
+    Vector<String> arguments,
+    Bool viewer
+) -> Vector<String>
 ```
 
-the arguments of a function, with the viewer after them when it takes it
-
-```rlc
-fun<G, Language L, Function X, Function Y> position_code(Emitter<G, L> out, Call<X> x, Call<Y> y, Vector<String> arguments) -> String
-```
-
-the pixel that X and Y give from the game and arguments
-
-```rlc
-fun<G, Language L, Function F> position_code(Emitter<G, L> out, Call<F> position, Vector<String> arguments) -> String
-```
-
-the pixel that F gives from the game and arguments
+The arguments of a function, with the viewer after them when it takes it.
 
 ```rlc
 fun<K, G, Language L> element_arguments(K kind, Emitter<G, L> out) -> Vector<String>
 ```
 
-what the functions of a Placed take after the game: the index of the
-element, after those of the enclosing collections when kind has EveryIndex
+What the functions of a Placed take after the game: the index of the
+element, after those of the enclosing collections when kind has EveryIndex.
 
 ```rlc
-fun<G, Language L> click_arguments(Emitter<G, L> out, ResolvedClick click) -> Vector<String>
-fun<V, G, Language L, P, A, Function X, Function Y, K> widget_of(ActionSpots<A, X, Y, K> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<V, G, Language L, P, A, Function F, K> widget_of(ActionSpotsAt<A, F, K> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<G, Language L, A, K> spots_widget(Emitter<G, L> out, A action, K kind, ActionValues values, String position) -> Emitted
-fun<StringLiteral Title, V, G, Language L, P> widget_of(Caption<Title> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<V, G, Language L, P> widget_of(Unseen kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<Circle C, V, G, Language L, P> widget_of(Ring<C> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<Rectangle R, V, G, Language L, P> widget_of(Filled<R> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<StringLiteral File, Int Width, Int Height, V, G, Language L, P> widget_of(Picture<File, Width, Height> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<StringLiteral Pattern, Int Width, Int Height, V, G, Language L, P> widget_of(PictureOf<Pattern, Width, Height> kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
-fun<V, G, Language L, P> widget_of(EnumLabel kind, V value, Emitter<G, L> out, String expr, P pending) -> Emitted
+fun<V, G, Language L, P, A, Function X, Function Y, K> widget_of(
+    ActionSpots<A, X, Y, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<V, G, Language L, P, A, Function F, K> widget_of(
+    ActionSpotsAt<A, F, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<StringLiteral Title, V, G, Language L, P> widget_of(
+    Caption<Title> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<V, G, Language L, P> widget_of(
+    Unseen kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<Circle C, V, G, Language L, P> widget_of(
+    Ring<C> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<Rectangle R, V, G, Language L, P> widget_of(
+    Filled<R> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<StringLiteral File, Int Width, Int Height, V, G, Language L, P> widget_of(
+    Picture<File, Width, Height> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<StringLiteral Pattern, Int Width, Int Height, V, G, Language L, P> widget_of(
+    PictureOf<Pattern, Width, Height> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
+fun<V, G, Language L, P> widget_of(
+    EnumLabel kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    P pending
+) -> Emitted
 ```
 
 ## Containers of children that show the value or a field of it
@@ -402,92 +613,290 @@ fun<V, G, Language L, P> widget_of(EnumLabel kind, V value, Emitter<G, L> out, S
 fun children_of(Vector<Emitted> widgets) -> Vector<Child>
 ```
 
-the children, with attributes made distinct
+The children, with attributes made distinct.
 
 ```rlc
-fun<Ctx, V, G, Language L, P, K> kinds_of(K kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Vector<Child>
-fun<Ctx, V, G, Language L, P, Kinds...> widget_of(Column<Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Kinds...> widget_of(Row<Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Int Width, Kinds...> widget_of(Wrap<Width, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Kinds...> widget_of(Layers<Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<G, Language L> titled(Emitter<G, L> out, String title, Child child) -> Emitted
-fun<Ctx, V, G, Language L, P, StringLiteral Title, K> widget_of(Titled<Title, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Sizes S, K> widget_of(Style<S, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Area A, K> widget_of(Boxed<A, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, K> widget_of(Framed<K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, K> widget_of(Unmarked<K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, StringLiteral Name, K> widget_of(Tooltip<Name, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, K, Handlers...> widget_of(WithEvents<K, Handlers...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, V, G, Language L, P, K> kinds_of(
+    K kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Vector<Child>
+fun<Ctx, V, G, Language L, P, Kinds...> widget_of(
+    Column<Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Kinds...> widget_of(
+    Row<Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Int Width, Kinds...> widget_of(
+    Wrap<Width, Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Kinds...> widget_of(
+    Layers<Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, StringLiteral Title, K> widget_of(
+    Titled<Title, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Sizes S, K> widget_of(
+    Style<S, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Area A, K> widget_of(
+    Boxed<A, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, K> widget_of(
+    Framed<K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, K> widget_of(
+    Unmarked<K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, StringLiteral Name, K> widget_of(
+    Tooltip<Name, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, K, Handlers...> widget_of(
+    WithEvents<K, Handlers...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 ## Children shown by what a function returns, and to one player
 
 ```rlc
-fun<G, Language L, V, Function F> asks_game(Emitter<G, L> out, V value, Call<F> asked) -> Bool
+fun<Ctx, V, G, Language L, P, Function F, K, Otherwise...> widget_of(
+    When<F, K, Otherwise...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, K, Otherwise...> widget_of(
+    OwnerOnly<K, Otherwise...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Function F, K> widget_of(
+    Computed<F, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Function F, K, Args...> widget_of(
+    ComputedFor<F, K, Args...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Function F, Circle C, K> widget_of(
+    Disc<F, C, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Function F, Stroke S> widget_of(
+    Polygon<F, S> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
-whether F takes the whole game instead of the shown value
-
 ```rlc
-fun<G, Language L> one_or_other(Emitter<G, L> out, StringLiteral name, Vector<Child> children) -> Vector<Child>
-```
-
-the children of a kind that shows the first or the second
-
-```rlc
-fun<Ctx, V, G, Language L, P, Function F, K, Otherwise...> widget_of(When<F, K, Otherwise...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, K, Otherwise...> widget_of(OwnerOnly<K, Otherwise...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Function F, K> widget_of(Computed<F, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Function F, K, Args...> widget_of(ComputedFor<F, K, Args...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Function F, Circle C, K> widget_of(Disc<F, C, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Function F, Stroke S> widget_of(Polygon<F, S> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-```
-
-```rlc
-fun<Ctx, V, G, Language L, P, StringLiteral Name, Kinds...> widget_of(Field<Name, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, V, G, Language L, P, StringLiteral Name, Kinds...> widget_of(
+    Field<Name, Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 A field is not a widget: its parent passes the field to the widget of
 the field.
 
 ```rlc
-fun<Ctx, V, G, Language L, P, Kinds...> widget_of(Fields<Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, V, G, Language L, P, Kinds...> widget_of(
+    Fields<Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 Each field but the frame's resume index after its name, in a column.
 
 ```rlc
-fun<Ctx, V, G, Language L, P, Int Count, StringLiteral[Count] Names> widget_of(NamedFields<Count, Names> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, V, G, Language L, P, Int Count, StringLiteral[Count] Names> widget_of(
+    NamedFields<Count, Names> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 The fields Names, as Fields shows them.
 
 ```rlc
-fun<F, G, Language L, C, P> titled_field(F field, Emitter<G, L> out, String expr, String name, Cursor<C, P> pending) -> Emitted
+fun<F, G, Language L, C, P> titled_field(
+    F field,
+    Emitter<G, L> out,
+    String expr,
+    String name,
+    Cursor<C, P> pending
+) -> Emitted
 ```
 
 ## Collections
 
 ```rlc
-fun<Ctx, G, Language L, P, K, T> class_element(K kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, G, Language L, P, K, T> class_element(
+    K kind,
+    T element,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 The element of a collection at the next depth, with the kind given in
 kind if there is one, otherwise with the kind of its type.
 
 ```rlc
-fun<Ctx, G, Language L, P, K, T> item_of(K kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Child
-fun<Ctx, G, Language L, P, T, Int N, Int C, Kinds...> widget_of(Grid<C, Kinds...> kind, T[N] value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, T, Int Columns, Int Rows> widget_of(Grid2D kind, T[Columns][Rows] value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, T, K> list_widget(K kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, V, Kinds...> widget_of(List<Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, T, StringLiteral X, StringLiteral Y, Kinds...> scatter_widget(Scatter<X, Y, Kinds...> kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, V, StringLiteral X, StringLiteral Y, Kinds...> widget_of(Scatter<X, Y, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, T, Function X, Function Y, Kinds...> placed_widget(Placed<X, Y, Kinds...> kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, T, Function F, Kinds...> placed_widget(PlacedAt<F, Kinds...> kind, T element, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, K, T> elements_at(K kind, T element, String position, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, V, Function X, Function Y, Kinds...> widget_of(Placed<X, Y, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, G, Language L, P, V, Function F, Kinds...> widget_of(PlacedAt<F, Kinds...> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, G, Language L, P, K, T> item_of(
+    K kind,
+    T element,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Child
+fun<Ctx, G, Language L, P, T, Int N, Int C, Kinds...> widget_of(
+    Grid<C, Kinds...> kind,
+    T[N] value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, T, Int Columns, Int Rows> widget_of(
+    Grid2D kind,
+    T[Columns][Rows] value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, T, K> list_widget(
+    K kind,
+    T element,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, V, Kinds...> widget_of(
+    List<Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, T, StringLiteral X, StringLiteral Y, Kinds...> scatter_widget(
+    Scatter<X, Y, Kinds...> kind,
+    T element,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, V, StringLiteral X, StringLiteral Y, Kinds...> widget_of(
+    Scatter<X, Y, Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, T, Function X, Function Y, Kinds...> placed_widget(
+    Placed<X, Y, Kinds...> kind,
+    T element,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, T, Function F, Kinds...> placed_widget(
+    PlacedAt<F, Kinds...> kind,
+    T element,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, K, T> elements_at(
+    K kind,
+    T element,
+    String position,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, V, Function X, Function Y, Kinds...> widget_of(
+    Placed<X, Y, Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, G, Language L, P, V, Function F, Kinds...> widget_of(
+    PlacedAt<F, Kinds...> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```
 
 ## Animations
@@ -496,26 +905,62 @@ fun<Ctx, G, Language L, P, V, Function F, Kinds...> widget_of(PlacedAt<F, Kinds.
 fun animates(type F, type G, type A) -> Bool
 ```
 
-whether F takes the game G and then the action A
+Whether F takes the game G and then the action A.
 
 ```rlc
 fun<T> is_pixel(T value) -> Bool
 ```
 
-whether value has Int fields x and y
+Whether value has Int fields x and y.
 
 ```rlc
-fun<G, Language L, V> check_pixel_field(Emitter<G, L> out, V value, StringLiteral wanted)
-```
-
-reports a field named wanted that is missing from value or is not a pixel
-
-```rlc
-fun<Ctx, V, G, Language L, P, A, Function F> widget_of(Animation<A, F> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Int Milliseconds, K> widget_of(Lasts<Milliseconds, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Int Milliseconds, K> widget_of(Delayed<Milliseconds, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, StringLiteral Start, StringLiteral End, K> widget_of(Travels<Start, End, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, StringLiteral At, Int Pixels, K> widget_of(Rises<At, Pixels, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, Function F, K> widget_of(Follows<F, K> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
-fun<Ctx, V, G, Language L, P, StringLiteral At, Circle C> widget_of(Expands<At, C> kind, V value, Emitter<G, L> out, String expr, Cursor<Ctx, P> pending) -> Emitted
+fun<Ctx, V, G, Language L, P, A, Function F> widget_of(
+    Animation<A, F> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Int Milliseconds, K> widget_of(
+    Lasts<Milliseconds, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Int Milliseconds, K> widget_of(
+    Delayed<Milliseconds, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, StringLiteral Start, StringLiteral End, K> widget_of(
+    Travels<Start, End, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, StringLiteral At, Int Pixels, K> widget_of(
+    Rises<At, Pixels, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, Function F, K> widget_of(
+    Follows<F, K> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
+fun<Ctx, V, G, Language L, P, StringLiteral At, Circle C> widget_of(
+    Expands<At, C> kind,
+    V value,
+    Emitter<G, L> out,
+    String expr,
+    Cursor<Ctx, P> pending
+) -> Emitted
 ```

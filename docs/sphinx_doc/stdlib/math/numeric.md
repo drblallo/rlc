@@ -1,5 +1,7 @@
 # math.numeric
 
+Functions on numbers.
+
 ```rlc
 import math.numeric
 ```
@@ -12,16 +14,28 @@ import math.numeric
 fun max(Int a, Int b) -> Int
 ```
 
-returns the max between two numbers
+The larger of two numbers.
 
 ```rlc
 fun min(Int a, Int b) -> Int
 ```
 
-retursn the min between two numbers
+The smaller of two numbers.
 
 ```rlc
 ext fun sqrt(Float f) -> Float
+```
+
+The square root of a number.
+
+```rlc
 fun abs(Int a) -> Int
+```
+
+The absolute value of a number.
+
+```rlc
 fun near(Float value, Float target, Float distance) -> Bool
 ```
+
+Whether `value` is less than `distance` away from `target`.

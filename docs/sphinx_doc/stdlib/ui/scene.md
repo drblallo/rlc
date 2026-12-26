@@ -9,7 +9,7 @@ to_scene rules give it, so the whole scene of a game is itself a type,
 which static_print(to_scene(Game)) shows. A program changes how a type is
 shown by adding rules:
 
-```rlc
+```rl
 using Mark = Cell<[Face{}, Face{text: "X", color: red}, Face{text: "O", color: blue}]>
 using Turn = Label<Text{prefix: "player ", method: "current_player"}>
 
@@ -29,7 +29,7 @@ hands each child its part of it.
 import ui.scene
 ```
 
-It also imports `string`, `bounded_arg`, `collections.vector`, `machine_learning`.
+It also imports [`string`](../string.md), [`bounded_arg`](../bounded_arg.md), [`collections.vector`](../collections/vector.md), [`machine_learning`](../machine_learning.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/scene.rl)
 
@@ -51,6 +51,10 @@ enum Palette:
     gray
 ```
 
+The colors with a name.
+
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`EnumMembers`](../ui/values.md#enummembers), [`Enumerable`](../action.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
+
 ### Rgb
 
 ```rlc
@@ -60,13 +64,15 @@ cls Rgb:
     Int b
 ```
 
+A color by its red, green and blue, from 0 to 255.
+
 ### Color
 
 ```rlc
 using Color = Palette | Rgb
 ```
 
-Palette::none keeps the color of the theme
+A color, where `Palette::none` is that of the theme.
 
 ## Sizes
 
@@ -77,13 +83,17 @@ enum Inherit:
     theme
 ```
 
-a size, or the size of the theme
+A size, or the size of the theme.
+
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`EnumMembers`](../ui/values.md#enummembers), [`Enumerable`](../action.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Size
 
 ```rlc
 using Size = Inherit | Int
 ```
+
+A size, or `Inherit::theme` for that of the theme.
 
 ### Weight
 
@@ -94,7 +104,9 @@ enum Weight:
     bold
 ```
 
-the thickness of a text, or that of the theme
+The thickness of a text, or that of the theme.
+
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`EnumMembers`](../ui/values.md#enummembers), [`Enumerable`](../action.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Sizes
 
@@ -140,6 +152,8 @@ theme.
 cls<Colors C> Theme
 ```
 
+The colors of a game, as `to_theme` gives them.
+
 ### to_theme
 
 ```rlc
@@ -149,7 +163,7 @@ map to_theme:
 
 The theme of a game, by its type:
 
-```rlc
+```rl
 map to_theme:
     Game -> Theme<Colors{background: black, text: white}>
 ```
@@ -174,13 +188,15 @@ named method when it is not empty, between prefix and suffix.
 cls<Text T> Label
 ```
 
+The value, written as text.
+
 ### Paragraph
 
 ```rlc
 cls<Int Width> Paragraph
 ```
 
-the shown text, continuing on another line after Width pixels
+The shown text, continuing on another line after Width pixels.
 
 ### EnumLabel
 
@@ -188,7 +204,7 @@ the shown text, continuing on another line after Width pixels
 cls EnumLabel
 ```
 
-the name of the member of an enum
+The name of the member of an enum.
 
 ### Face
 
@@ -198,7 +214,7 @@ cls Face:
     Color color
 ```
 
-what a cell shows for one value of what it shows
+What a cell shows for one value of what it shows.
 
 ### Cell
 
@@ -216,7 +232,7 @@ faces, as in Cell\<\[Face{}, Face{text: "X"}\]>.
 cls<StringLiteral Title> Caption
 ```
 
-a fixed text
+A fixed text.
 
 ### Unseen
 
@@ -224,7 +240,7 @@ a fixed text
 cls Unseen
 ```
 
-nothing, which takes no space and leaves no gap in a Column or a Row
+nothing, which takes no space and leaves no gap in a Column or a Row.
 
 ## Shapes and pictures
 
@@ -246,7 +262,7 @@ filled when width is 0.
 cls<Circle C> Ring
 ```
 
-a circle, as in Ring\<Circle{radius: 20, width: 4, color: orange}>
+A circle, as in Ring\<Circle{radius: 20, width: 4, color: orange}>
 
 ### Rectangle
 
@@ -316,8 +332,8 @@ cls<Kinds...> Fields:
     Kinds children...
 ```
 
-every field of the value, each after its name and shown with the kind of
-its type: Kinds are those kinds, in the order of the fields
+Every field of the value, each after its name and shown with the kind of
+its type: Kinds are those kinds, in the order of the fields.
 
 ## Showing part of the time, and to one player
 
@@ -361,7 +377,7 @@ click, as Selected\<Name>. F takes the game followed by Ints. There is
 nothing while nothing is selected, or while the precondition of F does not
 hold, so this is a card of the selected unit:
 
-```rlc
+```rl
 ComputedFor<unit_card, Card, Selected<"unit">>
 ```
 
@@ -373,9 +389,9 @@ cls<Function F, Circle C, K> Disc:
 ```
 
 The circle C with K at its center. Its radius in pixels is what F returns
-instead of that of C, as in
+instead of that of C, as in.
 
-```rlc
+```rl
 Disc<base_radius, Circle{color: blue}, Label<Text{method: "wounds"}>>
 ```
 
@@ -389,7 +405,7 @@ cls Stroke:
     Color color
 ```
 
-how a shape is drawn: with a line width pixels wide, or filled when it is 0
+How a shape is drawn: with a line width pixels wide, or filled when it is 0.
 
 ### Polygon
 
@@ -402,7 +418,7 @@ class with Int or BInt fields x and y, in the order of the border. They are
 pixels from the top left corner of what holds the shape, which takes no
 space there, or from its place in a PlacedAt:
 
-```rlc
+```rl
 Layers<Table, Computed<lakes, PlacedAt<lake_at, Polygon<shore, Stroke{color: blue}>>>>
 ```
 
@@ -429,7 +445,7 @@ cls<Kinds...> Column:
     Kinds children...
 ```
 
-children stacked vertically, each showing the whole value
+Children stacked vertically, each showing the whole value.
 
 ### Row
 
@@ -438,7 +454,7 @@ cls<Kinds...> Row:
     Kinds children...
 ```
 
-children side by side, each showing the whole value
+Children side by side, each showing the whole value.
 
 ### Wrap
 
@@ -459,7 +475,7 @@ cls<Kinds...> Layers:
     Kinds children...
 ```
 
-children drawn over each other at the same place, the first at the bottom
+Children drawn over each other at the same place, the first at the bottom.
 
 ### Grid
 
@@ -468,7 +484,7 @@ cls<Int Columns, Kinds...> Grid:
     Kinds children...
 ```
 
-the elements of an array in rows of Columns elements, each shown with
+The elements of an array in rows of Columns elements, each shown with
 the kind of its type, or with the kind given after Columns, as in
 Grid\<3, Mark>
 
@@ -479,7 +495,7 @@ cls<Kinds...> List:
     Kinds children...
 ```
 
-the elements of a vector or an array stacked vertically, each shown with
+The elements of a vector or an array stacked vertically, each shown with
 the kind of its type, or with the kind given, as in List\<Label\<Text{}>>
 
 ### Scatter
@@ -489,7 +505,7 @@ cls<StringLiteral X, StringLiteral Y, Kinds...> Scatter:
     Kinds children...
 ```
 
-the elements of a vector or an array, each drawn on the square of a grid
+The elements of a vector or an array, each drawn on the square of a grid
 at the column and row its fields X and Y hold, so that over a Grid in
 Layers they appear on the squares of the grid. As in Grid, a kind given
 after Y replaces the kind of the type of the elements.
@@ -546,7 +562,7 @@ cls<StringLiteral Title, K> Titled:
     K child
 ```
 
-a text before the child, as in Titled\<"turn ", Field\<"turn">>
+A text before the child, as in Titled\<"turn ", Field\<"turn">>
 
 ### Area
 
@@ -573,7 +589,7 @@ cls<Area A, K> Boxed:
     K child
 ```
 
-a child in a rectangle, as in Boxed\<Area{width: 300, padding: 8}, K>
+A child in a rectangle, as in Boxed\<Area{width: 300, padding: 8}, K>
 
 ### Style
 
@@ -582,7 +598,7 @@ cls<Sizes S, K> Style:
     K child
 ```
 
-the child with other sizes
+The child with other sizes.
 
 ### Framed
 
@@ -616,7 +632,7 @@ The child beside the mouse and over everything else, while the mouse rests on
 a widget that has OnHover\<Select\<Name>, ...>. It takes no space and no clicks.
 A card of the unit under the mouse is:
 
-```rlc
+```rl
 Tooltip<"looked", ComputedFor<unit_card, Card, Selected<"looked">>>
 ```
 
@@ -640,7 +656,7 @@ Layers that hold the Animation, whose top left corner is where the pixels of
 the value are counted from. The game never waits for it, and clicks go
 through it. A shot that ends in an explosion is:
 
-```rlc
+```rl
 cls Pixel:
     Int x
     Int y
@@ -689,7 +705,7 @@ cls<Int Milliseconds, K> Delayed:
     K child
 ```
 
-K that many milliseconds later
+K that many milliseconds later.
 
 ### Travels
 
@@ -699,7 +715,7 @@ cls<StringLiteral Start, StringLiteral End, K> Travels:
 ```
 
 K centered on the straight line between the pixels in two fields of the
-value, of a class with Int fields x and y, and moving along it
+value, of a class with Int fields x and y, and moving along it.
 
 ### Rises
 
@@ -709,7 +725,7 @@ cls<StringLiteral At, Int Pixels, K> Rises:
 ```
 
 K centered at the pixel in a field of the value, and moving up by Pixels, as a
-number of points does
+number of points does.
 
 ### Follows
 
@@ -719,7 +735,7 @@ cls<Function F, K> Follows:
 ```
 
 K centered at the pixel that F returns for the value and the progress, from 0
-to 1000, which can follow any path
+to 1000, which can follow any path.
 
 ### Expands
 
@@ -727,8 +743,8 @@ to 1000, which can follow any path
 cls<StringLiteral At, Circle C> Expands
 ```
 
-a circle around the pixel in a field of the value, which grows from nothing
-to the radius of C
+A circle around the pixel in a field of the value, which grows from nothing
+to the radius of C.
 
 ## Defaults
 
@@ -745,6 +761,9 @@ map to_scene:
     for<T> HiddenInformation<T> -> OwnerOnly<Field<"value">>
     Int, Float, Bool, String -> Label<Text{}>
 ```
+
+The kind that shows each type of the game. The most specific rule wins, so
+those that a program adds replace these.
 
 ### scene_element
 
@@ -764,14 +783,8 @@ get and size, adds a rule for it.
 fun default_scene(type T) -> type
 ```
 
-the kind of a type no rule names: the name of the member for enums, the
-fields otherwise
-
-```rlc
-map to_scene
-map to_scene
-map to_scene
-```
+The kind of a type no rule names: the name of the member for enums, the
+fields otherwise.
 
 ## Helpers for backends
 
@@ -779,12 +792,14 @@ map to_scene
 fun is_internal(StringLiteral name) -> Bool
 ```
 
-the frame of an action keeps where it resumes in a field the scene does
-not show, as to_observation_tensor does
+The frame of an action keeps where it resumes in a field the scene does
+not show, as to_observation_tensor does.
 
 ```rlc
 fun<R> has_field(R value, StringLiteral wanted) -> Bool
 ```
+
+Whether a value has a field with a name.
 
 ## Input
 
@@ -807,11 +822,18 @@ cls<StringLiteral Name> PathField
 
 A field step of a path, as path_steps gives it.
 
+**Satisfies:** [`FieldStep`](../ui/widget_classes.md#fieldstep).
+
 ### Index
 
 ```rlc
 cls<StringLiteral Name> Index
 ```
+
+The position of the widget in the collection that names it `Name`, as an
+argument of an event.
+
+**Satisfies:** [`UIIndex`](../ui/bindings.md#uiindex).
 
 ### OnClick
 
@@ -820,12 +842,17 @@ cls<Action, Args...> OnClick:
     Args args...
 ```
 
+Makes an action when the widget is clicked. The arguments of the action come
+from `Args`.
+
 ### OnRightClick
 
 ```rlc
 cls<Action, Args...> OnRightClick:
     Args args...
 ```
+
+Makes an action when the widget is clicked with the right button.
 
 ### OnHover
 
@@ -844,6 +871,8 @@ cls<Handlers...> Events:
     Handlers handlers...
 ```
 
+The events of a widget, as `OnClick` and `OnRightClick`.
+
 ### FirstLegal
 
 ```rlc
@@ -854,7 +883,7 @@ cls<Handlers...> FirstLegal:
 Clicks that share a button, of which the first that is legal is made. The
 order is that of the list:
 
-```rlc
+```rl
 FirstLegal<OnClick<GameMoveTo, X, Y>, OnClick<GameDeployAt, X, Y>>
 ```
 
@@ -877,12 +906,17 @@ cls<StringLiteral Title, Handlers...> Button:
     Handlers handlers...
 ```
 
+A button with a title, and what it does.
+
 ### events
 
 ```rlc
 map events:
     for<T> T -> Events<>
 ```
+
+The events of each type of the game. A program adds rules to make what it
+shows clickable.
 
 ### WithEvents
 
@@ -910,6 +944,8 @@ cls<L, R> Add:
     R right
 ```
 
+The sum of two arguments.
+
 ### Get
 
 ```rlc
@@ -932,11 +968,16 @@ again clears the selection. Selected\<Name> passes the value to an action,
 as in OnRightClick\<GameShoot, Selected\<"unit">, I>, which is not legal
 while nothing is selected.
 
+**Satisfies:** [`UISelect`](../ui/bindings.md#uiselect).
+
 ### Selected
 
 ```rlc
 cls<StringLiteral Name> Selected
 ```
+
+The value that a click stored with `Select<Name>`, as an argument of an
+event.
 
 ### Call
 
@@ -973,7 +1014,7 @@ cls<Actions...> LegalButtons:
     Actions items...
 ```
 
-the buttons of ActionButtons that are legal, without the others
+The buttons of ActionButtons that are legal, without the others.
 
 ### ActionTitle
 
@@ -985,7 +1026,7 @@ What the button of an action shows instead of its title. The kind shows the
 action, so that Field\<"card", ...> shows the argument the button stands
 for.
 
-```rlc
+```rl
 map button_face:
     GameWait -> Caption<"Stay in the harbor">
     GamePlay -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
@@ -997,6 +1038,8 @@ map button_face:
 map button_face:
     for<T> T -> ActionTitle
 ```
+
+What the buttons of each action show.
 
 ### ActionSpots
 
@@ -1013,7 +1056,7 @@ Ints, and those at the same pixel are put side by side. K is what a target
 looks like, and what marks it under the mouse. It shows the action, as the
 kinds of button_face do:
 
-```rlc
+```rl
 ActionSpots<GameMove, spot_x, spot_y, Ring<Circle{radius: 20, width: 4}>>
 ```
 
@@ -1037,6 +1080,8 @@ cls Values
 A button for each value of an argument, titled with the names of the
 members of an enum, "no" and "yes" for a Bool, or the numbers of a BInt.
 
+**Satisfies:** [`UIChoice`](../ui/bindings.md#uichoice).
+
 ### Choice
 
 ```rlc
@@ -1045,6 +1090,8 @@ cls<Int Count, StringLiteral[Count] Names> Choice
 
 As Values, titled with Names, one for each value from the smallest, as in
 Choice\<\["left", "right"\]> for a BInt\<0, 2>.
+
+**Satisfies:** [`UIChoice`](../ui/bindings.md#uichoice).
 
 ### input
 
@@ -1056,7 +1103,7 @@ map input:
 Where ActionButtons takes the argument of an action from, by its type or
 by its path in the action: a Values, a Choice, or what OnClick takes.
 
-```rlc
+```rl
 map input:
     UnitId -> Selected<"unit">
     GameHeal.amount -> Constant<1>
@@ -1073,7 +1120,7 @@ map action_click:
     for<A> A -> OnClick<A, input(field_paths(Path<A>))...>
 ```
 
-the click of a button of the action A
+The click of a button of the action A.
 
 ### simulation_events
 
@@ -1090,11 +1137,16 @@ Simulation events propagate to the first compatible kind on each branch.
 cls ClickTarget
 ```
 
+What `behaviours` gives for the widgets that take a click.
+
 ### PassiveWidget
 
 ```rlc
 cls PassiveWidget
 ```
+
+What `behaviours` gives for the widgets that leave the click to those around
+them.
 
 ### behaviours
 
@@ -1111,6 +1163,8 @@ map behaviours:
     for<StringLiteral P, Int W, Int H> PictureOf<P, W, H> -> ClickTarget
 ```
 
+Whether each kind takes the clicks on it.
+
 ### Grid2D
 
 ```rlc
@@ -1123,5 +1177,9 @@ row-level events and cell paths work just as in two explicit grids.
 ### Functions
 
 ```rlc
-fun<T, Int Columns, Int Rows> matrix_layout(T[Columns][Rows] matrix) -> Grid<1, Grid<Columns>>
+fun<T, Int Columns, Int Rows> matrix_layout(
+    T[Columns][Rows] matrix
+) -> Grid<1, Grid<Columns>>
 ```
+
+Returns the grid that shows a matrix.

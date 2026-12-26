@@ -1,5 +1,7 @@
 # none
 
+Results that can be missing.
+
 ```rlc
 import none
 ```
@@ -12,12 +14,16 @@ import none
 cls Nothing
 ```
 
-A class to rapresent the absence of information
-usefull to implement functions that return optionals
-fun maybe_int() -> Int | Nothing:
+The absence of a value, for functions that do not always have one to return:
+
+```rl
+fun maybe_int() -> Int | Nothing
+```
 
 ## Functions
 
 ```rlc
 fun none() -> Nothing
 ```
+
+Returns a `Nothing`.

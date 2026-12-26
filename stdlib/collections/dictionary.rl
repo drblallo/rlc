@@ -12,25 +12,32 @@
 ## See the License for the specific language governing permissions and
 ## limitations under the License.
 
+# Values found by their key.
+
 import serialization.to_hash
 import serialization.print
 import serialization.key_equal
 import collections.vector
 
+# An entry of the table of a `Dict`, which is only for the dictionary itself.
 cls<KeyType, ValueType> Entry:
     Bool occupied
     Int hash
     KeyType key
     ValueType value
 
-# every entry of _entries is constructed, including those that are not
-# occupied, so all of them can be assigned and destroyed
+# A hash table, which finds the value of a key without looking at the others.
+# Keys are compared with `compute_equal_of` and hashed with `compute_hash_of`,
+# which work on any type.
 cls<KeyType, ValueType> Dict:
+    # every entry of _entries is constructed, including those that are not
+    # occupied, so all of them can be assigned and destroyed
     OwningPtr<Entry<KeyType, ValueType>> _entries
     Int _size
     Int _capacity
     Float _max_load_factor
     
+    # A dictionary starts empty.
     fun init():
         self._capacity = 4
         self._size = 0
@@ -42,6 +49,7 @@ cls<KeyType, ValueType> Dict:
             self._entries[counter].occupied = false
             counter = counter + 1
     
+    # Copies the entries of `other`.
     fun assign(Dict<KeyType, ValueType> other):
         # the copy is made before the old entries are released, since other
         # can be this dictionary
@@ -60,6 +68,8 @@ cls<KeyType, ValueType> Dict:
         self._size = size
         self._max_load_factor = max_load_factor
 
+    # Gives `value` to `key`, in place of the value that it had. Always
+    # returns true.
     fun insert(KeyType key, ValueType value) -> Bool:
         let load_factor : Float
         load_factor = float(self._size + 1) / float(self._capacity)
@@ -117,6 +127,8 @@ cls<KeyType, ValueType> Dict:
                 distance = distance + 1
                 index = (index + 1) % self._capacity
     
+    # Returns a copy of the value of `key`, which must be in the dictionary:
+    # see `contains`.
     fun get(KeyType key) -> ValueType:
         # Quick return for empty dictionary
         if self._size == 0:
@@ -147,6 +159,7 @@ cls<KeyType, ValueType> Dict:
                 index = (index + 1) % self._capacity
         return self._entries[index].value
     
+    # Whether `key` has a value.
     fun contains(KeyType key) -> Bool:
         # Quick return for empty dictionary
         if self._size == 0:
@@ -180,6 +193,7 @@ cls<KeyType, ValueType> Dict:
                 index = (index + 1) % self._capacity
         return to_return
     
+    # Removes `key` and its value. Returns whether it was there.
     fun remove(KeyType key) -> Bool:
         let hash = compute_hash_of(key)
         let index = hash % self._capacity
@@ -235,6 +249,7 @@ cls<KeyType, ValueType> Dict:
                 index = (index + 1) % self._capacity
         return false
     
+    # Returns the keys, in no particular order.
     fun keys() -> Vector<KeyType>:
         let to_return : Vector<KeyType>
         let counter = 0
@@ -246,6 +261,7 @@ cls<KeyType, ValueType> Dict:
             index = index + 1
         return to_return
 
+    # Returns the values, in the order that `keys` returns their keys.
     fun values() -> Vector<ValueType>:
         let to_return : Vector<ValueType>
         let counter = 0
@@ -257,18 +273,15 @@ cls<KeyType, ValueType> Dict:
             index = index + 1
         return to_return
 
-    # returns true if the
-    # size of the dictionary is equal
-    # to zero
+    # Whether there are no keys.
     fun empty() -> Bool:
         return self._size == 0
     
-    # returns the number of keys
+    # The number of keys.
     fun size() -> Int:
         return self._size
 
-    # erases all the elements
-    # of the dictionary
+    # Removes all the keys.
     fun clear():
         let counter = 0
         while counter < self._capacity:
@@ -319,6 +332,7 @@ cls<KeyType, ValueType> Dict:
         __builtin_free_do_not_use(old_entries)
         return
 
+    # Destroys the entries and releases their memory.
     fun drop():
         let counter = 0
         while counter < self._capacity:

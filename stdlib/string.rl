@@ -12,6 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Strings, and how values are written as text and read back.
+#
+#     let text = to_string(value)
+#     from_string(other, text) # other is now the same as value
+
 import collections.vector
 import enum_utils
 
@@ -20,23 +25,21 @@ import enum_utils
 cls String:
     Vector<Byte> _data 
 
+    # A string starts empty.
     fun init():
         self._data.init()
         self._data.append('\0')
 
-    # append the byte b, interpreted as a ascii
-    # character to the string
+    # Appends a character.
     fun append(Byte b):
         self._data.back() = b
         self._data.append('\0')
 
-    # returns a reference to the character
-    # at the `index` location
+    # Returns a reference to the character at `index`.
     fun get(Int index) -> ref Byte:
         return self._data.get(index)
 
-    # returns true if the current string contains the
-    # string `lit` starting from the character at `pos`
+    # Whether the characters from `pos` on are those of `lit`.
     fun substring_matches(StringLiteral lit, Int pos) -> Bool:
         if pos >= self.size():
             return false
@@ -48,13 +51,11 @@ cls String:
             current = current + 1
         return true
 
-    # returns the size of the string, excluding
-    # the null terminator
+    # The number of characters, without the null terminator.
     fun size() -> Int:
         return self._data.size() - 1
 
-    # returns the number of occurences
-    # a certain character appears in the string
+    # How many times a character appears.
     fun count(Byte b) -> Int:
         let to_return = 0
         let index = 0
@@ -64,7 +65,7 @@ cls String:
             index = index + 1
         return to_return
 
-    # appens `str` to the current string
+    # Appends another string.
     fun append(StringLiteral str):
         let length = 0
         while str[length] != '\0':
@@ -77,7 +78,7 @@ cls String:
             val = val + 1
         self._data._size = start + length + 1
 
-    # appens `str` to the current string
+    # Appends another string.
     fun append(String str):
         let count = str._data._size
         self._data.reserve_more(count)
@@ -89,6 +90,8 @@ cls String:
         self._data._data[start + val] = '\0'
         self._data._size = start + count
 
+    # Appends `str` between double quotes, with a backslash before the quotes
+    # and the backslashes it contains.
     fun append_quoted(String str):
         self._data.pop()
         self._data.append('"') 
@@ -101,18 +104,14 @@ cls String:
         self._data.append('"') 
         self._data.append('\0')
 
-    # returns the concatenation of this
-    # string and `other`, without modifying
-    # this string.
+    # `+`. Returns the two strings one after the other, without changing them.
     fun add(String other) -> String:
         let to_ret : String
         to_ret.append(self)
         to_ret.append(other)
         return to_ret
 
-    # returns true if every character of this
-    # string is equal to every character of
-    # the `other` string
+    # Whether the two strings have the same characters.
     fun equal(StringLiteral other) -> Bool:
         let counter = 0
         while counter < self.size():
@@ -125,9 +124,7 @@ cls String:
             return false
         return true
 
-    # returns true if every character of this
-    # string is equal to every character of
-    # the `other` string
+    # Whether the two strings have the same characters.
     fun equal(String other) -> Bool:
         if other.size() != self.size():
             return false
@@ -138,25 +135,23 @@ cls String:
             counter = counter + 1
         return true
 
+    # Whether the two strings differ.
     fun not_equal(String other) -> Bool:
         return !(self.equal(other))
 
     fun not_equal(StringLiteral other) -> Bool:
         return !(self.equal(other))
 
-    # removes `quantity` characters from the
-    # end of the string
-    # removes the last quantity characters, keeping the null terminator
+    # Removes the last `quantity` characters.
     fun drop_back(Int quantity):
         self._data.drop_back(quantity)
         self._data[self._data.size() - 1] = byte(0)
 
-    # returns a reference the last character before 
-    # the null terminator of the string
+    # Returns a reference to the last character.
     fun back() -> ref Byte:
         return self._data.get(self._data.size() - 2)
 
-    # reverses inplace the string
+    # Reverses the string in place.
     fun reverse():
         let x = 0
         let y = self.size() - 1
@@ -167,10 +162,9 @@ cls String:
             x = x + 1
             y = y - 1
 
-    # returns a string such that every parantesys
-    # in this string generates a new line indented
-    # as many times as the number of 
-    # parentesys not yet closed
+    # Returns the string with a new line after each open parenthesis and
+    # comma, and before each closed parenthesis, indented by how many
+    # parentheses are open.
     fun to_indented_lines() -> String:
         let to_return : String
 
@@ -205,43 +199,46 @@ fun _indent_string(String output, Int count):
         output.append("  ")
         counter2 = counter2 + 1
 
-# transforms a string literal into a String
-# ex: let str = "hey"s.add(" bye")
+# Turns a literal into a String, as in `"hey"s + " bye"s`.
 fun s(StringLiteral literal) -> String:
     let to_return : String
     to_return.append(literal)
     return to_return
 
-# Trait that can be implemented by a type to override
-# the regular conversion to string for that type.
+# A type that chooses how it is written as text. The others are written
+# through their fields, as `{x: 1, y: 2}`.
 trait<T> StringSerializable:
     fun append_to_string(T to_add, String output)
 
-# Trait that can be implemented by a type to override
-# which name is displayed in serialization of alternative 
-# types
+# A type that chooses the name that is written before it in an alternative.
 trait<T> CustomGetTypeName:
     fun get_type_name(T to_add) -> StringLiteral
 
+# Appends the characters, without quotes.
 fun append_to_string(StringLiteral x, String output):
     output.append(x)
 
-# loads the file at path `file_name`, placing its contents
-# inside `out`. returns false if the file could not be read
+# Reads the file at the path `file_name` into `out`. Returns false if it
+# cannot be read.
 ext fun load_file(String file_name, String out) -> Bool 
+# Appends a number. A Float has as many digits as it takes to read the same
+# number back.
 ext fun append_to_string(Int x, String output)
 ext fun append_to_string(Byte x, String output) 
 ext fun append_to_string(Float x, String output)
 
+# Appends the string between quotes, as `append_quoted` does.
 fun append_to_string(String x, String output):
     output.append_quoted(x)
 
+# Appends `true` or `false`.
 fun append_to_string(Bool x, String output):
     if x:
         output.append("true")
     else:
         output.append("false")
 
+# Appends the elements, as `[1, 2, 3]`.
 fun<T, Int X> append_to_string(T[X] to_add, String output):
     let counter = 0
     output.append('[')
@@ -254,6 +251,7 @@ fun<T, Int X> append_to_string(T[X] to_add, String output):
 
     output.append(']')
 
+# Appends the elements, as `[1, 2, 3]`.
 fun<T> append_to_string(Vector<T> to_add, String output):
     let counter = 0
     output.append('[')
@@ -265,6 +263,7 @@ fun<T> append_to_string(Vector<T> to_add, String output):
 
     output.append(']')
 
+# Appends the elements, as `[1, 2, 3]`.
 fun<T, Int dim> append_to_string(BoundedVector<T, dim> to_add, String output):
     let counter = 0
     output.append('[')
@@ -276,6 +275,7 @@ fun<T, Int dim> append_to_string(BoundedVector<T, dim> to_add, String output):
 
     output.append(']')
 
+# Appends the name of the member of an enum.
 fun<Enum T> append_to_string(T to_add, String output):
     output.append(as_string_literal(to_add))
 
@@ -312,10 +312,11 @@ fun<T> _to_string_impl(T to_add, String output):
         else:
             output.append('}')
 
+# Appends to `output` what `to_string` returns.
 fun<T> to_string(T to_stringyfi, String output):
     _to_string_impl(to_stringyfi, output)
 
-# convert a object type into a string 
+# Returns any value as text, which `from_string` can read.
 fun<T> to_string(T to_stringyfi) -> String:
     let to_return : String
     _to_string_impl(to_stringyfi, to_return)
@@ -327,7 +328,7 @@ fun<T> to_string(T to_stringyfi) -> String:
 trait<T> Formattable:
     fun append_formatted(T value, String output)
 
-# strings are inserted in format strings as they are, without quotes
+# Strings are inserted in format strings as they are, without quotes.
 fun append_formatted(String value, String output):
     output.append(value)
 
@@ -400,6 +401,7 @@ fun<T> join(Vector<T> values, StringLiteral separator) -> String:
         index = index + 1
     return result
 
+# Concatenates the elements of an array, as for a Vector.
 fun<T, Int N> join(T[N] values, StringLiteral separator) -> String:
     let result : String
     let index = 0
@@ -410,23 +412,30 @@ fun<T, Int N> join(T[N] values, StringLiteral separator) -> String:
         index = index + 1
     return result
 
-# Trait that must be implemented to allow to convert
-# string into a type when StringSerializable has been
-# overwritten as well.
+# A type that chooses how it is read from text. One that implements
+# `StringSerializable` must implement it too, to be read back.
+#
+# `parse_string` reads from the character at `index` on and moves `index`
+# after what it read. It returns false if that is not a value of the type.
 trait<T> StringParsable:
     fun parse_string(T result, String buffer, Int index) -> Bool
 
+# Whether a character is a space, a new line or a tab.
 fun is_space(Byte b) -> Bool:
     return b == ' ' or b == '\n' or b == '\t'
 
+# Whether a character is a letter or a digit.
 ext fun is_alphanumeric(Byte b) -> Bool
 
+# Whether a character is one of `([{`.
 fun is_open_paren(Byte b) -> Bool:
     return b == '(' or b == '[' or b == '{'
 
+# Whether a character is one of `)]}`.
 fun is_close_paren(Byte b) -> Bool:
     return b == ')' or b == '}' or b == ']'
 
+# Reads a number.
 ext fun parse_string(Int result, String buffer, Int index) -> Bool
 ext fun parse_string(Byte result, String buffer, Int index) -> Bool
 ext fun parse_string(Float result, String buffer, Int index) -> Bool
@@ -435,7 +444,7 @@ fun _consume_space(String buffer, Int index):
     while is_space(buffer.get(index)) and index < buffer.size():
         index = index + 1 
 
-# returns the length of a string literal
+# The number of characters of a literal.
 fun length(StringLiteral literal) -> Int:
     let size = 0
     while literal[size] != '\0':
@@ -466,6 +475,7 @@ fun _consume_literal_token(String buffer, StringLiteral literal, Int index) -> B
 
     return true
 
+# Reads a string between quotes, as `append_quoted` writes it.
 fun parse_string(String result, String buffer, Int index) -> Bool:
     result = ""s
     _consume_space(buffer, index)
@@ -497,6 +507,7 @@ fun parse_string(String result, String buffer, Int index) -> Bool:
 
     return false
 
+# Reads `true` or `false`.
 fun parse_string(Bool result, String buffer, Int index) -> Bool:
     _consume_space(buffer, index)
     if buffer.size() == index: 
@@ -511,6 +522,7 @@ fun parse_string(Bool result, String buffer, Int index) -> Bool:
 
     return true
 
+# Reads as many elements as the array has, as `[1, 2, 3]`.
 fun<T, Int X> parse_string(T[X] result, String buffer, Int index) -> Bool:
     _consume_space(buffer, index)
     let counter = 0
@@ -535,6 +547,7 @@ fun<T, Int X> parse_string(T[X] result, String buffer, Int index) -> Bool:
     index = index + 1
     return true
 
+# Reads the elements, as `[1, 2, 3]`, in place of those that the vector has.
 fun<T> parse_string(Vector<T> result, String buffer, Int index) -> Bool:
     result.clear()
     _consume_space(buffer, index)
@@ -596,6 +609,7 @@ fun<T, Int x> parse_string(BoundedVector<T, x> result, String buffer, Int index)
     index = index + 1
     return true
 
+# Reads the name of a member of an enum.
 fun<Enum T> parse_string(T result, String buffer, Int index) -> Bool:
     # Check if there is any alphanumeric characters in the bufer
     if buffer.size() == index: 
@@ -651,12 +665,13 @@ fun<T> _parse_string_impl(T result, String buffer, Int index) -> Bool:
 
         return true
 
+# Reads `result` from the text that `to_string` writes. Returns false if
+# `buffer` does not start with a value of its type.
 fun<T> from_string(T result, String buffer) -> Bool:
     let index = 0
     return _parse_string_impl(result, buffer, index)
 
-# given a String *buffer* and a offset into that string index,
-# parses buffer starting from *index* and uses those information
-# to set the value of *result*.
+# The same, from the character at `index` on. `index` is moved after what is
+# read.
 fun<T> from_string(T result, String buffer, Int index) -> Bool:
     return _parse_string_impl(result, buffer, index)

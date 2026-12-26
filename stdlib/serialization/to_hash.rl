@@ -12,13 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# The hashes that dictionaries find keys with.
+
 import collections.vector
 import string
 
+# A type that chooses its hash. Values that are the same key must have the
+# same one. The hash of the others is that of their fields.
 trait<T> Hashable:
     fun compute_hash(T to_hash) -> Int
 
-# Specialized implementations for basic types
+# Returns a number that is never negative.
 fun compute_hash(Int value) -> Int:
     # Improved integer hash function based on MurmurHash3
     let x = value
@@ -29,6 +33,7 @@ fun compute_hash(Int value) -> Int:
     x = x ^ (x >> 33)
     return x & 9223372036854775807  # Ensure positive value (mask with INT64_MAX)
 
+# Considers six decimals.
 fun compute_hash(Float value) -> Int:
     # Improved float hash using bit representation
     # First convert to bits, then hash those bits as an integer
@@ -55,8 +60,7 @@ fun compute_hash(Byte value) -> Int:
     x = (x ^ (x << 16)) * 72955717
     return x & 9223372036854775807
 
-# Add String hashing - assuming a String type exists
-# Using FNV-1a hash algorithm which is fast and has good distribution
+# Considers every character.
 fun compute_hash(String str) -> Int:
     let hash = 2166136261  # Smaller FNV offset basis to avoid issues with large constants
     let fnv_prime = 16777619  # Smaller FNV prime
@@ -70,7 +74,7 @@ fun compute_hash(String str) -> Int:
     
     return hash
 
-# Implementations for collections
+# Considers the elements and their order.
 fun<T> compute_hash(Vector<T> vector) -> Int:
     let hash = 1
     for element of vector:
@@ -78,6 +82,7 @@ fun<T> compute_hash(Vector<T> vector) -> Int:
         hash = (hash * 31 + compute_hash_of(element)) & 9223372036854775807
     return hash
 
+# Considers the elements and their order.
 fun<T, Int N> compute_hash(T[N] array) -> Int:
     let hash = 1
     for element of array:
@@ -111,6 +116,6 @@ fun<T> _hash_impl(T value) -> Int:
         
         return hash
 
-# The public interface
+# Returns the hash of a value of any type, which is never negative.
 fun<T> compute_hash_of(T value) -> Int:
     return _hash_impl(value)

@@ -5,9 +5,14 @@
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
+import sys
+from pathlib import Path
+
 from sphinx.highlighting import lexers
 from pygments.lexer import RegexLexer, bygroups
 from pygments.token import Keyword, Name, Operator, Number, String, Comment, Text, Literal, Punctuation
+
+sys.path.append(str(Path(__file__).parent / '_ext'))
 
 project = 'Rulebook documentation'
 copyright = '2025, Massimo Fioravanti'
@@ -75,10 +80,12 @@ extensions = [
         'sphinx.ext.graphviz',
         'sphinx.ext.githubpages',
         'sphinxcontrib.tikz',
+        'stdlib_pages',
         ]
 
 templates_path = ['_templates']
-exclude_patterns = []
+# modules.md is a part of stdlib/index.rst
+exclude_patterns = ['stdlib/modules.md']
 
 
 

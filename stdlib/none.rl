@@ -4,12 +4,15 @@
 # SPDX-License-Identifier: MIT
 #
 
-# A class to rapresent the absence of information
-# usefull to implement functions that return optionals
-# fun maybe_int() -> Int | Nothing:
+# Results that can be missing.
+
+# The absence of a value, for functions that do not always have one to return:
+#
+#     fun maybe_int() -> Int | Nothing
 cls Nothing:
 	Bool _dont_care
 
+# Returns a `Nothing`.
 fun none() -> Nothing:
 	let to_return : Nothing
 	return to_return

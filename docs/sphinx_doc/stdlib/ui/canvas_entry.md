@@ -7,7 +7,7 @@ pygame_entry.rl, it is added to the command line next to the game.
 import ui.canvas_entry
 ```
 
-It also imports `ui.javascript_classes`.
+It also imports [`ui.javascript_classes`](../ui/javascript_classes.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/canvas_entry.rl)
 
@@ -16,3 +16,5 @@ It also imports `ui.javascript_classes`.
 ```rlc
 fun emit_ui() -> String
 ```
+
+Returns the source of the interface, in JavaScript.

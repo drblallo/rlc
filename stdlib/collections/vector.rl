@@ -12,6 +12,8 @@
 ## See the License for the specific language governing permissions and
 ## limitations under the License.
 
+# Sequences of elements whose size can change.
+
 
 # Stores elements contiguously, as the vector of C++. Operations that
 # reallocate storage invalidate references to its elements. Retrieve an
@@ -61,6 +63,7 @@ cls<T> Vector:
             counter = counter + 1
         __builtin_free_do_not_use(data)
 
+    # A vector starts empty, and allocates no memory until it has elements.
     fun init():
         # nothing is allocated until there is something to hold
         let none : OwningPtr<T>
@@ -68,11 +71,13 @@ cls<T> Vector:
         self._capacity = 0
         self._data = none
 
+    # Destroys the elements and releases their memory.
     fun drop():
         self._release(self._data, self._capacity)
         self._size = 0
         self._capacity = 0
 
+    # Copies the elements of `other`.
     fun assign(Vector<T> other):
         let count = other._size
         let source = other._data
@@ -103,15 +108,8 @@ cls<T> Vector:
         self.append(source[count - 1])
         self._release(old_data, old_capacity)
 
-    # changes the size of the vector
-    # to be equal to `new_size`
-    # if the original size is larger
-    # than the new size, the extra 
-    # elements are destroyed
-    # 
-    # if the original size is smaller
-    # than the new size, extra elements
-    # are constructed
+    # Changes how many elements there are. The last ones are removed, or
+    # default ones are added.
     fun resize(Int new_size):
         if new_size > self._size:
           self._grow(new_size)
@@ -122,29 +120,24 @@ cls<T> Vector:
           while self._size > new_size:
             self.pop()
 
-    # returns a reference to the
-    # last element of the vector
+    # Returns a reference to the last element. The vector must not be empty.
     fun back() -> ref T:
         assert(self._size > 0, "out of bound vector access")
         return self._data[self._size - 1]
 
-    # returns a reference to the element
-    # with the provided index
+    # Returns a reference to the element at `index`.
     fun get(Int index) -> ref T:
         assert(index >= 0, "out of bound vector access")
         assert(index < self._size, "out of bound vector access")
         return self._data[index]
 
-    # assigns `value` to the element
-    # of the vector at the provided
-    # index
+    # Assigns `value` to the element at `index`.
     fun set(Int index, T value):
         assert(index >= 0, "out of bound vector access")
         assert(index < self._size, "out of bound vector access")
         self._data[index] = value
 
-    # appends `value` to the 
-    # end of the vector
+    # Appends an element.
     fun append(T value):
         if self._size == self._capacity:
             # value can be an element of this vector, so the old memory is
@@ -158,13 +151,12 @@ cls<T> Vector:
             self._data[self._size] = value
         self._size = self._size + 1
 
-    # allocates enough memory to append `quantity`
-    # more elements without reallocating
+    # Allocates the memory for `quantity` more elements, so that appending
+    # them does not move the others.
     fun reserve_more(Int quantity):
         self._grow(self._size + quantity)
 
-    # appends every element of `other`, which
-    # can be this vector, to the end of the vector
+    # Appends every element of `other`, which can be this vector.
     fun append_all(Vector<T> other):
         let count = other._size
         if self._size + count > self._capacity:
@@ -176,21 +168,16 @@ cls<T> Vector:
             counter = counter + 1
         self._size = start + count
 
-    # returns true if the
-    # size of the vector is equal
-    # to zero
+    # Whether there are no elements.
     fun empty() -> Bool:
         return self._size == 0
 
-    # erases all the elements
-    # of the vector
+    # Removes all the elements.
     fun clear():
         while !self.empty():
             self.pop()
 
-    # removes the last element
-    # of the vector and returns
-    # it by copy
+    # Removes the last element and returns it. The vector must not be empty.
     fun pop() -> T:
         assert(self._size > 0, "out of bound vector access")
         let to_return = self._data[self._size - 1]
@@ -199,8 +186,7 @@ cls<T> Vector:
         __builtin_construct_do_not_use(self._data[self._size])
         return to_return
 
-    # removes `quantity` elements
-    # from the back of the vector
+    # Removes the last `quantity` elements.
     fun drop_back(Int quantity):
         assert(quantity >= 0, "cannot drop a negative number of elements")
         assert(quantity <= self._size, "out of bound vector access")
@@ -211,8 +197,7 @@ cls<T> Vector:
             counter = counter + 1
         self._size = self._size - quantity
 
-    # erase the element with the provided
-    # `index`
+    # Removes the element at `index`, and moves back those that follow.
     fun erase(Int index):
         assert(index >= 0, "out of bound vector access")
         assert(index < self._size, "out of bound vector access")
@@ -222,84 +207,74 @@ cls<T> Vector:
             counter = counter + 1
         self.pop()  
 
+    # The number of elements.
     fun size() -> Int:
         return self._size
 
-# A bounded vector is a wrapper
-# around a vector that prevents 
-# the size of the vector to ever 
-# exced `max_size`
-# this class is usefull when used
-# for machine learning techniques, 
-# since it allows the machine learning
-# to know the maximal possible size
-# of this vector when converted to
-# a tensor
+# A vector that never has more than `max_size` elements.
+#
+# Machine learning can observe it, since the room it takes is known: that of
+# `max_size` elements, however many there are.
 cls<T, Int max_size> BoundedVector:
     Vector<T> _data
 
+    # Copies the elements of `other`.
     fun assign(BoundedVector<T, max_size> other):
         self._data = other._data
 
-    # identical to Vector::resize,
-    # except `new_size` is clamped
-    # to be at most `max_size`
+    # Changes how many elements there are, up to `max_size`.
     fun resize(Int new_size):
         if new_size > max_size:
             new_size = max_size
         self._data.resize(new_size)
 
-    # returns the maximal possible
-    # size of this vector
+    # The largest number of elements.
     fun max_size() -> Int:
         return max_size
 
-    # same as vector::back
+    # As in `Vector`.
     fun back() -> ref T:
         return self._data.back()
 
-    # same as vector::get
+    # As in `Vector`.
     fun get(Int index) -> ref T:
         return self._data.get(index)
 
-    # same as vector::set
+    # As in `Vector`.
     fun set(Int index, T value):
         self._data.set(index, value)
 
-    # append `value` to the end
-    # of the vector, but only if
-    # doing so would not excede
-    # max vector maximal size
+    # Appends an element, or does nothing if there are already `max_size`.
     fun append(T value): 
         if max_size > self.size():
           self._data.append(value)
 
-    # same as vector::empty
+    # As in `Vector`.
     fun empty() -> Bool:
         return self._data.empty()
 
-    # same as vector::clear
+    # As in `Vector`.
     fun clear():
         self._data.clear()
 
-    # same as vector::pop
+    # As in `Vector`.
     fun pop() -> T:
         return self._data.pop()
 
-    # same as vector::drop_back
+    # As in `Vector`.
     fun drop_back(Int quantity):
         self._data.drop_back(quantity)
 
-    # same as vector::erase
+    # As in `Vector`.
     fun erase(Int index):
         self._data.erase(index)
 
-    # same as vector::size
+    # The number of elements.
     fun size() -> Int:
         return self._data.size()
 
-# returns a vector holding a copy of each element of `values`, as in
-# to_vector([1, 2, 3])
+# Returns a vector with a copy of each element of an array, as in
+# `to_vector([1, 2, 3])`.
 fun<T, Int N> to_vector(T[N] values) -> Vector<T>:
     let result : Vector<T>
     let index = 0

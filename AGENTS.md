@@ -289,6 +289,15 @@ comments, then build `update_stdlibdoc`. The ctest `stdlibdoc_is_up_to_date`
 fails when a page is stale. `rlc-doc --undocumented` lists what has no
 comment, and `docs/sphinx_doc/building.md` has the conventions.
 
+`rlc-doc --library` writes all of the pages at once. It type checks the
+modules together and asks `typeRespectsTrait` which types satisfy each trait
+of one parameter. `docs/sphinx_doc/_ext/stdlib_pages.py` links the types in
+code and marks what `_static/custom.css` styles: declarations are `rlc` blocks
+and examples are `rl` blocks. What is left without comments is
+`collections.graph` and the inside of the `ui` backends. The
+`tensorable_warning` of `BInt` and `LinearlyDistributedInt` has two parameters
+instead of the three of `CustomTensorWarnings`, so it is never called.
+
 Every type must fill the room that `size_as_observation_tensor` declares,
 with `write_zeros_in_observation_tensor` for what is missing or hidden.
 Otherwise the fields that follow move, and what another player sees stays in

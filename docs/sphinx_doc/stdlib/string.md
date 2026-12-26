@@ -1,10 +1,17 @@
 # string
 
+Strings, and how values are written as text and read back.
+
+```rl
+let text = to_string(value)
+from_string(other, text) # other is now the same as value
+```
+
 ```rlc
 import string
 ```
 
-It also imports `collections.vector`, `enum_utils`.
+It also imports [`collections.vector`](collections/vector.md), [`enum_utils`](enum_utils.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/string.rl)
 
@@ -17,121 +24,139 @@ cls String
 A sequence of characters terminated by a zero byte. A change to the string
 can reallocate its storage and invalidate references to its characters.
 
+**Satisfies:** [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`Formattable`](#formattable), [`Hashable`](serialization/to_hash.md#hashable), [`StringParsable`](#stringparsable), [`StringSerializable`](#stringserializable).
+
 ### Methods of String
 
 ```rlc
 fun init()
 ```
 
+A string starts empty.
+
 ```rlc
 fun append(Byte b)
 ```
 
-append the byte b, interpreted as a ascii
-character to the string
+Appends a character.
 
 ```rlc
 fun get(Int index) -> ref Byte
 ```
 
-returns a reference to the character
-at the `index` location
+Returns a reference to the character at `index`.
 
 ```rlc
 fun substring_matches(StringLiteral lit, Int pos) -> Bool
 ```
 
-returns true if the current string contains the
-string `lit` starting from the character at `pos`
+Whether the characters from `pos` on are those of `lit`.
 
 ```rlc
 fun size() -> Int
 ```
 
-returns the size of the string, excluding
-the null terminator
+The number of characters, without the null terminator.
 
 ```rlc
 fun count(Byte b) -> Int
 ```
 
-returns the number of occurences
-a certain character appears in the string
+How many times a character appears.
 
 ```rlc
 fun append(StringLiteral str)
-```
-
-appens `str` to the current string
-
-```rlc
 fun append(String str)
 ```
 
-appens `str` to the current string
+Appends another string.
 
 ```rlc
 fun append_quoted(String str)
 ```
 
+Appends `str` between double quotes, with a backslash before the quotes
+and the backslashes it contains.
+
 ```rlc
 fun add(String other) -> String
 ```
 
-returns the concatenation of this
-string and `other`, without modifying
-this string.
+`+`. Returns the two strings one after the other, without changing them.
 
 ```rlc
 fun equal(StringLiteral other) -> Bool
-```
-
-returns true if every character of this
-string is equal to every character of
-the `other` string
-
-```rlc
 fun equal(String other) -> Bool
 ```
 
-returns true if every character of this
-string is equal to every character of
-the `other` string
+Whether the two strings have the same characters.
 
 ```rlc
 fun not_equal(String other) -> Bool
 fun not_equal(StringLiteral other) -> Bool
 ```
 
+Whether the two strings differ.
+
 ```rlc
 fun drop_back(Int quantity)
 ```
 
-removes `quantity` characters from the
-end of the string
-removes the last quantity characters, keeping the null terminator
+Removes the last `quantity` characters.
 
 ```rlc
 fun back() -> ref Byte
 ```
 
-returns a reference the last character before
-the null terminator of the string
+Returns a reference to the last character.
 
 ```rlc
 fun reverse()
 ```
 
-reverses inplace the string
+Reverses the string in place.
 
 ```rlc
 fun to_indented_lines() -> String
 ```
 
-returns a string such that every parantesys
-in this string generates a new line indented
-as many times as the number of
-parentesys not yet closed
+Returns the string with a new line after each open parenthesis and
+comma, and before each closed parenthesis, indented by how many
+parentheses are open.
+
+### Functions on String
+
+```rlc
+ext fun load_file(String file_name, String out) -> Bool
+```
+
+Reads the file at the path `file_name` into `out`. Returns false if it
+cannot be read.
+
+```rlc
+fun append_to_string(String x, String output)
+```
+
+Appends the string between quotes, as `append_quoted` does.
+
+```rlc
+fun append_formatted(String value, String output)
+```
+
+Strings are inserted in format strings as they are, without quotes.
+
+```rlc
+fun drop_trailing_newline(String output)
+```
+
+Removes the last character of `output` if it is a newline. Format strings
+call it once they are built.
+
+```rlc
+fun parse_string(String result, String buffer, Int index) -> Bool
+```
+
+Reads a string between quotes, as `append_quoted` writes it.
 
 ## StringSerializable
 
@@ -140,8 +165,10 @@ trait<T> StringSerializable:
     fun append_to_string(T to_add, String output)
 ```
 
-Trait that can be implemented by a type to override
-the regular conversion to string for that type.
+A type that chooses how it is written as text. The others are written
+through their fields, as `{x: 1, y: 2}`.
+
+**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, `Float`, [`Hidden`](machine_learning.md#hidden), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`String`](#string-1), `StringLiteral`, [`Vector`](collections/vector.md#vector), every [`Enum`](enum_utils.md#enum).
 
 ## CustomGetTypeName
 
@@ -150,9 +177,7 @@ trait<T> CustomGetTypeName:
     fun get_type_name(T to_add) -> StringLiteral
 ```
 
-Trait that can be implemented by a type to override
-which name is displayed in serialization of alternative
-types
+A type that chooses the name that is written before it in an alternative.
 
 ## Formattable
 
@@ -165,6 +190,8 @@ Trait that a type can implement to choose the text that format strings
 insert for it. Types that do not implement it are inserted with the text
 of append_to_string, as to_string would write them.
 
+**Satisfied by:** [`String`](#string-1), `StringLiteral`.
+
 ## StringParsable
 
 ```rlc
@@ -172,9 +199,13 @@ trait<T> StringParsable:
     fun parse_string(T result, String buffer, Int index) -> Bool
 ```
 
-Trait that must be implemented to allow to convert
-string into a type when StringSerializable has been
-overwritten as well.
+A type that chooses how it is read from text. One that implements
+`StringSerializable` must implement it too, to be read back.
+
+`parse_string` reads from the character at `index` on and moves `index`
+after what it read. It returns false if that is not a value of the type.
+
+**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, `Float`, [`Hidden`](machine_learning.md#hidden), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`String`](#string-1), [`Vector`](collections/vector.md#vector), every [`Enum`](enum_utils.md#enum).
 
 ## Functions
 
@@ -182,45 +213,58 @@ overwritten as well.
 fun s(StringLiteral literal) -> String
 ```
 
-transforms a string literal into a String
-ex: let str = "hey"s.add(" bye")
+Turns a literal into a String, as in `"hey"s + " bye"s`.
 
 ```rlc
 fun append_to_string(StringLiteral x, String output)
 ```
 
-```rlc
-ext fun load_file(String file_name, String out) -> Bool
-```
-
-loads the file at path `file_name`, placing its contents
-inside `out`. returns false if the file could not be read
+Appends the characters, without quotes.
 
 ```rlc
 ext fun append_to_string(Int x, String output)
 ext fun append_to_string(Byte x, String output)
 ext fun append_to_string(Float x, String output)
-fun append_to_string(String x, String output)
+```
+
+Appends a number. A Float has as many digits as it takes to read the same
+number back.
+
+```rlc
 fun append_to_string(Bool x, String output)
+```
+
+Appends `true` or `false`.
+
+```rlc
 fun<T, Int X> append_to_string(T[X] to_add, String output)
 fun<T> append_to_string(Vector<T> to_add, String output)
 fun<T, Int dim> append_to_string(BoundedVector<T, dim> to_add, String output)
+```
+
+Appends the elements, as `[1, 2, 3]`.
+
+```rlc
 fun<Enum T> append_to_string(T to_add, String output)
+```
+
+Appends the name of the member of an enum.
+
+```rlc
 fun<T> to_string(T to_stringyfi, String output)
 ```
+
+Appends to `output` what `to_string` returns.
 
 ```rlc
 fun<T> to_string(T to_stringyfi) -> String
 ```
 
-convert a object type into a string
+Returns any value as text, which `from_string` can read.
 
 ```rlc
-fun append_formatted(String value, String output)
 fun append_formatted(StringLiteral value, String output)
 ```
-
-strings are inserted in format strings as they are, without quotes
 
 ```rlc
 fun<T> insert_formatted(T value, String output)
@@ -229,50 +273,91 @@ fun<T> insert_formatted(T value, String output)
 Inserts `value` in `output` the way a format string does.
 
 ```rlc
-fun drop_trailing_newline(String output)
-```
-
-Removes the last character of `output` if it is a newline. Format strings
-call it once they are built.
-
-```rlc
 fun<T> join(Vector<T> values, StringLiteral separator) -> String
-fun<T, Int N> join(T[N] values, StringLiteral separator) -> String
 ```
 
 Concatenates the elements of `values`, written as format strings insert
 them, with `separator` between them.
 
 ```rlc
+fun<T, Int N> join(T[N] values, StringLiteral separator) -> String
+```
+
+Concatenates the elements of an array, as for a Vector.
+
+```rlc
 fun is_space(Byte b) -> Bool
+```
+
+Whether a character is a space, a new line or a tab.
+
+```rlc
 ext fun is_alphanumeric(Byte b) -> Bool
+```
+
+Whether a character is a letter or a digit.
+
+```rlc
 fun is_open_paren(Byte b) -> Bool
+```
+
+Whether a character is one of `([{`.
+
+```rlc
 fun is_close_paren(Byte b) -> Bool
+```
+
+Whether a character is one of `)]}`.
+
+```rlc
 ext fun parse_string(Int result, String buffer, Int index) -> Bool
 ext fun parse_string(Byte result, String buffer, Int index) -> Bool
 ext fun parse_string(Float result, String buffer, Int index) -> Bool
 ```
 
+Reads a number.
+
 ```rlc
 fun length(StringLiteral literal) -> Int
 ```
 
-returns the length of a string literal
+The number of characters of a literal.
 
 ```rlc
-fun parse_string(String result, String buffer, Int index) -> Bool
 fun parse_string(Bool result, String buffer, Int index) -> Bool
+```
+
+Reads `true` or `false`.
+
+```rlc
 fun<T, Int X> parse_string(T[X] result, String buffer, Int index) -> Bool
+```
+
+Reads as many elements as the array has, as `[1, 2, 3]`.
+
+```rlc
 fun<T> parse_string(Vector<T> result, String buffer, Int index) -> Bool
 fun<T, Int x> parse_string(BoundedVector<T, x> result, String buffer, Int index) -> Bool
+```
+
+Reads the elements, as `[1, 2, 3]`, in place of those that the vector has.
+
+```rlc
 fun<Enum T> parse_string(T result, String buffer, Int index) -> Bool
+```
+
+Reads the name of a member of an enum.
+
+```rlc
 fun<T> from_string(T result, String buffer) -> Bool
 ```
+
+Reads `result` from the text that `to_string` writes. Returns false if
+`buffer` does not start with a value of its type.
 
 ```rlc
 fun<T> from_string(T result, String buffer, Int index) -> Bool
 ```
 
-given a String \*buffer\* and a offset into that string index,
-parses buffer starting from \*index\* and uses those information
-to set the value of \*result\*.
+The same, from the character at `index` on. `index` is moved after what is
+read.

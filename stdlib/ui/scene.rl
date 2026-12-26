@@ -28,6 +28,7 @@ import machine_learning
 
 # ---- colors
 
+# The colors with a name.
 enum Palette:
     none
     red
@@ -40,12 +41,13 @@ enum Palette:
     white
     gray
 
+# A color by its red, green and blue, from 0 to 255.
 cls Rgb:
     Int r
     Int g
     Int b
 
-# Palette::none keeps the color of the theme
+# A color, where `Palette::none` is that of the theme.
 using Color = Palette | Rgb
 
 # ---- sizes
@@ -54,6 +56,7 @@ using Color = Palette | Rgb
 enum Inherit:
     theme
 
+# A size, or `Inherit::theme` for that of the theme.
 using Size = Inherit | Int
 
 # the thickness of a text, or that of the theme
@@ -90,6 +93,7 @@ cls Colors:
     Color hover
     Color selected
 
+# The colors of a game, as `to_theme` gives them.
 cls<Colors C> Theme:
     Bool unused
 
@@ -109,6 +113,7 @@ cls Text:
     StringLiteral method
     StringLiteral suffix
 
+# The value, written as text.
 cls<Text T> Label:
     Bool unused
 
@@ -441,6 +446,8 @@ fun default_scene(type T) -> type:
         return EnumLabel
     return Fields<to_scene(field_types(T))...>
 
+# The kind that shows each type of the game. The most specific rule wins, so
+# those that a program adds replace these.
 map to_scene:
     for<T> T -> default_scene(T)
     for<T, Int N> T[N] -> Grid<N>
@@ -465,6 +472,7 @@ map scene_element:
 fun is_internal(StringLiteral name) -> Bool:
     return s(name) == "resume_index"
 
+# Whether a value has a field with a name.
 fun<R> has_field(R value, StringLiteral wanted) -> Bool:
     for name, f of value:
         if s(name) == s(wanted):
@@ -484,12 +492,17 @@ cls<T, Int N> PathIndex:
 cls<StringLiteral Name> PathField:
     Bool unused
 
+# The position of the widget in the collection that names it `Name`, as an
+# argument of an event.
 cls<StringLiteral Name> Index:
     Bool unused
 
+# Makes an action when the widget is clicked. The arguments of the action come
+# from `Args`.
 cls<Action, Args...> OnClick:
     Args args...
 
+# Makes an action when the widget is clicked with the right button.
 cls<Action, Args...> OnRightClick:
     Args args...
 
@@ -498,6 +511,7 @@ cls<Action, Args...> OnRightClick:
 cls<Action, Args...> OnHover:
     Args args...
 
+# The events of a widget, as `OnClick` and `OnRightClick`.
 cls<Handlers...> Events:
     Handlers handlers...
 
@@ -516,9 +530,12 @@ cls<Handlers...> FirstLegal:
 cls<Function F> ActionFrom:
     Bool unused
 
+# A button with a title, and what it does.
 cls<StringLiteral Title, Handlers...> Button:
     Handlers handlers...
 
+# The events of each type of the game. A program adds rules to make what it
+# shows clickable.
 map events:
     for<T> T -> Events<>
 
@@ -531,6 +548,7 @@ cls<K, Handlers...> WithEvents:
 cls<Int N> Constant:
     Bool unused
 
+# The sum of two arguments.
 cls<L, R> Add:
     L left
     R right
@@ -548,6 +566,8 @@ cls<I, StringLiteral Name> Get:
 cls<StringLiteral Name> Select:
     Bool unused
 
+# The value that a click stored with `Select<Name>`, as an argument of an
+# event.
 cls<StringLiteral Name> Selected:
     Bool unused
 
@@ -583,6 +603,7 @@ cls<Actions...> LegalButtons:
 cls ActionTitle:
     Bool unused
 
+# What the buttons of each action show.
 map button_face:
     for<T> T -> ActionTitle
 
@@ -635,12 +656,16 @@ map action_click:
 map simulation_events:
     for<T> T -> Events<>
 
+# What `behaviours` gives for the widgets that take a click.
 cls ClickTarget:
     Bool unused
 
+# What `behaviours` gives for the widgets that leave the click to those around
+# them.
 cls PassiveWidget:
     Bool unused
 
+# Whether each kind takes the clicks on it.
 map behaviours:
     for<K, H...> WithEvents<K, H...> -> behaviours(K)
     for<T> T -> PassiveWidget
@@ -657,6 +682,7 @@ map behaviours:
 cls Grid2D:
     Bool unused
 
+# Returns the grid that shows a matrix.
 fun<T, Int Columns, Int Rows> matrix_layout(T[Columns][Rows] matrix) -> Grid<1, Grid<Columns>>:
     let layout : Grid<1, Grid<Columns>>
     return layout
