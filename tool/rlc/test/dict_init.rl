@@ -3,7 +3,7 @@
 
 import collections.dictionary
 import serialization.print
-import serialization.to_hash
+import algorithms.hash
 import none
 
 fun main() -> Int:

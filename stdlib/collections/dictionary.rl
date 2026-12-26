@@ -15,7 +15,7 @@
 # Values found by their key.
 
 import serialization.to_byte_vector
-import serialization.to_hash
+import algorithms.hash
 import serialization.print
 import algorithms.equal
 import collections.vector

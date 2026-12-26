@@ -18,7 +18,7 @@ Stores elements contiguously, as the vector of C++. Operations that
 reallocate storage invalidate references to its elements. Retrieve an
 element again after changing the vector.
 
-**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`CustomEnumerationError`](../enumeration.md#customenumerationerror), [`CustomEqual`](../algorithms/equal.md#customequal), [`CustomTensorWarnings`](../observation.md#customtensorwarnings), [`Hashable`](../serialization/to_hash.md#hashable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable), [`Tensorable`](../observation.md#tensorable).
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`CustomEnumerationError`](../enumeration.md#customenumerationerror), [`CustomEqual`](../algorithms/equal.md#customequal), [`CustomTensorWarnings`](../observation.md#customtensorwarnings), [`Hashable`](../algorithms/hash.md#hashable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable), [`Tensorable`](../observation.md#tensorable).
 
 ### Methods of Vector
 

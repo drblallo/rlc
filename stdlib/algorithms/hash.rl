@@ -33,19 +33,13 @@ fun compute_hash(Int value) -> Int:
     x = x ^ (x >> 33)
     return x & 9223372036854775807  # Ensure positive value (mask with INT64_MAX)
 
-# Considers six decimals.
+# Considers all the bits. Zero and minus zero, which are equal, have the same
+# hash.
 fun compute_hash(Float value) -> Int:
-    # Improved float hash using bit representation
-    # First convert to bits, then hash those bits as an integer
-    # For simplicity, we're still using the multiplication approach
-    # A better implementation would use IEEE 754 bit representation
-    let x = int(value * 1000000.0)
-    x = x ^ (x >> 33)
-    x = x * 1099511628211
-    x = x ^ (x >> 33)
-    x = x * 16777619
-    x = x ^ (x >> 33)
-    return x & 9223372036854775807
+    if value == 0.0:
+        return compute_hash(0)
+    let bytes = __builtin_to_array(value)
+    return compute_hash(__builtin_from_array<Int>(bytes))
 
 fun compute_hash(Bool value) -> Int:
     if value:
@@ -77,17 +71,19 @@ fun compute_hash(String str) -> Int:
 # Considers the elements and their order.
 fun<T> compute_hash(Vector<T> vector) -> Int:
     let hash = 1
-    for element of vector:
-        # Improved combination formula
-        hash = (hash * 31 + compute_hash_of(element)) & 9223372036854775807
+    let index = 0
+    while index < vector.size():
+        hash = (hash * 31 + compute_hash_of(vector.get(index))) & 9223372036854775807
+        index = index + 1
     return hash
 
 # Considers the elements and their order.
 fun<T, Int N> compute_hash(T[N] array) -> Int:
     let hash = 1
-    for element of array:
-        # Improved combination formula
-        hash = (hash * 31 + compute_hash_of(element)) & 9223372036854775807
+    let index = 0
+    while index < N:
+        hash = (hash * 31 + compute_hash_of(array[index])) & 9223372036854775807
+        index = index + 1
     return hash
 
 # The implementation function that handles all cases

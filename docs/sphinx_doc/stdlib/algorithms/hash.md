@@ -1,14 +1,14 @@
-# serialization.to_hash
+# algorithms.hash
 
 The hashes that dictionaries find keys with.
 
 ```rlc
-import serialization.to_hash
+import algorithms.hash
 ```
 
 It also imports [`collections.vector`](../collections/vector.md), [`string`](../string.md).
 
-[Source](https://github.com/rl-language/rlc/blob/master/stdlib/serialization/to_hash.rl)
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/algorithms/hash.rl)
 
 ## Hashable
 
@@ -36,7 +36,8 @@ fun compute_hash(Bool value) -> Int
 fun compute_hash(Byte value) -> Int
 ```
 
-Considers six decimals.
+Considers all the bits. Zero and minus zero, which are equal, have the same
+hash.
 
 ```rlc
 fun compute_hash(String str) -> Int

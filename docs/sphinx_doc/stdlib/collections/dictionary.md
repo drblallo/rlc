@@ -6,7 +6,7 @@ Values found by their key.
 import collections.dictionary
 ```
 
-It also imports [`serialization.to_byte_vector`](../serialization/to_byte_vector.md), [`serialization.to_hash`](../serialization/to_hash.md), [`serialization.print`](../serialization/print.md), [`algorithms.equal`](../algorithms/equal.md), [`collections.vector`](../collections/vector.md), [`string`](../string.md).
+It also imports [`serialization.to_byte_vector`](../serialization/to_byte_vector.md), [`algorithms.hash`](../algorithms/hash.md), [`serialization.print`](../serialization/print.md), [`algorithms.equal`](../algorithms/equal.md), [`collections.vector`](../collections/vector.md), [`string`](../string.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/collections/dictionary.rl)
 
@@ -36,7 +36,7 @@ too, so that equal keys have the same hash.
 A change to the dictionary can move the values, and invalidates the
 references to them.
 
-**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`CustomEqual`](../algorithms/equal.md#customequal), [`Hashable`](../serialization/to_hash.md#hashable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`CustomEqual`](../algorithms/equal.md#customequal), [`Hashable`](../algorithms/hash.md#hashable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Methods of Dict
 

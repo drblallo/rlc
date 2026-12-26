@@ -2,6 +2,7 @@
 | --- | --- |
 | [`action`](action.md) | What is needed to play a game from the outside: listing its actions, telling which are legal, applying them, and reading them from texts and bytes |
 | [`algorithms.equal`](algorithms/equal.md) | Comparing values of any type |
+| [`algorithms.hash`](algorithms/hash.md) | The hashes that dictionaries find keys with |
 | [`bounded_arg`](bounded_arg.md) | Integers with bounds |
 | [`collections.dictionary`](collections/dictionary.md) | Values found by their key |
 | [`collections.vector`](collections/vector.md) | Sequences of elements whose size can change |
@@ -19,7 +20,6 @@
 | [`rng`](rng.md) | Random numbers |
 | [`serialization.print`](serialization/print.md) | Printing to the standard output |
 | [`serialization.to_byte_vector`](serialization/to_byte_vector.md) | How values are written as bytes and read back |
-| [`serialization.to_hash`](serialization/to_hash.md) | The hashes that dictionaries find keys with |
 | [`string`](string.md) | Strings, and how values are written as text and read back |
 | [`ui.bindings`](ui/bindings.md) | Resolve a scene branch to checked, backend-independent click descriptions |
 | [`ui.canvas_entry`](ui/canvas_entry.md) | The generator of the canvas interface (ui/javascript_classes.rl) |

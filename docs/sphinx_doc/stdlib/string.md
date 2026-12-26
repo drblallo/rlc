@@ -24,7 +24,7 @@ cls String
 A sequence of characters terminated by a zero byte. A change to the string
 can reallocate its storage and invalidate references to its characters.
 
-**Satisfies:** [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`Formattable`](#formattable), [`Hashable`](serialization/to_hash.md#hashable), [`StringParsable`](#stringparsable), [`StringSerializable`](#stringserializable).
+**Satisfies:** [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`Formattable`](#formattable), [`Hashable`](algorithms/hash.md#hashable), [`StringParsable`](#stringparsable), [`StringSerializable`](#stringserializable).
 
 ### Methods of String
 

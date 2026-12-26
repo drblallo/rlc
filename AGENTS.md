@@ -306,7 +306,8 @@ until then on games that use them have to be trained again.
 The modules are being reviewed one by one with the user. `collections.graph`
 was removed: only its test used it, and removing nodes or edges was broken.
 `serialization.key_equal` was merged into `algorithms.equal`, whose trait is
-now `CustomEqual`. Traits see functions and not methods, so `equal` cannot use
+now `CustomEqual`, and `serialization.to_hash` is `algorithms.hash`. Equal
+values must have the same hash, whatever memory they reserve. Traits see functions and not methods, so `equal` cannot use
 the `equal` method that a type has for `==`. `collections.pair` was removed
 because only its test used it. `action` was split: `enumeration`, `hidden`
 and `observation` are modules of their own, and `machine_learning` only

@@ -2,7 +2,7 @@
 # RUN: %t%exeext
 
 import algorithms.equal
-import serialization.to_hash
+import algorithms.hash
 import collections.dictionary
 import collections.vector
 import string
