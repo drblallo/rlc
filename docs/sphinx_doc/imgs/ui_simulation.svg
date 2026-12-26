@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="748" viewBox="0 0 838 748">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect x="0" y="0" width="838" height="748" fill="white" stroke="none" stroke-width="1" rx="0"/>
+<text x="14" y="20" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Simulation</text>
+<text x="14" y="38" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">tic_tac_toe.rl</text>
+<text x="290" y="20" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Generated UI classes that draw it</text>
+<text x="290" y="38" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ui.py</text>
+<rect x="14" y="74" width="138" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="24" y="94" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">game</text>
+<text x="24" y="112" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">Game</text>
+<path d="M154 98 L286 98" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="52" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="306" cy="68" r="10" fill="#1a7f37"/><text x="306" y="73" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="324" y="73" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Scene(Root)</text>
+<text x="302" y="96" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="400" y="96" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">game</text>
+<text x="302" y="114" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="400" y="114" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">()</text>
+<text x="302" y="132" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="400" y="132" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[]</text>
+<path d="M27 122V202H40" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="40" y="178" width="138" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="50" y="198" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">board</text>
+<text x="50" y="216" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">Board</text>
+<path d="M180 202 L286 202" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="156" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="306" cy="172" r="10" fill="#1a7f37"/><text x="306" y="177" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="324" y="177" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardColumn(Column)</text>
+<text x="302" y="200" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="400" y="200" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">game.board</text>
+<text x="302" y="218" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="400" y="218" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">()</text>
+<text x="302" y="236" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="400" y="236" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[]</text>
+<rect x="562" y="156" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="578" cy="172" r="10" fill="#1a7f37"/><text x="578" y="177" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="596" y="177" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardLabel(Label)</text>
+<text x="574" y="200" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="672" y="200" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">game.board</text>
+<text x="574" y="218" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="672" y="218" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">()</text>
+<text x="574" y="236" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="672" y="236" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[]</text>
+<path d="M53 226V306H66" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="66" y="282" width="138" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="76" y="302" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">slots</text>
+<text x="76" y="320" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">BInt&lt;0, 3&gt;[3][3]</text>
+<path d="M206 306 L286 306" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="260" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="306" cy="276" r="10" fill="#1a7f37"/><text x="306" y="281" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="324" y="281" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsGrid2D(Grid)</text>
+<text x="302" y="304" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="400" y="304" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">game.board.slots</text>
+<text x="302" y="322" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="400" y="322" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">()</text>
+<text x="302" y="340" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="400" y="340" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[]</text>
+<path d="M79 330V410H92" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="92" y="386" width="138" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="102" y="406" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">slots[0]</text>
+<text x="102" y="424" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">BInt&lt;0, 3&gt;[3]</text>
+<path d="M232 410 L286 410" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="364" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="306" cy="380" r="10" fill="#1a7f37"/><text x="306" y="385" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<text x="324" y="385" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsGrid(Grid)</text>
+<text x="302" y="408" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="400" y="408" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">...slots[0]</text>
+<text x="302" y="426" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="400" y="426" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">(0,)</text>
+<text x="302" y="444" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="400" y="444" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[]</text>
+<path d="M105 434V514H118" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="118" y="490" width="138" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="128" y="510" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">slots[0][0]</text>
+<text x="128" y="528" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">BInt&lt;0, 3&gt;</text>
+<path d="M258 514 L286 514" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="468" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="306" cy="484" r="10" fill="#1a7f37"/><text x="306" y="489" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<text x="324" y="489" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsCell(Cell)</text>
+<text x="302" y="512" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="400" y="512" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">...slots[0][0]</text>
+<text x="302" y="530" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="400" y="530" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">(0, 0)</text>
+<text x="302" y="548" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="400" y="548" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[]</text>
+<path d="M105 434V618H118" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="118" y="594" width="138" height="48" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="128" y="614" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">slots[0][1]</text>
+<text x="128" y="632" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">BInt&lt;0, 3&gt;</text>
+<path d="M258 618 L286 618" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="572" width="262" height="92" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<circle cx="306" cy="588" r="10" fill="#1a7f37"/><text x="306" y="593" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="white" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<text x="324" y="593" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">BoardSlotsCell(Cell)</text>
+<text x="302" y="616" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">value</text>
+<text x="400" y="616" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">...slots[0][1]</text>
+<text x="302" y="634" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">self.indices</text>
+<text x="400" y="634" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">(0, 1)</text>
+<text x="302" y="652" font-family="Menlo,Consolas,monospace" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.targets</text>
+<text x="400" y="652" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">[square (0, 0)]</text>
+<rect x="14" y="676" width="810" height="62" fill="#e9ddf5" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="28" y="700" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">The same in every step</text>
+<text x="28" y="722" font-family="Menlo,Consolas,monospace" font-size="12" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">ctx.state = the running game    ctx.theme = colors and sizes    ctx.viewer = who is looking</text>
+</svg>

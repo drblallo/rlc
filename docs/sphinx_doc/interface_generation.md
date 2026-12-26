@@ -153,12 +153,12 @@ def draw(self, surface, value, ctx): # 3. draw them
 
 A `Cell` is simpler. Its size is fixed, it remembers its place, and it draws a square.
 
-## The base classes
+## From the simulation to the UI classes
 
-Every class in `ui.py` extends a base class. Each green box shows what the class has
-when it starts to draw:
+On the left are the parts of the game. On the right is the class that draws each one,
+with its base class in parentheses, and what it has when it starts to draw:
 
-![Each class of the game beside the one it extends, with its value, indices and ctx.targets](imgs/ui_hierarchy.svg)
+![Game, board, slots and the single slots on the left, each with the UI class that draws it on the right](imgs/ui_simulation.svg)
 
 Follow the numbers from 1:
 
@@ -168,6 +168,22 @@ Follow the numbers from 1:
   finds the square of step 6 in it. After the last square there are nine.
 
 The rest of the board repeats steps 5 to 7 with other numbers.
+
+## The base classes
+
+They are in `rlc.pygame_ui.base`. This is which one extends which:
+
+```text
+Node
+    Label
+    Cell
+    Layout
+        Grid
+        Container
+            Column
+            Layers
+                Root
+```
 
 | Class | What it is |
 | --- | --- |
