@@ -5,8 +5,10 @@ that draws it.
 
 The scene of a game is a tree of kinds: types whose template arguments
 configure what is drawn. Each type of the game is shown by the kind the
-to_scene rules give it, so the whole scene of a game is itself a type,
-which static_print(to_scene(Game)) shows. A program changes how a type is
+to_scene rules give it, so the scene of a game is itself a type, which
+static_print(to_scene(Game)) shows. That leaves out the rules for one place
+of the game, as Game.board -> Column\<...>, which are printed one by one with
+static_print(type to_scene(Game.board)). A program changes how a type is
 shown by adding rules:
 
 ```rl

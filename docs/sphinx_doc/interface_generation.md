@@ -260,6 +260,73 @@ Node
 | `Layers` | a `Container` that puts them over each other |
 | `Root` | the whole window |
 
+## See the tree before it is generated
+
+`to_scene(Game)` is a type that says how the game is drawn. To see it, print it. Add
+this to your interface file:
+
+```rl
+fun show() -> Int:
+    static_print(to_scene(Game))
+    return 0
+```
+
+Then run `show`. Nothing is generated:
+
+```bash
+rlc my_game_ui.rl --interpret=show
+```
+
+With these rules, where `Mark` and `Turn` are those of [the guide](game-interfaces.md):
+
+```rl
+map to_scene:
+    BInt<0, 3> -> Mark
+    BInt<0, 3>[3][3] -> Grid2D
+    Board -> Column<Turn, Field<"slots">>
+```
+
+it prints:
+
+```text
+Fields<
+    Label<Text{}>,
+    Column<
+        Label<Text{prefix: "player ", method: "current_player"}>,
+        Field<"slots">
+    >,
+    Label<Text{}>
+>
+```
+
+`Fields` shows each field of `Game`. The first is `resume_index`, which is not drawn. The
+second is `board`, and the third is `score`.
+
+Two things are missing from this tree:
+
+* **What is inside a field or a grid.** `Field<"slots">` does not say how `slots` is
+  drawn.
+* **Rules for one place in the game**, such as `Game.board -> ...`. The tree shows the
+  rule for the type instead. `ui.py` uses the right one.
+
+To see those, print the place itself:
+
+```rl
+fun show() -> Int:
+    static_print(type to_scene(Game.board))
+    static_print(type to_scene(Game.board.slots))
+    static_print(type to_scene(Game.board.slots[Int][Int]))
+    return 0
+```
+
+For the tic-tac-toe of this page, this prints:
+
+| Place | Tree |
+| --- | --- |
+| `Game.board` | `Column<Label<Text{prefix: "player ", method: "current_player"}>, Field<"slots">>` |
+| `Game.board.slots` | `Grid2D` |
+| `Game.board.slots[Int][Int]` | `Cell<3, [Face{}, Face{text: "X", color: red}, Face{text: "O", color: orange}]>` |
+
 ## See your own ui.py
 
 ```bash
