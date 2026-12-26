@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="716" height="220" viewBox="0 0 716 220">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect x="0" y="0" width="716" height="220" fill="white" stroke="none" stroke-width="1" rx="0"/>
+<text x="110" y="24" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">You write</text>
+<text x="400" y="24" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">RLC makes</text>
+<text x="640" y="24" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">You see</text>
+<rect x="10" y="44" width="200" height="64" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="8"/>
+<text x="110.0" y="70" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">tic_tac_toe_ui.rl</text>
+<text x="110.0" y="92" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#424a53" font-weight="normal" text-anchor="middle" xml:space="preserve">what it looks like</text>
+<rect x="10" y="144" width="200" height="64" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="8"/>
+<text x="110.0" y="170" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">tic_tac_toe.rl</text>
+<text x="110.0" y="192" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#424a53" font-weight="normal" text-anchor="middle" xml:space="preserve">how it is played</text>
+<rect x="300" y="44" width="200" height="64" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="8"/>
+<text x="400.0" y="70" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">ui.py</text>
+<text x="400.0" y="92" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#424a53" font-weight="normal" text-anchor="middle" xml:space="preserve">code that draws</text>
+<rect x="300" y="144" width="200" height="64" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="8"/>
+<text x="400.0" y="170" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">lib.so</text>
+<text x="400.0" y="192" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#424a53" font-weight="normal" text-anchor="middle" xml:space="preserve">the game, compiled</text>
+<path d="M212 76 L294 76" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M212 176 L294 176" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M502 76 L570 108" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M502 176 L570 144" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="576" y="50" width="130" height="154" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="4"/>
+<text x="586" y="72" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Player 2</text>
+<rect x="586" y="82" width="34" height="34" fill="orange" stroke="none" stroke-width="1" rx="0"/>
+<text x="603.0" y="105.12" font-family="Helvetica,Arial,sans-serif" font-size="17.0" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">O</text>
+<rect x="624" y="82" width="34" height="34" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
+<rect x="662" y="82" width="34" height="34" fill="red" stroke="none" stroke-width="1" rx="0"/>
+<text x="679.0" y="105.12" font-family="Helvetica,Arial,sans-serif" font-size="17.0" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="586" y="120" width="34" height="34" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
+<rect x="624" y="120" width="34" height="34" fill="red" stroke="none" stroke-width="1" rx="0"/>
+<text x="641.0" y="143.12" font-family="Helvetica,Arial,sans-serif" font-size="17.0" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="662" y="120" width="34" height="34" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
+<rect x="586" y="158" width="34" height="34" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
+<rect x="624" y="158" width="34" height="34" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
+<rect x="662" y="158" width="34" height="34" fill="#dcdcdc" stroke="none" stroke-width="1" rx="0"/>
+</svg>

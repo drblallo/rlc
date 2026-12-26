@@ -317,8 +317,7 @@ not enumerable. In `string`, numbers and lists that do not fit are not read,
 and `load_file` replaces the string; the interpreter does the same. Still to
 be decided is whether `ui.inspect` stays, with a readable list of clicks, or
 moves next to the tests. `docs/sphinx_doc/interface_generation.md` explains how
-interfaces are generated; its diagrams are the `ui_*.dot` files in `imgs`,
-whose `.svg` must be written again after a change. Enums have no `==` by
+interfaces are generated; its drawings are `imgs/ui_*.svg`, edited by hand. Enums have no `==` by
 design. All tests passed after the review of `enum_utils`. The user asked not
 to run them between modules.
 
