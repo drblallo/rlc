@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="310" viewBox="0 0 700 310">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect x="0" y="0" width="700" height="310" fill="white" stroke="none" stroke-width="1" rx="0"/>
+<text x="20" y="26" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">Widget</text>
+<text x="226" y="20" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">value</text>
+<text x="226" y="37" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">its part of the game</text>
+<text x="410" y="20" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">indices</text>
+<text x="410" y="37" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">its position</text>
+<text x="560" y="20" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start" xml:space="preserve">ctx</text>
+<text x="560" y="37" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#57606a" font-weight="normal" text-anchor="start" xml:space="preserve">the same for all</text>
+<rect x="556" y="52" width="124" height="246" fill="#e9ddf5" stroke="#8a949e" stroke-width="1" rx="8"/>
+<text x="568" y="82" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">the running game</text>
+<text x="568" y="112" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">who looks</text>
+<text x="568" y="142" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">colors and sizes</text>
+<text x="568" y="172" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">pictures</text>
+<text x="568" y="202" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">what can be</text>
+<text x="568" y="220" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">clicked</text>
+<rect x="14" y="56" width="170" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="99.0" y="75" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Scene</text>
+<rect x="220" y="56" width="160" height="28" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="300" y="75" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">the game</text>
+<rect x="404" y="56" width="100" height="28" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="454" y="75" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">()</text>
+<path d="M99 86 L99 106" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M300 86 L300 106" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M454 86 L454 106" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="14" y="108" width="170" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="99.0" y="127" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardColumn</text>
+<rect x="220" y="108" width="160" height="28" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="300" y="127" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">the board</text>
+<rect x="404" y="108" width="100" height="28" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="454" y="127" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">()</text>
+<path d="M99 138 L99 158" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M300 138 L300 158" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M454 138 L454 158" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="14" y="160" width="170" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="99.0" y="179" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardSlotsGrid2D</text>
+<rect x="220" y="160" width="160" height="28" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="300" y="179" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">all the slots</text>
+<rect x="404" y="160" width="100" height="28" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="454" y="179" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">()</text>
+<path d="M99 190 L99 210" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M300 190 L300 210" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M454 190 L454 210" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="14" y="212" width="170" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="99.0" y="231" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardSlotsGrid</text>
+<rect x="220" y="212" width="160" height="28" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="300" y="231" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">the first row</text>
+<rect x="404" y="212" width="100" height="28" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="454" y="231" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">(0,)</text>
+<path d="M99 242 L99 262" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M300 242 L300 262" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M454 242 L454 262" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="14" y="264" width="170" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="99.0" y="283" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardSlotsCell</text>
+<rect x="220" y="264" width="160" height="28" fill="#dbeafe" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="300" y="283" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">one slot: 1, an X</text>
+<rect x="404" y="264" width="100" height="28" fill="#fafafa" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="454" y="283" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle" xml:space="preserve">(0, 2)</text>
+</svg>

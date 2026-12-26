@@ -98,6 +98,109 @@ text for a number.
 This happens before anyone plays. If a rule is wrong, RLC stops here and shows you
 the line.
 
+## The classes that come with RLC
+
+Every class in `ui.py` extends a ready one, and adds only what is special about your
+game:
+
+![Node is at the top. Label, Cell and Layout extend it, and the classes of the game extend those](imgs/ui_hierarchy.svg)
+
+| Class | What it adds |
+| --- | --- |
+| `Node` | what every widget has: a position in the window, and the functions below |
+| `Label`, `Cell` | draw one value, with nothing inside. So do `Button`, `Picture` and `Ring` |
+| `Layout` | has widgets inside. Measures them, leaves out those with nothing to show, and draws the rest |
+| `Grid` | the same widget for each element of an array |
+| `Container` | a fixed list of widgets, `children`. It creates one of each |
+| `Column` | puts them one under the other. `Row` is a `Column` turned on its side |
+| `Layers` | puts them over each other. `When`, `Computed` and `Style` start from it, because they mostly pass things on |
+| `Root` | the whole window, with the colors of the game |
+
+`List` and `Scatter` are like `Grid`, for lists that can grow.
+
+A widget has four functions. A class redefines only those it needs:
+
+| Function | What it does |
+| --- | --- |
+| `measure(value, ctx)` | returns the size it needs, or `None` if there is nothing to show |
+| `place(rect)` | remembers where it goes, and places the widgets inside |
+| `draw(surface, value, ctx)` | draws itself |
+| `action(state, button)` | returns the move that a click makes |
+
+To draw the window, RLC calls the first three on `Scene`, in this order. Each widget
+calls them on those inside it. `measure` comes first because a column can't place its
+widgets before it knows how large they are.
+
+## What each widget receives
+
+Three things travel from a widget to those inside it. This is the way down to the
+square at the top right:
+
+![The value gets smaller at each step, the indices get longer, and ctx stays the same](imgs/ui_passed.svg)
+
+### `value`: what to draw
+
+Each widget takes a part of its value and passes that on. A square gets one slot and
+can't see the rest of the board. This is what a `Container` does, a little shortened:
+
+```python
+for child, field in self.children:
+    child.draw(surface, getattr(value, field), ctx)
+```
+
+A widget gets its value again every time the window is drawn.
+
+### `indices`: where it is
+
+A widget gets its position once, when it is created. A grid adds a number for each
+widget it creates:
+
+```python
+self.items = [make(indices + (i,)) for i in range(self.count)]
+```
+
+Here one grid adds the row and the next one adds the column, so the square gets
+`(0, 2)`. Other widgets pass the position on as it is. It is used for clicks.
+
+### `ctx`: everything else
+
+There is one `Context` for the window. It holds what any widget may need:
+
+| In `ctx` | What it is |
+| --- | --- |
+| `ctx.state` | the running game |
+| `ctx.viewer` | who looks, to hide secrets |
+| `ctx.theme`, `ctx.font` | colors, sizes and the font |
+| `ctx.pictures` | the pictures already read from files |
+| `ctx.targets` | the widgets that can be clicked, in the order they were drawn |
+| `ctx.tooltips`, `ctx.animations` | what to show over the rest |
+| `ctx.clock` | the time, for animations |
+
+Two of these work in a special way:
+
+* **Information also comes back through `ctx`.** While it is drawn, a widget that
+  takes clicks is added to `ctx.targets`. That is how the window later finds what is
+  under the mouse. The last one drawn is on top, so it is tried first.
+* **`Style` changes `ctx` for what is inside it.** It passes on a copy with other
+  sizes. The copy shares everything else, so clicks still work.
+
+### `state`: the running game
+
+`ctx.state` is not only the game. It also has what goes with it:
+
+| In `state` | What it is |
+| --- | --- |
+| `state.state` | the game itself, which is the `value` of `Scene` |
+| `state.module` | the functions and actions of the game, such as `GameMark` |
+| `state.can_apply(move)`, `state.step(move)` | ask if a move is legal, and make it |
+| `state.ui_selection` | what the player selected, by name |
+| `state.viewer` | who looks, as a number that the functions of the game can take |
+| `state.version` | goes up after each move or selection, to know when to compute the legal moves again |
+
+This is how a widget can use more than its own value. `Computed` calls your function
+through `state.module` and passes the result on as the `value` of what is inside it.
+`Selected<"mine">` reads `state.ui_selection`.
+
 ## What happens on a click
 
 The rule for clicks adds a function to the class of the square. It turns the position
@@ -116,7 +219,7 @@ of the square into a move:
             return action
 ```
 
-`self.indices` is the position: first the row, then the column. The lines left out
+The first number in `self.indices` is the row, the second is the column. The lines left out
 check that the numbers are in range.
 
 Here player 2 clicks the square at the top, in the middle:

@@ -108,8 +108,9 @@
   white-space: nowrap;
 }
 
-/* Tables with pictures: text wraps so that the pictures keep their size. */
-.rst-content table.docutils:has(td img) td {
+/* Text wraps in tables, so that they fit in the page and pictures in them
+   keep their size. */
+.rst-content table.docutils td {
     white-space: normal;
 }
 

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="392" viewBox="0 0 700 392">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect x="0" y="0" width="700" height="392" fill="white" stroke="none" stroke-width="1" rx="0"/>
+<rect x="14" y="10" width="16" height="16" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="3"/>
+<text x="38" y="23" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">comes with RLC, in rlc.pygame_ui.base</text>
+<rect x="330" y="10" width="16" height="16" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="3"/>
+<text x="354" y="23" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start" xml:space="preserve">written for your game, in ui.py</text>
+<rect x="14" y="46" width="54" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="41.0" y="65" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Node</text>
+<path d="M30 74V98H58" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="58" y="84" width="62" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="89.0" y="103" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Label</text>
+<path d="M120 98H330" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="330" y="84" width="102" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="381.0" y="103" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardLabel</text>
+<path d="M30 74V136H58" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="58" y="122" width="54" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="85.0" y="141" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Cell</text>
+<path d="M112 136H330" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="330" y="122" width="134" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="397.0" y="141" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardSlotsCell</text>
+<path d="M30 74V174H58" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="58" y="160" width="70" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="93.0" y="179" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Layout</text>
+<path d="M74 188V212H102" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="102" y="198" width="54" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="129.0" y="217" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Grid</text>
+<path d="M156 212H330" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="330" y="198" width="150" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="405.0" y="217" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardSlotsGrid2D</text>
+<rect x="496" y="198" width="134" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="563.0" y="217" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardSlotsGrid</text>
+<path d="M74 188V250H102" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="102" y="236" width="94" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="149.0" y="255" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Container</text>
+<path d="M118 264V288H146" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="146" y="274" width="70" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="181.0" y="293" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Column</text>
+<path d="M216 288H330" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="330" y="274" width="110" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="385.0" y="293" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">BoardColumn</text>
+<path d="M118 264V326H146" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="146" y="312" width="70" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="181.0" y="331" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Layers</text>
+<path d="M162 340V364H190" stroke="#57606a" stroke-width="1.5" fill="none"/>
+<rect x="190" y="350" width="54" height="28" fill="#fde7c8" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="217.0" y="369" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Root</text>
+<path d="M244 364H330" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="330" y="350" width="62" height="28" fill="#d9f2df" stroke="#8a949e" stroke-width="1" rx="6"/>
+<text x="361.0" y="369" font-family="Menlo,Consolas,monospace" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="middle" xml:space="preserve">Scene</text>
+</svg>
