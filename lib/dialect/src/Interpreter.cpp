@@ -1724,6 +1724,19 @@ mlir::LogicalResult mlir::rlc::interpretOperation(
 					return mlir::emitError(op.getLoc())
 								 << "internal error: the value parameter "
 								 << prettyType(op.getInputType()) << " is not known";
+				if (mlir::isa<mlir::FunctionType>(literal.getValueType()))
+				{
+					auto type = evaluator.instantiate(
+							typeOf(evaluator, op.getResult()), op.getLoc());
+					if (mlir::failed(type))
+						return mlir::failure();
+					auto fun = op.getReferencedFunction(
+							literal, mlir::cast<mlir::FunctionType>(*type).getInputs());
+					if (not fun)
+						return mlir::failure();
+					evaluator.setValue(op.getResult(), CtValue::function(fun, nullptr));
+					return mlir::success();
+				}
 				evaluator.setValue(
 						op.getResult(),
 						valueFromLiteral(literal.getValueType(), literal.getValue()));
