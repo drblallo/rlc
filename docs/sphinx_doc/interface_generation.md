@@ -178,11 +178,36 @@ its position in `self.indices`:
 
 Drawing doesn't use the position. A click does: it has to know which square to mark.
 
-**`ctx` is what all the objects share.** There is only one. Most of it never changes
-while a frame is drawn, such as the running game and the colors. One part does:
-`ctx.targets`, the list of the objects that can be clicked. It is empty when a frame
-starts, and each square is added to it after it is drawn. When the player clicks, the
-window looks in this list for the square under the mouse.
+**`ctx` holds the settings of the window and the list of what can be clicked.** The
+name is short for context. To draw an empty square, `value = 0` is not enough. The class
+also needs the size of a square, its gray color and the font. They are the same for every
+square, so they are kept in one object, `ctx`, and every `draw` gets it:
+
+```python
+def draw(self, surface, value, ctx):       # of a square
+    text, color = self.faces[value]
+    fill(self.rect, color or ctx.theme.cell)   # the gray of an empty square
+    write(text, ctx.font)                      # the font of the window
+```
+
+The list is `ctx.targets`. After a square is drawn, it is added to the list:
+
+```python
+square.draw(surface, value, ctx)
+ctx.targets.append(square)
+```
+
+When the player clicks, the window goes through the list to find the square under the
+mouse:
+
+```python
+for square in ctx.targets:
+    if square.rect.contains(mouse):
+        make the move of square
+```
+
+The list is emptied before each frame. That is why it grows from one step to the next in
+the image below, while the settings stay the same.
 
 **`surface` is the window**, to paint on.
 
