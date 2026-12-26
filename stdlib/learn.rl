@@ -14,8 +14,10 @@
 #limitations under the License.
 #
 
-# What Python and JavaScript need of a game, to train on it and to show it. It
-# is not imported: the tools compile it with the game, which declares `Game`.
+# What Python and JavaScript need of a game, to train on it and to show it.
+# `rlc-learn`, `rlc-play` and the other tools compile it with the game by
+# themselves. A program that is compiled by hand can import it, or name it
+# among the files to compile. The program must declare `Game`.
 
 import action
 import algorithms.equal
@@ -57,6 +59,7 @@ fun<FrameType, AllActionsVariant> gen_python_methods(FrameType state_var, AllAct
   apply(vector, state)
 
   let v_byte : Vector<Byte>
+  # python/rlc/program.py calls it by its mangled name, to train
   get_valid_actions(v_byte, vector, state)
   make_valid_actions_vector(vector, state)
   emit_observation_tensor_warnings(state)

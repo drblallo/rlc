@@ -1,7 +1,9 @@
 # learn
 
-What Python and JavaScript need of a game, to train on it and to show it. It
-is not imported: the tools compile it with the game, which declares `Game`.
+What Python and JavaScript need of a game, to train on it and to show it.
+`rlc-learn`, `rlc-play` and the other tools compile it with the game by
+themselves. A program that is compiled by hand can import it, or name it
+among the files to compile. The program must declare `Game`.
 
 ```rlc
 import learn
