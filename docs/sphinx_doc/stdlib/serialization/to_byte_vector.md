@@ -21,7 +21,7 @@ trait<T> ByteVectorSerializable:
 A type that chooses how it is written as bytes. The others are written
 through their fields.
 
-**Satisfied by:** [`BInt`](../bounded_arg.md#bint), `Bool`, `Byte`, `Float`, [`Hidden`](../hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](../bounded_arg.md#linearlydistributedint), [`Vector`](../collections/vector.md#vector), every [`Enum`](../enum_utils.md#enum).
+**Satisfied by:** [`BInt`](../bounded_arg.md#bint), `Bool`, `Byte`, [`Dict`](../collections/dictionary.md#dict), `Float`, [`Hidden`](../hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](../bounded_arg.md#linearlydistributedint), [`Vector`](../collections/vector.md#vector), every [`Enum`](../enum_utils.md#enum).
 
 ## ByteVectorParsable
 
@@ -36,7 +36,7 @@ A type that chooses how it is read from bytes. One that implements
 `parse_from_vector` reads from the byte at `index` on and moves `index`
 after what it read. It returns false if that is not possible.
 
-**Satisfied by:** [`BInt`](../bounded_arg.md#bint), `Bool`, [`BoundedVector`](../collections/vector.md#boundedvector), `Byte`, `Float`, [`Hidden`](../hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](../bounded_arg.md#linearlydistributedint), [`String`](../string.md#string-1), [`Vector`](../collections/vector.md#vector), every [`Enum`](../enum_utils.md#enum).
+**Satisfied by:** [`BInt`](../bounded_arg.md#bint), `Bool`, [`BoundedVector`](../collections/vector.md#boundedvector), `Byte`, [`Dict`](../collections/dictionary.md#dict), `Float`, [`Hidden`](../hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](../bounded_arg.md#linearlydistributedint), [`String`](../string.md#string-1), [`Vector`](../collections/vector.md#vector), every [`Enum`](../enum_utils.md#enum).
 
 ## Functions
 

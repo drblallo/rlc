@@ -6,7 +6,7 @@ Values found by their key.
 import collections.dictionary
 ```
 
-It also imports [`serialization.to_hash`](../serialization/to_hash.md), [`serialization.print`](../serialization/print.md), [`algorithms.equal`](../algorithms/equal.md), [`collections.vector`](../collections/vector.md).
+It also imports [`serialization.to_byte_vector`](../serialization/to_byte_vector.md), [`serialization.to_hash`](../serialization/to_hash.md), [`serialization.print`](../serialization/print.md), [`algorithms.equal`](../algorithms/equal.md), [`collections.vector`](../collections/vector.md), [`string`](../string.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/collections/dictionary.rl)
 
@@ -33,7 +33,10 @@ Keys are compared with `equal` and hashed with `compute_hash_of`, which work
 on any type. A key that implements `CustomEqual` must implement `Hashable`
 too, so that equal keys have the same hash.
 
-**Satisfies:** [`CustomEqual`](../algorithms/equal.md#customequal).
+A change to the dictionary can move the values, and invalidates the
+references to them.
+
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`CustomEqual`](../algorithms/equal.md#customequal), [`Hashable`](../serialization/to_hash.md#hashable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Methods of Dict
 
@@ -42,6 +45,12 @@ fun init()
 ```
 
 A dictionary starts empty.
+
+```rlc
+fun drop()
+```
+
+Destroys the entries and releases their memory.
 
 ```rlc
 fun assign(Dict<KeyType, ValueType> other)
@@ -57,11 +66,11 @@ Gives `value` to `key`, in place of the value that it had. Always
 returns true.
 
 ```rlc
-fun get(KeyType key) -> ValueType
+fun get(KeyType key) -> ref ValueType
 ```
 
-Returns a copy of the value of `key`, which must be in the dictionary:
-see `contains`.
+Returns a reference to the value of `key`, which must be in the
+dictionary: see `contains`.
 
 ```rlc
 fun contains(KeyType key) -> Bool
@@ -105,12 +114,6 @@ fun clear()
 
 Removes all the keys.
 
-```rlc
-fun drop()
-```
-
-Destroys the entries and releases their memory.
-
 ### Functions on Dict
 
 ```rlc
@@ -122,3 +125,45 @@ fun<KeyType, ValueType> custom_equal(
 
 Whether two dictionaries have the same keys with equal values, in whatever
 order they were inserted.
+
+```rlc
+fun<KeyType, ValueType> compute_hash(Dict<KeyType, ValueType> dict) -> Int
+```
+
+Considers the keys and the values, and not their order.
+
+```rlc
+fun<KeyType, ValueType> append_to_string(Dict<KeyType, ValueType> dict, String output)
+```
+
+Appends the keys and the values, as `{1: 10, 2: 20}`, in no particular order.
+
+```rlc
+fun<KeyType, ValueType> parse_string(
+    Dict<KeyType, ValueType> result,
+    String buffer,
+    Int index
+) -> Bool
+```
+
+Reads the keys and the values, as `{1: 10, 2: 20}`, in place of those that
+the dictionary has.
+
+```rlc
+fun<KeyType, ValueType> append_to_vector(
+    Dict<KeyType, ValueType> dict,
+    Vector<Byte> output
+)
+```
+
+Appends the number of keys, as an Int, and then each key and its value.
+
+```rlc
+fun<KeyType, ValueType> parse_from_vector(
+    Dict<KeyType, ValueType> result,
+    Vector<Byte> input,
+    Int index
+) -> Bool
+```
+
+Reads the keys and the values, in place of those that the dictionary has.

@@ -169,7 +169,7 @@ trait<T> StringSerializable:
 A type that chooses how it is written as text. The others are written
 through their fields, as `{x: 1, y: 2}`.
 
-**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, `Float`, [`Hidden`](hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`String`](#string-1), `StringLiteral`, [`Vector`](collections/vector.md#vector), every [`Enum`](enum_utils.md#enum).
+**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, [`Dict`](collections/dictionary.md#dict), `Float`, [`Hidden`](hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`String`](#string-1), `StringLiteral`, [`Vector`](collections/vector.md#vector), every [`Enum`](enum_utils.md#enum).
 
 ## CustomGetTypeName
 
@@ -206,7 +206,7 @@ A type that chooses how it is read from text. One that implements
 `parse_string` reads from the character at `index` on and moves `index`
 after what it read. It returns false if that is not a value of the type.
 
-**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, `Float`, [`Hidden`](hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`String`](#string-1), [`Vector`](collections/vector.md#vector), every [`Enum`](enum_utils.md#enum).
+**Satisfied by:** [`BInt`](bounded_arg.md#bint), `Bool`, [`BoundedVector`](collections/vector.md#boundedvector), `Byte`, [`Dict`](collections/dictionary.md#dict), `Float`, [`Hidden`](hidden.md#hidden-1), `Int`, [`LinearlyDistributedInt`](bounded_arg.md#linearlydistributedint), [`String`](#string-1), [`Vector`](collections/vector.md#vector), every [`Enum`](enum_utils.md#enum).
 
 ## Functions
 

@@ -14,10 +14,12 @@
 
 # Values found by their key.
 
+import serialization.to_byte_vector
 import serialization.to_hash
 import serialization.print
 import algorithms.equal
 import collections.vector
+import string
 
 # An entry of the table of a `Dict`, which is only for the dictionary itself.
 cls<KeyType, ValueType> Entry:
@@ -30,326 +32,214 @@ cls<KeyType, ValueType> Entry:
 # Keys are compared with `equal` and hashed with `compute_hash_of`, which work
 # on any type. A key that implements `CustomEqual` must implement `Hashable`
 # too, so that equal keys have the same hash.
+#
+# A change to the dictionary can move the values, and invalidates the
+# references to them.
 cls<KeyType, ValueType> Dict:
-    # every entry of _entries is constructed, including those that are not
-    # occupied, so all of them can be assigned and destroyed
+    # Each entry is at the position that its hash asks for, or after it if that
+    # is taken. When two want the same one, it goes to the
+    # one that is farther from its own.
+    # Every entry of _entries is constructed, including those that are not
+    # occupied, so all of them can be assigned and destroyed.
     OwningPtr<Entry<KeyType, ValueType>> _entries
     Int _size
+    # a power of two, so that & with it minus one is the remainder
     Int _capacity
-    Float _max_load_factor
-    
+
     # A dictionary starts empty.
     fun init():
-        self._capacity = 4
+        self._allocate(4)
+
+    # Replaces the table with an empty one. The caller releases the old one.
+    fun _allocate(Int capacity):
         self._size = 0
-        self._max_load_factor = 0.75
-        self._entries = __builtin_malloc_do_not_use<Entry<KeyType, ValueType>>(self._capacity)
-        let counter = 0
-        while counter < self._capacity:
-            __builtin_construct_do_not_use(self._entries[counter])
-            self._entries[counter].occupied = false
-            counter = counter + 1
-    
+        self._capacity = capacity
+        self._entries = __builtin_malloc_do_not_use<Entry<KeyType, ValueType>>(capacity)
+        let index = 0
+        while index < capacity:
+            __builtin_construct_do_not_use(self._entries[index])
+            self._entries[index].occupied = false
+            index = index + 1
+
+    fun _release(OwningPtr<Entry<KeyType, ValueType>> entries, Int capacity):
+        if capacity == 0:
+            return
+        let index = 0
+        while index < capacity:
+            __builtin_destroy_do_not_use(entries[index])
+            index = index + 1
+        __builtin_free_do_not_use(entries)
+
+    # Destroys the entries and releases their memory.
+    fun drop():
+        self._release(self._entries, self._capacity)
+        self._size = 0
+        self._capacity = 0
+
     # Copies the entries of `other`.
     fun assign(Dict<KeyType, ValueType> other):
         # the copy is made before the old entries are released, since other
         # can be this dictionary
-        let capacity = other._capacity
-        let entries = __builtin_malloc_do_not_use<Entry<KeyType, ValueType>>(capacity)
-        let counter = 0
-        while counter < capacity:
-            __builtin_construct_do_not_use(entries[counter])
-            entries[counter] = other._entries[counter]
-            counter = counter + 1
+        let old_entries = self._entries
+        let old_capacity = self._capacity
+        let source = other._entries
         let size = other._size
-        let max_load_factor = other._max_load_factor
-        self.drop()
-        self._entries = entries
-        self._capacity = capacity
+        self._allocate(other._capacity)
+        let index = 0
+        while index < self._capacity:
+            if source[index].occupied:
+                self._entries[index] = source[index]
+            index = index + 1
         self._size = size
-        self._max_load_factor = max_load_factor
+        self._release(old_entries, old_capacity)
+
+    # How far the entry at `index` is from the position that its hash asks for.
+    fun _distance(Int index) -> Int:
+        return (index - self._entries[index].hash) & (self._capacity - 1)
+
+    # Returns the position of `key`, or -1 if it is not in the dictionary.
+    fun _find(KeyType key, Int hash) -> Int:
+        if self._size == 0:
+            return -1
+        let index = hash & (self._capacity - 1)
+        let distance = 0
+        while distance < self._capacity:
+            ref entry = self._entries[index]
+            if !entry.occupied:
+                return -1
+            if entry.hash == hash and equal(entry.key, key):
+                return index
+            # key would have taken the place of an entry that is closer to its
+            # own
+            if self._distance(index) < distance:
+                return -1
+            distance = distance + 1
+            index = (index + 1) & (self._capacity - 1)
+        return -1
+
+    # Adds a key that is not in the dictionary, which must have room for it.
+    fun _place(Int hash, KeyType key, ValueType value):
+        self._size = self._size + 1
+        let index = hash & (self._capacity - 1)
+        let distance = 0
+        while self._entries[index].occupied and self._distance(index) >= distance:
+            distance = distance + 1
+            index = (index + 1) & (self._capacity - 1)
+
+        if !self._entries[index].occupied:
+            ref entry = self._entries[index]
+            entry.occupied = true
+            entry.hash = hash
+            entry.key = key
+            entry.value = value
+            return
+
+        # the entries that are here move forward. key and value are copied
+        # first because they can be parts of one of them
+        let moving : Entry<KeyType, ValueType>
+        moving.occupied = true
+        moving.hash = hash
+        moving.key = key
+        moving.value = value
+        while self._entries[index].occupied:
+            let here = self._distance(index)
+            if here < distance:
+                let displaced = self._entries[index]
+                self._entries[index] = moving
+                moving = displaced
+                distance = here
+            distance = distance + 1
+            index = (index + 1) & (self._capacity - 1)
+        self._entries[index] = moving
 
     # Gives `value` to `key`, in place of the value that it had. Always
     # returns true.
     fun insert(KeyType key, ValueType value) -> Bool:
-        let load_factor : Float
-        load_factor = float(self._size + 1) / float(self._capacity)
-        if load_factor > self._max_load_factor:
-            self._grow()
-        self._insert(self._entries, key, value)
+        let hash = compute_hash_of(key)
+        let found = self._find(key, hash)
+        if found != -1:
+            self._entries[found].value = value
+            return true
+
+        # a quarter of the table is always free
+        if (self._size + 1) * 4 <= self._capacity * 3:
+            self._place(hash, key, value)
+            return true
+
+        # key and value can be in the old table, which is released at the end
+        let old_entries = self._entries
+        let old_capacity = self._capacity
+        self._allocate(old_capacity * 2)
+        let index = 0
+        while index < old_capacity:
+            ref entry = old_entries[index]
+            if entry.occupied:
+                self._place(entry.hash, entry.key, entry.value)
+            index = index + 1
+        self._place(hash, key, value)
+        self._release(old_entries, old_capacity)
         return true
-    
-    fun _insert(OwningPtr<Entry<KeyType, ValueType>> entries, KeyType key, ValueType value):
-        let hash = compute_hash_of(key)
-        let index = hash % self._capacity
-        let distance = 0
-        let probe_count = 0  # Add safety counter
-        
-        # Create local copies of key and value to avoid modifying the input parameters
-        let current_key = key
-        let current_value = value
-        let current_hash = hash
 
-        while true:
-            # Add safety check to prevent infinite loops
-            if probe_count >= self._capacity:
-                assert(false, "Maximum probe count exceeded - likely an implementation bug")
-                return
-            probe_count = probe_count + 1
-            
-            
-            if !entries[index].occupied:
-                let entry = entries[index]
-                entry.occupied = true
-                entry.hash = current_hash
-                entry.key = current_key
-                entry.value = current_value
-                entries[index] = entry  # Update the actual entry in entries
-                self._size = self._size + 1
-                return
-            else if entries[index].hash == current_hash and equal(entries[index].key, current_key):
-                ref entry = entries[index]
-                entry.value = current_value
-                entries[index] = entry  # Update the actual entry in entries
-                return
-            else:
-                ref entry = entries[index]
-                let existing_entry_distance = (index + self._capacity - (entry.hash % self._capacity)) % self._capacity
-                if existing_entry_distance < distance:
-                    let temp_entry = entry
-                    entry.hash = current_hash
-                    entry.key = current_key
-                    entry.value = current_value
-                    entries[index] = entry  # Update the swapped entry
-                    current_hash = temp_entry.hash
-                    current_key = temp_entry.key
-                    current_value = temp_entry.value
-                    distance = existing_entry_distance
-                distance = distance + 1
-                index = (index + 1) % self._capacity
-    
-    # Returns a copy of the value of `key`, which must be in the dictionary:
-    # see `contains`.
-    fun get(KeyType key) -> ValueType:
-        # Quick return for empty dictionary
-        if self._size == 0:
-            assert(false, "key not found in empty dictionary")
-        
-        let hash = compute_hash_of(key)
-        let index = hash % self._capacity
-        let distance = 0
-        let probe_count = 0  # Add safety counter
-
-        while true:
-            # Add safety check to prevent infinite loops
-            if probe_count >= self._capacity:
-                assert(false, "GET: Maximum probe count exceeded - likely an implementation bug")
-            probe_count = probe_count + 1
-            
-            ref entry = self._entries[index]
-            
-            if !entry.occupied:
-                assert(false, "key not found")
-            else if entry.hash == hash and equal(entry.key, key):
-                return entry.value
-            else:
-                let existing_entry_distance = (index + self._capacity - (entry.hash % self._capacity)) % self._capacity
-                if existing_entry_distance < distance:
-                    assert(false, "key not found")
-                distance = distance + 1
-                index = (index + 1) % self._capacity
+    # Returns a reference to the value of `key`, which must be in the
+    # dictionary: see `contains`.
+    fun get(KeyType key) -> ref ValueType:
+        let index = self._find(key, compute_hash_of(key))
+        assert(index != -1, "key not found")
         return self._entries[index].value
-    
+
     # Whether `key` has a value.
     fun contains(KeyType key) -> Bool:
-        # Quick return for empty dictionary
-        if self._size == 0:
-            return false
-        
-        let hash = compute_hash_of(key)
-        let index = hash % self._capacity
-        let distance = 0
-        let probe_count = 0  # Add safety counter
-        let to_return : Bool
-        to_return = false
+        return self._find(key, compute_hash_of(key)) != -1
 
-        while true:
-            # Add safety check to prevent infinite loops
-            if probe_count >= self._capacity:
-                assert(false, "CONTAINS: Maximum probe count exceeded - likely an implementation bug")
-            probe_count = probe_count + 1
-            
-            ref entry = self._entries[index]
-            
-            if !entry.occupied:
-                break
-            else if entry.hash == hash and equal(entry.key, key):
-                to_return = true
-                break
-            else:
-                let existing_entry_distance = (index + self._capacity - (entry.hash % self._capacity)) % self._capacity
-                if existing_entry_distance < distance:
-                    break
-                distance = distance + 1
-                index = (index + 1) % self._capacity
-        return to_return
-    
     # Removes `key` and its value. Returns whether it was there.
     fun remove(KeyType key) -> Bool:
-        let hash = compute_hash_of(key)
-        let index = hash % self._capacity
-        let distance = 0
-        let probe_count = 0  # Add safety counter
+        let index = self._find(key, compute_hash_of(key))
+        if index == -1:
+            return false
+        self._size = self._size - 1
+        # the entries that follow and are not at their own position move back
+        let next = (index + 1) & (self._capacity - 1)
+        while self._entries[next].occupied and self._distance(next) != 0:
+            self._entries[index] = self._entries[next]
+            index = next
+            next = (next + 1) & (self._capacity - 1)
+        __builtin_destroy_do_not_use(self._entries[index])
+        __builtin_construct_do_not_use(self._entries[index])
+        self._entries[index].occupied = false
+        return true
 
-        while true:
-            # Add safety check to prevent infinite loops
-            if probe_count >= self._capacity:
-                assert(false, "REMOVE: Maximum probe count exceeded - likely an implementation bug")
-                return false
-            probe_count = probe_count + 1
-            
-            ref entry = self._entries[index]
-            
-            if !entry.occupied:
-                break
-            else if entry.hash == hash and equal(entry.key, key):
-                self._size = self._size - 1
-                
-                # Perform backward-shift operation
-                let next_index = (index + 1) % self._capacity
-                let current_index = index
-                
-                # Shift elements until we find an empty slot or an element with probe distance 0
-                while true:
-                    let next_entry = self._entries[next_index]
-                    if !next_entry.occupied:
-                        self._entries[current_index].occupied = false
-                        break
-                    
-                    # Calculate probe distance of the next element
-                    let next_probe_distance = (next_index + self._capacity - (next_entry.hash % self._capacity)) % self._capacity
-                    
-                    # If probe distance is 0, it's already at its ideal position
-                    if next_probe_distance == 0:
-                        self._entries[current_index].occupied = false
-                        break
-                    
-                    # Move the element back
-                    self._entries[current_index] = next_entry
-                    
-                    # Move to next positions
-                    current_index = next_index
-                    next_index = (next_index + 1) % self._capacity
-                
-                return true
-            else:
-                let existing_entry_distance = (index + self._capacity - (entry.hash % self._capacity)) % self._capacity
-                if existing_entry_distance < distance:
-                    break
-                distance = distance + 1
-                index = (index + 1) % self._capacity
-        return false
-    
     # Returns the keys, in no particular order.
     fun keys() -> Vector<KeyType>:
         let to_return : Vector<KeyType>
-        let counter = 0
         let index = 0
-        while counter < self._size:
+        while index < self._capacity:
             if self._entries[index].occupied:
                 to_return.append(self._entries[index].key)
-                counter = counter + 1
             index = index + 1
         return to_return
 
     # Returns the values, in the order that `keys` returns their keys.
     fun values() -> Vector<ValueType>:
         let to_return : Vector<ValueType>
-        let counter = 0
         let index = 0
-        while counter < self._size:
+        while index < self._capacity:
             if self._entries[index].occupied:
                 to_return.append(self._entries[index].value)
-                counter = counter + 1
             index = index + 1
         return to_return
 
     # Whether there are no keys.
     fun empty() -> Bool:
         return self._size == 0
-    
+
     # The number of keys.
     fun size() -> Int:
         return self._size
 
     # Removes all the keys.
     fun clear():
-        let counter = 0
-        while counter < self._capacity:
-            __builtin_destroy_do_not_use(self._entries[counter])
-            counter = counter + 1
-        __builtin_free_do_not_use(self._entries)
-
-        self._capacity = 4
-        self._size = 0
-        self._entries = __builtin_malloc_do_not_use<Entry<KeyType, ValueType>>(self._capacity)
-        counter = 0
-        while counter < self._capacity:
-            __builtin_construct_do_not_use(self._entries[counter])
-            self._entries[counter].occupied = false
-            counter = counter + 1
-
-    fun _grow():
-        let old_capacity = self._capacity
-        let old_entries = self._entries
-        let old_size = self._size
-        
-        # Create new, larger entries array
-        self._capacity = self._next_power_of_2(self._capacity + 1)  # Ensures growth by at least 1
-        self._entries = __builtin_malloc_do_not_use<Entry<KeyType, ValueType>>(self._capacity)
-        self._size = 0
-        
-        # Initialize new entries
-        let counter = 0
-        while counter < self._capacity:
-            __builtin_construct_do_not_use(self._entries[counter])
-            self._entries[counter].occupied = false
-            counter = counter + 1
-
-        # Copy old entries to new array, but only scan up to old_capacity
-        counter = 0
-        while counter < old_capacity:
-            if old_entries[counter].occupied:
-                # Insert directly without triggering another growth
-                self._insert(self._entries, old_entries[counter].key, old_entries[counter].value)
-            counter = counter + 1
-        
-        # Clean up old entries
-        counter = 0
-        while counter < old_capacity:
-            __builtin_destroy_do_not_use(old_entries[counter])
-            counter = counter + 1
-        
-        __builtin_free_do_not_use(old_entries)
-        return
-
-    # Destroys the entries and releases their memory.
-    fun drop():
-        let counter = 0
-        while counter < self._capacity:
-            __builtin_destroy_do_not_use(self._entries[counter])
-            counter = counter + 1
-        if self._capacity != 0:
-            __builtin_free_do_not_use(self._entries)
-        self._size = 0
-        self._capacity = 0
-
-    # Private utility to find next power of 2
-    fun _next_power_of_2(Int value) -> Int:
-        let result = 1
-        while result < value:
-            result = result * 2
-        return result
+        self.drop()
+        self._allocate(4)
 
 # Whether two dictionaries have the same keys with equal values, in whatever
 # order they were inserted.
@@ -360,9 +250,96 @@ fun<KeyType, ValueType> custom_equal(Dict<KeyType, ValueType> lhs, Dict<KeyType,
     while index < lhs._capacity:
         ref entry = lhs._entries[index]
         if entry.occupied:
-            if !rhs.contains(entry.key):
+            let found = rhs._find(entry.key, entry.hash)
+            if found == -1:
                 return false
-            if !equal(entry.value, rhs.get(entry.key)):
+            if !equal(entry.value, rhs._entries[found].value):
                 return false
         index = index + 1
+    return true
+
+# Considers the keys and the values, and not their order.
+fun<KeyType, ValueType> compute_hash(Dict<KeyType, ValueType> dict) -> Int:
+    let hash = dict.size()
+    let index = 0
+    while index < dict._capacity:
+        ref entry = dict._entries[index]
+        if entry.occupied:
+            hash = hash + compute_hash_of(entry.hash * 31 + compute_hash_of(entry.value))
+        index = index + 1
+    return hash & 9223372036854775807
+
+# Appends the keys and the values, as `{1: 10, 2: 20}`, in no particular order.
+fun<KeyType, ValueType> append_to_string(Dict<KeyType, ValueType> dict, String output):
+    output.append('{')
+    let written = 0
+    let index = 0
+    while index < dict._capacity:
+        ref entry = dict._entries[index]
+        if entry.occupied:
+            if written != 0:
+                output.append(", ")
+            to_string(entry.key, output)
+            output.append(": ")
+            to_string(entry.value, output)
+            written = written + 1
+        index = index + 1
+    output.append('}')
+
+# Moves `index` after `expected` and the spaces before it, if it comes next.
+fun _skip(String buffer, Int index, Byte expected) -> Bool:
+    while index < buffer.size() and is_space(buffer.get(index)):
+        index = index + 1
+    if index >= buffer.size() or buffer.get(index) != expected:
+        return false
+    index = index + 1
+    return true
+
+# Reads the keys and the values, as `{1: 10, 2: 20}`, in place of those that
+# the dictionary has.
+fun<KeyType, ValueType> parse_string(Dict<KeyType, ValueType> result, String buffer, Int index) -> Bool:
+    result.clear()
+    if !_skip(buffer, index, '{'):
+        return false
+    if _skip(buffer, index, '}'):
+        return true
+    while true:
+        let key : KeyType
+        let value : ValueType
+        if !from_string(key, buffer, index) or !_skip(buffer, index, ':'):
+            return false
+        if !from_string(value, buffer, index):
+            return false
+        result.insert(key, value)
+        if !_skip(buffer, index, ','):
+            return _skip(buffer, index, '}')
+    return false
+
+# Appends the number of keys, as an Int, and then each key and its value.
+fun<KeyType, ValueType> append_to_vector(Dict<KeyType, ValueType> dict, Vector<Byte> output):
+    append_to_vector(dict.size(), output)
+    let index = 0
+    while index < dict._capacity:
+        ref entry = dict._entries[index]
+        if entry.occupied:
+            append_to_byte_vector(entry.key, output)
+            append_to_byte_vector(entry.value, output)
+        index = index + 1
+
+# Reads the keys and the values, in place of those that the dictionary has.
+fun<KeyType, ValueType> parse_from_vector(Dict<KeyType, ValueType> result, Vector<Byte> input, Int index) -> Bool:
+    result.clear()
+    let size : Int
+    if !parse_from_vector(size, input, index):
+        return false
+    let count = 0
+    while count < size:
+        let key : KeyType
+        let value : ValueType
+        if !from_byte_vector(key, input, index):
+            return false
+        if !from_byte_vector(value, input, index):
+            return false
+        result.insert(key, value)
+        count = count + 1
     return true

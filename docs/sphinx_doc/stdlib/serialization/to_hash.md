@@ -20,7 +20,7 @@ trait<T> Hashable:
 A type that chooses its hash. Values that are the same key must have the
 same one. The hash of the others is that of their fields.
 
-**Satisfied by:** `Bool`, `Byte`, `Float`, `Int`, [`String`](../string.md#string-1), [`Vector`](../collections/vector.md#vector).
+**Satisfied by:** `Bool`, `Byte`, [`Dict`](../collections/dictionary.md#dict), `Float`, `Int`, [`String`](../string.md#string-1), [`Vector`](../collections/vector.md#vector).
 
 ## Functions
 
