@@ -153,19 +153,33 @@ add_custom_target(pip_package
 ###       STDLIBDOC        ###
 ##############################
 file(GLOB_RECURSE STDLIBFILES "${CMAKE_SOURCE_DIR}/stdlib/*.rl")
+set(STDLIB_DOC_DIR "${CMAKE_SOURCE_DIR}/docs/sphinx_doc/stdlib")
 foreach(RLFILE ${STDLIBFILES})
     file(RELATIVE_PATH REL_PATH "${CMAKE_SOURCE_DIR}" "${RLFILE}")
+    string(REGEX REPLACE "^stdlib/(.*)[.]rl$" "\\1" MODULE_NAME "${REL_PATH}")
+    string(REPLACE "/" "." MODULE_NAME "${MODULE_NAME}")
     string(REPLACE ".rl" ".md" MD_FILE "${REL_PATH}")
     set(MD_FILE_PATH "${CMAKE_BINARY_DIR}/${MD_FILE}")
 
     add_custom_command(
         OUTPUT ${MD_FILE_PATH}
-        COMMAND rlc-doc ${RLFILE} -o ${MD_FILE_PATH}  --create-dirs=true
+        COMMAND rlc-doc ${RLFILE} -o ${MD_FILE_PATH} --create-dirs=true
+            --module-name=${MODULE_NAME}
+            --source-url=https://github.com/rl-language/rlc/blob/master/${REL_PATH}
         DEPENDS rlc-doc ${RLFILE})
     list(APPEND MD_FILES "${MD_FILE_PATH}")
 endforeach()
 
 add_custom_target(stdlibdoc ALL DEPENDS ${MD_FILES})
+
+# The pages of the site are copies of the generated ones. The test fails when
+# they are not, and update_stdlibdoc copies them again.
+set(STDLIB_DOC_SCRIPT ${CMAKE_COMMAND} -DGENERATED=${CMAKE_BINARY_DIR}/stdlib -DSTDLIB=${CMAKE_SOURCE_DIR}/stdlib -DPAGES=${STDLIB_DOC_DIR})
+add_custom_target(update_stdlibdoc
+    COMMAND ${STDLIB_DOC_SCRIPT} -DUPDATE=ON -P ${CMAKE_SOURCE_DIR}/docs/stdlib_pages.cmake
+    DEPENDS stdlibdoc VERBATIM)
+add_test(NAME stdlibdoc_is_up_to_date
+    COMMAND ${STDLIB_DOC_SCRIPT} -P ${CMAKE_SOURCE_DIR}/docs/stdlib_pages.cmake)
 
 
 ##############################

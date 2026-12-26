@@ -1,107 +1,154 @@
-# javascript_classes.rl
+# ui.javascript_classes
 
-## Class JavaScript
+The classes of ui/widget_classes.rl as JavaScript, for the canvas base
+classes of stdlib/ui/canvas/base.mjs. The game is read through the wrapper
+rlc --javascript writes.
 
-### Fields
-- `Bool unused`
-
-## Free Functions
-
-- **Function**: `javascript_classes<T>(T game) -> String`
-- **Function**: `js_string(String text) -> String`
-
-```text
- ---- values
+```rlc
+import ui.javascript_classes
 ```
 
-- **Function**: `js_string(StringLiteral text) -> String`
-- **Function**: `js_color(Color color) -> String`
+It also imports `ui.widget_classes`.
 
-```text
- a color as CSS, or null for the theme
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/javascript_classes.rl)
+
+## JavaScript
+
+```rlc
+cls JavaScript
 ```
 
-- **Function**: `js_faces(Vector<Face> faces) -> String`
-- **Function**: `js_strings(Vector<String> texts) -> String`
-- **Function**: `js_numbers(Vector<Int> numbers) -> String`
-- **Function**: `js_child(Child child) -> String`
-- **Function**: `root_value(JavaScript language) -> String`
+## Functions
 
-```text
- ---- reading the game
+```rlc
+fun<T> javascript_classes(T game) -> String
 ```
 
-- **Function**: `index_value(JavaScript language, Int position) -> String`
-- **Function**: `array_element(JavaScript language, String array, String index) -> String`
-- **Function**: `vector_element(JavaScript language, String vector, String index) -> String`
-- **Function**: `read_number(JavaScript language, String value) -> String`
-- **Function**: `class_text(JavaScript language, String name, String base, String doc, String body) -> String`
+## Values
 
-```text
- ---- the module
+```rlc
+fun js_string(String text) -> String
+fun js_string(StringLiteral text) -> String
 ```
 
-- **Function**: `class_separator(JavaScript language) -> String`
-- **Function**: `module_text(JavaScript language, String declared, Child root) -> String`
-- **Function**: `label_body(JavaScript language, StringLiteral prefix, StringLiteral method, StringLiteral suffix) -> String`
-
-```text
- ---- leaves
+```rlc
+fun js_color(Color color) -> String
 ```
 
-- **Function**: `cell_body(JavaScript language, Vector<Face> faces, Int first) -> String`
-- **Function**: `button_body(JavaScript language, String title) -> String`
-- **Function**: `ring_body(JavaScript language, Circle circle) -> String`
-- **Function**: `picture_body(JavaScript language, StringLiteral file, Int width, Int height, Vector<String> names) -> String`
-- **Function**: `enum_body(JavaScript language, Vector<String> names) -> String`
-- **Function**: `container_body(JavaScript language, Vector<Child> children) -> String`
+a color as CSS, or null for the theme
 
-```text
- ---- containers
+```rlc
+fun js_faces(Vector<Face> faces) -> String
+fun js_strings(Vector<String> texts) -> String
+fun js_numbers(Vector<Int> numbers) -> String
+fun js_child(Child child) -> String
 ```
 
-- **Function**: `titled_body(JavaScript language, String title, Child child) -> String`
-- **Function**: `js_size(StringLiteral name, Size given, String text)`
-- **Function**: `js_style(Sizes sizes) -> String`
-- **Function**: `styled_body(JavaScript language, Sizes sizes, Vector<Child> children) -> String`
-- **Function**: `grid_body(JavaScript language, Int columns, Int count, Child item) -> String`
-- **Function**: `list_body(JavaScript language, Child item) -> String`
-- **Function**: `scatter_body(JavaScript language, String x, String y, Child item) -> String`
-- **Function**: `asking_body(JavaScript language, StringLiteral function, Bool whole_game, Vector<Child> children) -> String`
-- **Function**: `placed_body(JavaScript language, StringLiteral x, StringLiteral y, Child item) -> String`
-- **Function**: `choice_value(JavaScript language, Int position) -> String`
+## Reading the game
 
-```text
- ---- the targets and the buttons of an action
+```rlc
+fun root_value(JavaScript language) -> String
+fun index_value(JavaScript language, Int position) -> String
+fun array_element(JavaScript language, String array, String index) -> String
+fun vector_element(JavaScript language, String vector, String index) -> String
+fun read_number(JavaScript language, String value) -> String
 ```
 
-- **Function**: `js_ranges(Vector<Int> lows, Vector<Int> highs) -> String`
+## The module
 
-```text
- the [low, high] pairs of the values, with high excluded
+```rlc
+gen class_text(JavaScript language, String name, String base, String doc, String body)
+fun class_separator(JavaScript language) -> String
+gen module_text(JavaScript language, String declared, Child root, String theme)
 ```
 
-- **Function**: `spots_body(JavaScript language, Vector<Int> lows, Vector<Int> highs, Child item) -> String`
-- **Function**: `spot_body(JavaScript language, String x, String y, Child content) -> String`
-- **Function**: `face_body(JavaScript language, Child content, StringLiteral action, String field, ArgumentBounds bounds, Int value) -> String`
-- **Function**: `js_arguments(Vector<String> arguments, Vector<Bool> optional) -> String`
+## Leaves
 
-```text
- ---- clicks
- the arguments of a call, where those that read a selection are in the
- variables arg0, arg1 and so on
+```rlc
+gen label_body(JavaScript language, String source, StringLiteral prefix, StringLiteral method, StringLiteral suffix)
+gen cell_body(JavaScript language, Vector<Face> faces, Int first)
+gen button_body(JavaScript language, String title)
+gen ring_body(JavaScript language, Circle circle)
+gen filled_body(JavaScript language, Rectangle rectangle)
+gen picture_body(JavaScript language, StringLiteral file, Int width, Int height, Vector<String> names)
+gen enum_body(JavaScript language, Vector<String> names)
 ```
 
-- **Function**: `click_body(JavaScript language, ResolvedClick click, Vector<String> arguments, Vector<Bool> optional) -> String`
+## Containers
 
-```text
- A Select click selects its argument. A click on a function of the game
- calls it, after its precondition. A click on an action builds the
- action, which the runtime applies when it is legal. Each is not legal
- while an argument that reads a selection has nothing selected.
+```rlc
+gen container_body(JavaScript language, Vector<Child> children)
+gen tooltip_body(JavaScript language, String name, Vector<Child> children)
+gen titled_body(JavaScript language, String title, Child child)
+fun js_style_entry(StringLiteral name, String value, String text)
+fun js_size(StringLiteral name, Size given, String text)
+fun js_style(Sizes sizes) -> String
+fun js_theme(Colors colors) -> String
+fun js_theme_color(StringLiteral name, Color color, String text)
+gen theme_text_body(JavaScript language, String colors)
+fun theme_body(JavaScript language, Colors colors) -> String
+gen paragraph_body(JavaScript language, Int width)
+gen boxed_body(JavaScript language, Area area, Vector<Child> children)
+gen result_body(JavaScript language, String name, Vector<String> arguments, Vector<Child> children)
+gen styled_body(JavaScript language, Sizes sizes, Vector<Child> children)
+gen grid_body(JavaScript language, Int columns, Int count, Child item)
+gen list_body(JavaScript language, Child item)
+gen scatter_body(JavaScript language, String x, String y, Child item)
+gen wrap_body(JavaScript language, Int width, Vector<Child> children)
+gen asking_body(JavaScript language, StringLiteral function, Bool whole_game, Bool viewer, Vector<Child> children)
+gen disc_body(JavaScript language, Circle circle, StringLiteral function, Bool whole_game, Bool viewer, Vector<Child> children)
+gen polygon_body(JavaScript language, Stroke stroke, StringLiteral function, Bool whole_game, Bool viewer, Vector<Child> children)
+gen placed_body(JavaScript language, Bool stack, String position, Child item)
 ```
 
-- **Function**: `selection_method(JavaScript language, String name, String value) -> String`
-- **Function**: `selection_value(JavaScript language, String name) -> String`
-- **Function**: `function_call(JavaScript language, String name, Vector<String> arguments) -> String`
-- **Function**: `clicks_body(JavaScript language, Vector<Int> buttons, Vector<String> clicks) -> String`
+## The targets and the buttons of an action
+
+```rlc
+fun choice_value(JavaScript language, Int position) -> String
+```
+
+```rlc
+fun js_ranges(Vector<Int> lows, Vector<Int> highs) -> String
+```
+
+the \[low, high\] pairs of the values, with high excluded
+
+```rlc
+gen spots_body(JavaScript language, String action, Vector<Int> lows, Vector<Int> highs, Child item)
+gen spot_body(JavaScript language, String position, Child content)
+gen face_body(JavaScript language, Child content, StringLiteral action, String field, ArgumentBounds bounds, Int value)
+```
+
+## Clicks
+
+```rlc
+gen click_body(JavaScript language, ResolvedClick click, Vector<String> arguments, Vector<Bool> optional)
+```
+
+A Select click selects its argument. A click on a function of the game
+has the action that it returns, and one on an action builds it. The runtime
+applies the action when it is legal. Each is not legal while an argument
+that reads a selection has nothing selected.
+
+```rlc
+gen selection_method(JavaScript language, String name, String value)
+fun selection_value(JavaScript language, String name) -> String
+fun function_call(JavaScript language, String name, Vector<String> arguments) -> String
+fun pixel_call(JavaScript language, String name, Vector<String> arguments) -> String
+fun pair(JavaScript language, String x, String y) -> String
+fun viewer_value(JavaScript language) -> String
+gen clicks_body(JavaScript language, Vector<Int> buttons, Vector<String> clicks)
+fun js_clicks(Int count) -> String
+gen first_legal_body(JavaScript language, Vector<Int> buttons, Vector<String> clicks)
+```
+
+## Animations
+
+```rlc
+gen animation_body(JavaScript language, String action, StringLiteral function, Bool many, Child item)
+gen timed_body(JavaScript language, Int milliseconds, Vector<Child> children)
+gen travels_body(JavaScript language, StringLiteral start, StringLiteral end, Vector<Child> children)
+gen rises_body(JavaScript language, StringLiteral at, Int pixels, Vector<Child> children)
+gen follows_body(JavaScript language, StringLiteral function, Vector<Child> children)
+gen expands_body(JavaScript language, StringLiteral at, Circle circle)
+```

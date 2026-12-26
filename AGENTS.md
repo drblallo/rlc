@@ -280,3 +280,24 @@ the static libraries of LLVM with it when `LLVM_LINK_LLVM_DYLIB` is set. On
 macOS a library must link everything it uses directly, because shared LLVM
 libraries do not bring along their own dependencies. Call lit by its full
 path: LLVM has one too, which uses another python.
+
+## Standard library review and its pages
+
+`rlc-doc` writes the pages in `docs/sphinx_doc/stdlib` from the comments of
+the modules, showing declarations as they are written in the source. Edit the
+comments, then build `update_stdlibdoc`. The ctest `stdlibdoc_is_up_to_date`
+fails when a page is stale. `rlc-doc --undocumented` lists what has no
+comment, and `docs/sphinx_doc/building.md` has the conventions.
+
+Every type must fill the room that `size_as_observation_tensor` declares,
+with `write_zeros_in_observation_tensor` for what is missing or hidden.
+Otherwise the fields that follow move, and what another player sees stays in
+the buffer that `ml/ppo/env.py` reuses. This was not so before for
+`BoundedVector`, `HiddenInformation` and `Byte`, so the networks trained
+until then on games that use them have to be trained again.
+
+The modules were reviewed one by one. `collections.graph` is known to be
+broken (`get_size_outgoing` returns the id of the node, `remove_node` aborts)
+and only a test uses it: whether to remove it is still to be decided, as are
+merging `algorithms.equal` into `serialization.key_equal`, `collections.pair`
+into `collections.vector`, and moving `ui.inspect` next to the tests.

@@ -1,15 +1,27 @@
-# range.rl
+# range
 
-## Class Range
-
-```text
+```rlc
+import range
 ```
 
-### Methods
-- **Function**: `get(Int i) -> Int`
-- **Function**: `size() -> Int`
-- **Function**: `set_size(Int new_size)`
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/range.rl)
 
-## Free Functions
+## Range
 
-- **Function**: `range(Int size) -> Range`
+```rlc
+cls Range
+```
+
+### Methods of Range
+
+```rlc
+fun get(Int i) -> Int
+fun size() -> Int
+fun set_size(Int new_size)
+```
+
+## Functions
+
+```rlc
+fun range(Int size) -> Range
+```

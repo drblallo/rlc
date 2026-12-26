@@ -1,38 +1,47 @@
-# to_hash.rl
+# serialization.to_hash
 
-## Free Functions
-
-- **Function**: `compute_hash(Int value) -> Int`
-
-```text
- Specialized implementations for basic types
+```rlc
+import serialization.to_hash
 ```
 
-- **Function**: `compute_hash(Float value) -> Int`
-- **Function**: `compute_hash(Bool value) -> Int`
-- **Function**: `compute_hash(Byte value) -> Int`
-- **Function**: `compute_hash(String str) -> Int`
+It also imports `collections.vector`, `string`.
 
-```text
- Add String hashing - assuming a String type exists
- Using FNV-1a hash algorithm which is fast and has good distribution
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/serialization/to_hash.rl)
+
+## Hashable
+
+```rlc
+trait<T> Hashable:
+    fun compute_hash(T to_hash) -> Int
 ```
 
-- **Function**: `compute_hash<T>(Vector<T> vector) -> Int`
+## Functions
 
-```text
- Implementations for collections
+```rlc
+fun compute_hash(Int value) -> Int
+fun compute_hash(Float value) -> Int
+fun compute_hash(Bool value) -> Int
+fun compute_hash(Byte value) -> Int
 ```
 
-- **Function**: `compute_hash<T, N : Int>(T[N] array) -> Int`
-- **Function**: `compute_hash_of<T>(T value) -> Int`
+Specialized implementations for basic types
 
-```text
- The public interface
+```rlc
+fun compute_hash(String str) -> Int
 ```
 
-## Traits
+Add String hashing - assuming a String type exists
+Using FNV-1a hash algorithm which is fast and has good distribution
 
-## Trait Hashable
+```rlc
+fun<T> compute_hash(Vector<T> vector) -> Int
+fun<T, Int N> compute_hash(T[N] array) -> Int
+```
 
-- **Function**: `compute_hash(T to_hash) -> Int`
+Implementations for collections
+
+```rlc
+fun<T> compute_hash_of(T value) -> Int
+```
+
+The public interface

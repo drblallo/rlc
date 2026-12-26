@@ -1,25 +1,40 @@
-# python.rl
+# python
 
-## Class PyObject
+```rlc
+import python
+```
 
-### Methods
-- **Function**: `call<X : Int>(StringLiteral name, PyObject[X] args) -> Bool`
-- **Function**: `call(StringLiteral name, PyObject args) -> Bool`
-- **Function**: `call(StringLiteral name) -> Bool`
-- **Function**: `call<X : Int>(PyObject[X] args) -> Bool`
-- **Function**: `call(PyObject args) -> Bool`
-- **Function**: `drop()`
-- **Function**: `assign(PyObject o)`
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/python.rl)
 
-## Free Functions
+## PyObject
 
-- **Function**: `pyref_decrease(PyObject self)`
-- **Function**: `pyref_increase(PyObject self)`
-- **Function**: `to_pyobject(Int value) -> PyObject`
-- **Function**: `to_pyobject(Bool value) -> PyObject`
-- **Function**: `to_pyobject(Float value) -> PyObject`
-- **Function**: `pyinvoke(PyObject obj, StringLiteral name, PyObject args, Int size) -> Bool`
-- **Function**: `pyinvoke(PyObject obj, PyObject args, Int size) -> Bool`
-- **Function**: `to_pyobject(Int obj, StringLiteral str) -> PyObject`
-- **Function**: `pyprint(PyObject obj)`
-- **Function**: `to_pyobject<T>(T obj) -> PyObject`
+```rlc
+cls PyObject
+```
+
+### Methods of PyObject
+
+```rlc
+fun<Int X> call(StringLiteral name, PyObject[X] args) -> Bool
+fun call(StringLiteral name, PyObject args) -> Bool
+fun call(StringLiteral name) -> Bool
+fun<Int X> call(PyObject[X] args) -> Bool
+fun call(PyObject args) -> Bool
+fun drop()
+fun assign(PyObject o)
+```
+
+## Functions
+
+```rlc
+ext fun pyref_decrease(PyObject self)
+ext fun pyref_increase(PyObject self)
+ext fun to_pyobject(Int value) -> PyObject
+ext fun to_pyobject(Bool value) -> PyObject
+ext fun to_pyobject(Float value) -> PyObject
+ext fun pyinvoke(PyObject obj, StringLiteral name, PyObject args, Int size) -> Bool
+ext fun pyinvoke(PyObject obj, PyObject args, Int size) -> Bool
+ext fun to_pyobject(Int obj, StringLiteral str) -> PyObject
+ext fun pyprint(PyObject obj)
+fun<T> to_pyobject(T obj) -> PyObject
+```

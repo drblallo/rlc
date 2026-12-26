@@ -1,38 +1,67 @@
-# graph.rl
+# collections.graph
 
-## Class Edge
+```rlc
+import collections.graph
+```
 
-### Methods
-- **Function**: `get_target_id() -> Int`
-- **Function**: `get_source_id() -> Int`
-- **Function**: `get_label() -> ref EdgeLabel`
+It also imports `collections.vector`.
 
-## Class Node
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/collections/graph.rl)
 
-### Methods
-- **Function**: `add_edge(Node<NodeLabel, EdgeLabel> other)`
-- **Function**: `add_edge(Node<NodeLabel, EdgeLabel> other, EdgeLabel label)`
-- **Function**: `get_outgoing(Int index) -> ref Edge<EdgeLabel>`
-- **Function**: `get_size_outgoing() -> Int`
-- **Function**: `get_size_incomming() -> Int`
-- **Function**: `get_incomming(Int index) -> Int`
-- **Function**: `get_label() -> ref NodeLabel`
-- **Function**: `get_id() -> Int`
+## Edge
 
-## Class Graph
+```rlc
+cls<EdgeLabel> Edge
+```
 
-### Methods
-- **Function**: `add_node(Node<NodeLabel, EdgeLabel> n)`
-- **Function**: `add_node()`
-- **Function**: `remove_edge(Node<NodeLabel, EdgeLabel> node, Int edge_id)`
-- **Function**: `erase_outgoing_edges(Node<NodeLabel, EdgeLabel> n)`
-- **Function**: `erase_incomming_edges(Node<NodeLabel, EdgeLabel> n)`
-- **Function**: `remove_node(Node<NodeLabel, EdgeLabel> n)`
-- **Function**: `get_node(Int node_id) -> ref Node<NodeLabel, EdgeLabel>`
-- **Function**: `get_nodes_size() -> Int`
-- **Function**: `add_node(Int source, Int to)`
-- **Function**: `add_node(Node<NodeLabel, EdgeLabel> source, Node<NodeLabel, EdgeLabel> to)`
-- **Function**: `get_size_successors(Node<NodeLabel, EdgeLabel> n) -> Int`
-- **Function**: `get_successors(Node<NodeLabel, EdgeLabel> n, Int index_successor) -> Node<NodeLabel, EdgeLabel>`
-- **Function**: `get_size_predecessors(Node<NodeLabel, EdgeLabel> n) -> Int`
-- **Function**: `get_predecessor(Node<NodeLabel, EdgeLabel> n, Int index_successor) -> Node<NodeLabel, EdgeLabel>`
+### Methods of Edge
+
+```rlc
+fun get_target_id() -> Int
+fun get_source_id() -> Int
+fun get_label() -> ref EdgeLabel
+```
+
+## Node
+
+```rlc
+cls<NodeLabel, EdgeLabel> Node
+```
+
+### Methods of Node
+
+```rlc
+fun add_edge(Node<NodeLabel, EdgeLabel> other)
+fun add_edge(Node<NodeLabel, EdgeLabel> other, EdgeLabel label)
+fun get_outgoing(Int index) -> ref Edge<EdgeLabel> {index < self._outgoings.size(), 0 <= index}
+fun get_size_outgoing() -> Int
+fun get_size_incomming() -> Int
+fun get_incomming(Int index) -> Int
+fun get_label() -> ref NodeLabel
+fun get_id() -> Int
+```
+
+## Graph
+
+```rlc
+cls<NodeLabel, EdgeLabel> Graph
+```
+
+### Methods of Graph
+
+```rlc
+fun add_node(Node<NodeLabel, EdgeLabel> n)
+fun add_node()
+fun remove_edge(Node<NodeLabel, EdgeLabel> node, Int edge_id)
+fun erase_outgoing_edges(Node<NodeLabel, EdgeLabel> n)
+fun erase_incomming_edges(Node<NodeLabel, EdgeLabel> n)
+fun remove_node(Node<NodeLabel, EdgeLabel> n)
+fun get_node(Int node_id) -> ref Node<NodeLabel, EdgeLabel>
+fun get_nodes_size() -> Int
+fun add_node(Int source, Int to)
+fun add_node(Node<NodeLabel, EdgeLabel> source, Node<NodeLabel, EdgeLabel> to)
+fun get_size_successors(Node<NodeLabel, EdgeLabel> n) -> Int
+fun get_successors(Node<NodeLabel, EdgeLabel> n, Int index_successor) -> Node<NodeLabel, EdgeLabel>
+fun get_size_predecessors(Node<NodeLabel, EdgeLabel> n) -> Int
+fun get_predecessor(Node<NodeLabel, EdgeLabel> n, Int index_successor) -> Node<NodeLabel, EdgeLabel>
+```

@@ -27,7 +27,7 @@ class RLCLexer(RegexLexer):
             (r'[\@()\[\]{}.,;:\|]', Punctuation),
 
             # Top-level keywords
-            (r'\b(subaction|act|fun|gen|map|trait|cls|enum|import|actions|ref|frm|ctx)\b', Keyword.Namespace),
+            (r'\b(subaction|act|fun|ext|gen|map|trait|cls|enum|import|actions|ref|frm|ctx)\b', Keyword.Namespace),
 
             # Control flow
             (r'\b(const|in|if|else|while|is|of|return|let|for|req|using|break|continue)\b', Keyword.Reserved),
@@ -56,6 +56,9 @@ class RLCLexer(RegexLexer):
             # Anything else
             (r'\s+', Text),
             (r'\w+', Name),
+
+            # Preconditions and examples can have any other character
+            (r'.', Text),
         ],
     }
 

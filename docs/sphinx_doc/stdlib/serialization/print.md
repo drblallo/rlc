@@ -1,18 +1,29 @@
-# print.rl
+# serialization.print
 
-## Free Functions
-
-- **Function**: `print_string(String s)`
-- **Function**: `print_string_lit(StringLiteral s)`
-- **Function**: `print<T>(T to_print)`
-
-```text
- print a arbitrary object to stdout
+```rlc
+import serialization.print
 ```
 
-- **Function**: `print_indented<T>(T to_print)`
+It also imports `string`.
 
-```text
- print a arbitrary object to stdout on multiple
- lines and indented
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/serialization/print.rl)
+
+## Functions
+
+```rlc
+ext fun print_string(String s)
+ext fun print_string_lit(StringLiteral s)
 ```
+
+```rlc
+fun<T> print(T to_print)
+```
+
+print a arbitrary object to stdout
+
+```rlc
+fun<T> print_indented(T to_print)
+```
+
+print a arbitrary object to stdout on multiple
+lines and indented

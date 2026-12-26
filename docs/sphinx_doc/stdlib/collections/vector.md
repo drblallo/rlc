@@ -1,209 +1,233 @@
-# vector.rl
+# collections.vector
 
-## Class Vector
-
-`Vector<T>` stores elements contiguously. Operations that reallocate storage invalidate references to its elements. Retrieve an element again after changing the vector.
-
-### Methods
-- **Function**: `init()`
-- **Function**: `drop()`
-- **Function**: `assign(Vector<T> other)`
-- **Function**: `resize(Int new_size)`
-
-```text
- changes the size of the vector
- to be equal to `new_size`
- if the original size is larger
- than the new size, the extra
- elements are destroyed
-
- if the original size is smaller
- than the new size, extra elements
- are constructed
+```rlc
+import collections.vector
 ```
 
-- **Function**: `back() -> ref T`
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/collections/vector.rl)
 
-```text
- returns a reference to the
- last element of the vector
+## Vector
+
+```rlc
+cls<T> Vector
 ```
 
-- **Function**: `get(Int index) -> ref T`
+Stores elements contiguously, as the vector of C++. Operations that
+reallocate storage invalidate references to its elements. Retrieve an
+element again after changing the vector.
 
-```text
- returns a reference to the element
- with the provided index
+### Methods of Vector
+
+```rlc
+fun init()
+fun drop()
+fun assign(Vector<T> other)
 ```
 
-- **Function**: `set(Int index, T value)`
-
-```text
- assigns `value` to the element
- of the vector at the provided
- index
+```rlc
+fun resize(Int new_size)
 ```
 
-- **Function**: `append(T value)`
+changes the size of the vector
+to be equal to `new_size`
+if the original size is larger
+than the new size, the extra
+elements are destroyed
 
-```text
- appends `value` to the
- end of the vector
+if the original size is smaller
+than the new size, extra elements
+are constructed
+
+```rlc
+fun back() -> ref T
 ```
 
-- **Function**: `reserve_more(Int quantity)`
+returns a reference to the
+last element of the vector
 
-```text
- allocates enough memory to append `quantity`
- more elements without reallocating
+```rlc
+fun get(Int index) -> ref T
 ```
 
-- **Function**: `append_all(Vector<T> other)`
+returns a reference to the element
+with the provided index
 
-```text
- appends every element of `other`, which
- can be this vector, to the end of the vector
+```rlc
+fun set(Int index, T value)
 ```
 
-- **Function**: `empty() -> Bool`
+assigns `value` to the element
+of the vector at the provided
+index
 
-```text
- returns true if the
- size of the vector is equal
- to zero
+```rlc
+fun append(T value)
 ```
 
-- **Function**: `clear()`
+appends `value` to the
+end of the vector
 
-```text
- erases all the elements
- of the vector
+```rlc
+fun reserve_more(Int quantity)
 ```
 
-- **Function**: `pop() -> T`
+allocates enough memory to append `quantity`
+more elements without reallocating
 
-```text
- removes the last element
- of the vector and returns
- it by copy
+```rlc
+fun append_all(Vector<T> other)
 ```
 
-- **Function**: `drop_back(Int quantity)`
+appends every element of `other`, which
+can be this vector, to the end of the vector
 
-```text
- removes `quantity` elements
- from the back of the vector
+```rlc
+fun empty() -> Bool
 ```
 
-- **Function**: `erase(Int index)`
+returns true if the
+size of the vector is equal
+to zero
 
-```text
- erase the element with the provided
- `index`
+```rlc
+fun clear()
 ```
 
-- **Function**: `size() -> Int`
+erases all the elements
+of the vector
 
-## Class BoundedVector
-
-```text
- A bounded vector is a wrapper
- around a vector that prevents
- the size of the vector to ever
- exced `max_size`
- this class is usefull when used
- for machine learning techniques,
- since it allows the machine learning
- to know the maximal possible size
- of this vector when converted to
- a tensor
+```rlc
+fun pop() -> T
 ```
 
-### Methods
-- **Function**: `assign(BoundedVector<T, max_size> other)`
-- **Function**: `resize(Int new_size)`
+removes the last element
+of the vector and returns
+it by copy
 
-```text
- identical to Vector::resize,
- except `new_size` is clamped
- to be at most `max_size`
+```rlc
+fun drop_back(Int quantity)
 ```
 
-- **Function**: `max_size() -> Int`
+removes `quantity` elements
+from the back of the vector
 
-```text
- returns the maximal possible
- size of this vector
+```rlc
+fun erase(Int index)
 ```
 
-- **Function**: `back() -> ref T`
+erase the element with the provided
+`index`
 
-```text
- same as vector::back
+```rlc
+fun size() -> Int
 ```
 
-- **Function**: `get(Int index) -> ref T`
+## BoundedVector
 
-```text
- same as vector::get
+```rlc
+cls<T, Int max_size> BoundedVector
 ```
 
-- **Function**: `set(Int index, T value)`
+A bounded vector is a wrapper
+around a vector that prevents
+the size of the vector to ever
+exced `max_size`
+this class is usefull when used
+for machine learning techniques,
+since it allows the machine learning
+to know the maximal possible size
+of this vector when converted to
+a tensor
 
-```text
- same as vector::set
+### Methods of BoundedVector
+
+```rlc
+fun assign(BoundedVector<T, max_size> other)
 ```
 
-- **Function**: `append(T value)`
-
-```text
- append `value` to the end
- of the vector, but only if
- doing so would not excede
- max vector maximal size
+```rlc
+fun resize(Int new_size)
 ```
 
-- **Function**: `empty() -> Bool`
+identical to Vector::resize,
+except `new_size` is clamped
+to be at most `max_size`
 
-```text
- same as vector::empty
+```rlc
+fun max_size() -> Int
 ```
 
-- **Function**: `clear()`
+returns the maximal possible
+size of this vector
 
-```text
- same as vector::clear
+```rlc
+fun back() -> ref T
 ```
 
-- **Function**: `pop() -> T`
+same as vector::back
 
-```text
- same as vector::pop
+```rlc
+fun get(Int index) -> ref T
 ```
 
-- **Function**: `drop_back(Int quantity)`
+same as vector::get
 
-```text
- same as vector::drop_back
+```rlc
+fun set(Int index, T value)
 ```
 
-- **Function**: `erase(Int index)`
+same as vector::set
 
-```text
- same as vector::erase
+```rlc
+fun append(T value)
 ```
 
-- **Function**: `size() -> Int`
+append `value` to the end
+of the vector, but only if
+doing so would not excede
+max vector maximal size
 
-```text
- same as vector::size
+```rlc
+fun empty() -> Bool
 ```
 
-## Free Functions
+same as vector::empty
 
-- **Function**: `to_vector<T, N : Int>(T[N] values) -> Vector<T>`
-
-```text
- returns a vector holding a copy of each element of `values`, as in
- to_vector([1, 2, 3])
+```rlc
+fun clear()
 ```
+
+same as vector::clear
+
+```rlc
+fun pop() -> T
+```
+
+same as vector::pop
+
+```rlc
+fun drop_back(Int quantity)
+```
+
+same as vector::drop_back
+
+```rlc
+fun erase(Int index)
+```
+
+same as vector::erase
+
+```rlc
+fun size() -> Int
+```
+
+same as vector::size
+
+## Functions
+
+```rlc
+fun<T, Int N> to_vector(T[N] values) -> Vector<T>
+```
+
+returns a vector holding a copy of each element of `values`, as in
+to_vector(\[1, 2, 3\])

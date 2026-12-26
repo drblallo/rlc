@@ -1,22 +1,30 @@
-# pair.rl
+# collections.pair
 
-## Class Pair
-
-```text
- A parameterized container with two fields, first and second
+```rlc
+import collections.pair
 ```
 
-### Fields
-- `T1 first`
-- `T2 second`
+It also imports `collections.vector`.
 
-## Free Functions
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/collections/pair.rl)
 
-- **Function**: `zip<T1, T2>(Vector<T1> x, Vector<T2> y) -> Vector<Pair<T1, T2>>`
+## Pair
 
-```text
- Accepts two vectors x, y of types T1, T2 of any length and returns
- a vector with length equal to the shortest of the lengths of the
- two input vectors. output.get(i).first == x.get(i) and
- output.get(i).second == y.get(i) for all i from 0 to output.length()
+```rlc
+cls<T1,T2> Pair:
+    T1 first
+    T2 second
 ```
+
+A parameterized container with two fields, first and second
+
+## Functions
+
+```rlc
+fun<T1, T2> zip(Vector<T1> x,  Vector<T2> y) -> Vector<Pair<T1, T2>>
+```
+
+Accepts two vectors x, y of types T1, T2 of any length and returns
+a vector with length equal to the shortest of the lengths of the
+two input vectors. output.get(i).first == x.get(i) and
+output.get(i).second == y.get(i) for all i from 0 to output.length()

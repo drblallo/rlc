@@ -1,91 +1,131 @@
-# python_classes.rl
+# ui.python_classes
 
-## Class Python
+The classes of ui/widget_classes.rl as Python, for the pygame base
+classes of python/rlc/pygame_ui/base.py.
 
-### Fields
-- `Bool unused`
-
-## Free Functions
-
-- **Function**: `python_classes<T>(T game) -> String`
-- **Function**: `root_value(Python language) -> String`
-
-```text
- ---- reading the game
+```rlc
+import ui.python_classes
 ```
 
-- **Function**: `index_value(Python language, Int position) -> String`
-- **Function**: `array_element(Python language, String array, String index) -> String`
-- **Function**: `vector_element(Python language, String vector, String index) -> String`
-- **Function**: `read_number(Python language, String value) -> String`
-- **Function**: `class_text(Python language, String name, String base, String doc, String body) -> String`
+It also imports `ui.widget_classes`, `ui.python_values`.
 
-```text
- ---- the module
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/python_classes.rl)
+
+## Python
+
+```rlc
+cls Python
 ```
 
-- **Function**: `class_separator(Python language) -> String`
-- **Function**: `module_text(Python language, String declared, Child root) -> String`
-- **Function**: `label_body(Python language, StringLiteral prefix, StringLiteral method, StringLiteral suffix) -> String`
+## Functions
 
-```text
- ---- leaves
+```rlc
+fun<T> python_classes(T game) -> String
 ```
 
-- **Function**: `cell_body(Python language, Vector<Face> faces, Int first) -> String`
-- **Function**: `button_body(Python language, String title) -> String`
-- **Function**: `ring_body(Python language, Circle circle) -> String`
-- **Function**: `picture_body(Python language, StringLiteral file, Int width, Int height, Vector<String> names) -> String`
-- **Function**: `enum_body(Python language, Vector<String> names) -> String`
-- **Function**: `py_child(Child child) -> String`
+## Reading the game
 
-```text
- ---- containers
+```rlc
+fun root_value(Python language) -> String
+fun index_value(Python language, Int position) -> String
+fun array_element(Python language, String array, String index) -> String
+fun vector_element(Python language, String vector, String index) -> String
+fun read_number(Python language, String value) -> String
 ```
 
-- **Function**: `container_body(Python language, Vector<Child> children) -> String`
-- **Function**: `titled_body(Python language, String title, Child child) -> String`
-- **Function**: `py_size(StringLiteral name, Size given, String text)`
-- **Function**: `py_style(Sizes sizes) -> String`
-- **Function**: `styled_body(Python language, Sizes sizes, Vector<Child> children) -> String`
-- **Function**: `grid_body(Python language, Int columns, Int count, Child item) -> String`
-- **Function**: `list_body(Python language, Child item) -> String`
-- **Function**: `scatter_body(Python language, String x, String y, Child item) -> String`
-- **Function**: `asking_body(Python language, StringLiteral function, Bool whole_game, Vector<Child> children) -> String`
-- **Function**: `placed_body(Python language, StringLiteral x, StringLiteral y, Child item) -> String`
-- **Function**: `choice_value(Python language, Int position) -> String`
+## The module
 
-```text
- ---- the targets and the buttons of an action
+```rlc
+gen class_text(Python language, String name, String base, String doc, String body)
+fun class_separator(Python language) -> String
+gen module_text(Python language, String declared, Child root, String theme)
 ```
 
-- **Function**: `py_ranges(Vector<Int> lows, Vector<Int> highs) -> String`
-- **Function**: `spots_body(Python language, Vector<Int> lows, Vector<Int> highs, Child item) -> String`
-- **Function**: `spot_body(Python language, String x, String y, Child content) -> String`
-- **Function**: `face_body(Python language, Child content, StringLiteral action, String field, ArgumentBounds bounds, Int value) -> String`
-- **Function**: `py_buttons(Vector<Int> buttons) -> String`
+## Leaves
 
-```text
- ---- clicks
+```rlc
+gen label_body(Python language, String source, StringLiteral prefix, StringLiteral method, StringLiteral suffix)
+gen cell_body(Python language, Vector<Face> faces, Int first)
+gen button_body(Python language, String title)
+gen ring_body(Python language, Circle circle)
+gen filled_body(Python language, Rectangle rectangle)
+gen picture_body(Python language, StringLiteral file, Int width, Int height, Vector<String> names)
+gen enum_body(Python language, Vector<String> names)
 ```
 
-- **Function**: `py_arguments(Vector<String> arguments, Vector<Bool> optional) -> String`
+## Containers
 
-```text
- the arguments of a call, where those that read a selection are in the
- variables arg0, arg1 and so on
+```rlc
+fun py_child(Child child) -> String
+gen container_body(Python language, Vector<Child> children)
+gen tooltip_body(Python language, String name, Vector<Child> children)
+gen titled_body(Python language, String title, Child child)
+fun py_style_entry(StringLiteral name, String value, String text)
+fun py_size(StringLiteral name, Size given, String text)
+fun py_style(Sizes sizes) -> String
+fun py_theme(Colors colors) -> String
+fun py_theme_color(StringLiteral name, Color color, String text)
+gen theme_text_body(Python language, String colors)
+fun theme_body(Python language, Colors colors) -> String
+gen paragraph_body(Python language, Int width)
+fun py_bool(Bool value) -> String
+gen boxed_body(Python language, Area area, Vector<Child> children)
+gen result_body(Python language, String name, Vector<String> arguments, Vector<Child> children)
+gen styled_body(Python language, Sizes sizes, Vector<Child> children)
+gen grid_body(Python language, Int columns, Int count, Child item)
+gen list_body(Python language, Child item)
+gen scatter_body(Python language, String x, String y, Child item)
+gen wrap_body(Python language, Int width, Vector<Child> children)
+gen asking_body(Python language, StringLiteral function, Bool whole_game, Bool viewer, Vector<Child> children)
+gen disc_body(Python language, Circle circle, StringLiteral function, Bool whole_game, Bool viewer, Vector<Child> children)
+gen polygon_body(Python language, Stroke stroke, StringLiteral function, Bool whole_game, Bool viewer, Vector<Child> children)
+gen placed_body(Python language, Bool stack, String position, Child item)
 ```
 
-- **Function**: `click_body(Python language, ResolvedClick click, Vector<String> arguments, Vector<Bool> optional) -> String`
+## The targets and the buttons of an action
 
-```text
- A Select click selects its argument. A click on a function of the game
- calls it, after its precondition. A click on an action builds the
- action, which the runtime applies when it is legal. Each is not legal
- while an argument that reads a selection has nothing selected.
+```rlc
+fun choice_value(Python language, Int position) -> String
+fun py_ranges(Vector<Int> lows, Vector<Int> highs) -> String
+gen spots_body(Python language, String action, Vector<Int> lows, Vector<Int> highs, Child item)
+gen spot_body(Python language, String position, Child content)
+gen face_body(Python language, Child content, StringLiteral action, String field, ArgumentBounds bounds, Int value)
 ```
 
-- **Function**: `selection_method(Python language, String name, String value) -> String`
-- **Function**: `selection_value(Python language, String name) -> String`
-- **Function**: `function_call(Python language, String name, Vector<String> arguments) -> String`
-- **Function**: `clicks_body(Python language, Vector<Int> buttons, Vector<String> clicks) -> String`
+## Clicks
+
+```rlc
+fun py_buttons(Vector<Int> buttons) -> String
+```
+
+```rlc
+gen click_body(Python language, ResolvedClick click, Vector<String> arguments, Vector<Bool> optional)
+```
+
+A Select click selects its argument. A click on a function of the game
+has the action that it returns, and one on an action builds it. The runtime
+applies the action when it is legal. Each is not legal while an argument
+that reads a selection has nothing selected.
+
+```rlc
+gen selection_method(Python language, String name, String value)
+fun selection_value(Python language, String name) -> String
+fun function_call(Python language, String name, Vector<String> arguments) -> String
+fun pixel_call(Python language, String name, Vector<String> arguments) -> String
+fun pair(Python language, String x, String y) -> String
+fun viewer_value(Python language) -> String
+gen clicks_body(Python language, Vector<Int> buttons, Vector<String> clicks)
+fun py_clicks(Int count) -> String
+gen first_legal_body(Python language, Vector<Int> buttons, Vector<String> clicks)
+```
+
+## Animations
+
+```rlc
+gen animation_body(Python language, String action, StringLiteral function, Bool many, Child item)
+gen timed_body(Python language, Int milliseconds, Vector<Child> children)
+gen travels_body(Python language, StringLiteral start, StringLiteral end, Vector<Child> children)
+gen rises_body(Python language, StringLiteral at, Int pixels, Vector<Child> children)
+gen follows_body(Python language, StringLiteral function, Vector<Child> children)
+gen expands_body(Python language, StringLiteral at, Circle circle)
+```

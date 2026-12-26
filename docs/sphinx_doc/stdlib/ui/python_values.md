@@ -1,24 +1,37 @@
-# python_values.rl
+# ui.python_values
 
-## Free Functions
+Values of the scene as Python source.
 
-- **Function**: `py_string(StringLiteral text) -> String`
-- **Function**: `py_string(String text) -> String`
-- **Function**: `py_color(Color color) -> String`
-
-```text
- a color as Python: a name, an (r, g, b) tuple or None for the theme
+```rlc
+import ui.python_values
 ```
 
-- **Function**: `py_faces<Count : Int>(Face[Count] faces) -> String`
+It also imports `ui.values`.
 
-```text
- the faces of a cell as a Python list of (text, color) pairs, on one line
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/python_values.rl)
+
+## Functions
+
+```rlc
+fun py_string(StringLiteral text) -> String
+fun py_string(String text) -> String
 ```
 
-- **Function**: `py_faces(Vector<Face> faces) -> String`
-- **Function**: `py_strings(Vector<String> texts) -> String`
-
-```text
- a list of Python strings
+```rlc
+fun py_color(Color color) -> String
 ```
+
+a color as Python: a name, an (r, g, b) tuple or None for the theme
+
+```rlc
+fun<Int Count> py_faces(Face[Count] faces) -> String
+fun py_faces(Vector<Face> faces) -> String
+```
+
+the faces of a cell as a Python list of (text, color) pairs, on one line
+
+```rlc
+fun py_strings(Vector<String> texts) -> String
+```
+
+a list of Python strings

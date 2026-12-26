@@ -1,24 +1,41 @@
-# rng.rl
+# rng
 
-## Class RNG
+```rlc
+import rng
+```
 
-### Fields
-- `Int[4] s`
+It also imports `collections.vector`.
 
-### Methods
-- **Function**: `randint(Int min, Int max) -> Int`
-- **Function**: `set_seed(Int new_seed)`
-- **Function**: `next() -> Int`
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/rng.rl)
 
-## Actions
+## RNG
 
-- **Action**: `configure_rng() -> ConfigureRNG`
-  - **Action Statement**: `set_rng_bit(Bool bit)`
+```rlc
+cls RNG:
+    Int[4] s
+```
 
-## Free Functions
+### Methods of RNG
 
-- **Function**: `make_rng(Int seed) -> RNG`
-- **Function**: `size_as_observation_tensor(RNG obj) -> Int`
-- **Function**: `size_as_observation_tensor(ConfigureRNG obj) -> Int`
-- **Function**: `write_in_observation_tensor(RNG obj, Int observer_id, Vector<Float> output, Int counter)`
-- **Function**: `write_in_observation_tensor(ConfigureRNG obj, Int observer_id, Vector<Float> output, Int counter)`
+```rlc
+fun randint(Int min, Int max) -> Int
+fun set_seed(Int new_seed)
+fun next() -> Int
+```
+
+## configure_rng
+
+```rlc
+act configure_rng() -> ConfigureRNG:
+    act set_rng_bit(Bool bit)
+```
+
+## Functions
+
+```rlc
+fun make_rng(Int seed) -> RNG
+fun size_as_observation_tensor(RNG obj) -> Int
+fun size_as_observation_tensor(ConfigureRNG obj) -> Int
+fun write_in_observation_tensor(RNG obj, Int observer_id, Vector<Float> output, Int counter)
+fun write_in_observation_tensor(ConfigureRNG obj, Int observer_id, Vector<Float> output, Int counter)
+```

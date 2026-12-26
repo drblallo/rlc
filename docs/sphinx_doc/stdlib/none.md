@@ -1,18 +1,23 @@
-# none.rl
+# none
 
-## Class Nothing
-
-```text
-
- Part of the RLC Project, under the MIT license.
- See stdlib/LICENSE.TXT for license information.
- SPDX-License-Identifier: MIT
-
- A class to rapresent the absence of information
- usefull to implement functions that return optionals
- fun maybe_int() -> Int | Nothing:
+```rlc
+import none
 ```
 
-## Free Functions
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/none.rl)
 
-- **Function**: `none() -> Nothing`
+## Nothing
+
+```rlc
+cls Nothing
+```
+
+A class to rapresent the absence of information
+usefull to implement functions that return optionals
+fun maybe_int() -> Int | Nothing:
+
+## Functions
+
+```rlc
+fun none() -> Nothing
+```

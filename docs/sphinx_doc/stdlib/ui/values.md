@@ -1,45 +1,59 @@
-# values.rl
+# ui.values
 
-## Free Functions
+Values of the scene that every backend writes in its own language: the
+text of strings, the names of colors and enums, the first face of a cell.
 
-- **Function**: `quoted(String text) -> String`
-
-```text
- text between double quotes, with quotes, backslashes and newlines escaped
- as both Python and JavaScript read them
+```rlc
+import ui.values
 ```
 
-- **Function**: `quoted(StringLiteral text) -> String`
-- **Function**: `palette_name(Palette color) -> StringLiteral`
+It also imports `string`, `bounded_arg`, `collections.vector`, `ui.scene`.
 
-```text
- the names of Palette, as pygame and the canvas know them
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/values.rl)
+
+## Bounded
+
+```rlc
+trait<T> Bounded:
+    fun lowest(T value) -> Int
 ```
 
-- **Function**: `lowest<min : Int, max : Int>(BInt<min, max> value) -> Int`
-- **Function**: `first_face<T>(T value) -> Int`
-- **Function**: `enum_names<V>(V value) -> Vector<String>`
+the smallest value of a type a cell shows, which shows its first face
 
-```text
- the names of the members of the enum V, in order
+## EnumMembers
+
+```rlc
+trait<T> EnumMembers:
+    fun max(T value) -> Int
+    fun from_int(T value, Int index)
+    fun as_string_literal(T value) -> StringLiteral
 ```
 
-## Traits
+the functions the compiler declares for each enum
 
-## Trait Bounded
+## Functions
 
-```text
- the smallest value of a type a cell shows, which shows its first face
+```rlc
+fun quoted(String text) -> String
+fun quoted(StringLiteral text) -> String
 ```
 
-- **Function**: `lowest(T value) -> Int`
+text between double quotes, with quotes, backslashes and newlines escaped
+as both Python and JavaScript read them
 
-## Trait EnumMembers
-
-```text
- the functions the compiler declares for each enum
+```rlc
+fun palette_name(Palette color) -> StringLiteral
 ```
 
-- **Function**: `max(T value) -> Int`
-- **Function**: `from_int(T value, Int index)`
-- **Function**: `as_string_literal(T value) -> StringLiteral`
+the names of Palette, as pygame and the canvas know them
+
+```rlc
+fun<Int min, Int max> lowest(BInt<min, max> value) -> Int
+fun<T> first_face(T value) -> Int
+```
+
+```rlc
+fun<V> enum_names(V value) -> Vector<String>
+```
+
+the names of the members of the enum V, in order

@@ -1,68 +1,100 @@
-# to_byte_vector.rl
+# serialization.to_byte_vector
 
-## Free Functions
-
-- **Function**: `append_to_vector(Int to_add, Vector<Byte> output)`
-- **Function**: `append_to_vector(Float to_add, Vector<Byte> output)`
-- **Function**: `append_to_vector(Bool to_add, Vector<Byte> output)`
-- **Function**: `append_to_vector(Byte to_add, Vector<Byte> output)`
-- **Function**: `append_to_vector<T : Enum>(T to_add, Vector<Byte> output)`
-- **Function**: `append_to_vector<T>(Vector<T> to_add, Vector<Byte> output)`
-- **Function**: `append_to_vector<T, X : Int>(T[X] to_add, Vector<Byte> output)`
-- **Function**: `append_to_byte_vector<T>(T to_convert, Vector<Byte> out)`
-
-```text
- converts `to_convert` to a sequence of bytes and adds it
- to `out`.
+```rlc
+import serialization.to_byte_vector
 ```
 
-- **Function**: `as_byte_vector<T>(T to_convert) -> Vector<Byte>`
+It also imports `collections.vector`, `enum_utils`, `string`.
 
-```text
- converts `to_convert` to a sequence of bytes
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/serialization/to_byte_vector.rl)
+
+## ByteVectorSerializable
+
+```rlc
+trait<T> ByteVectorSerializable:
+    fun append_to_vector(T to_add, Vector<Byte> output)
 ```
 
-- **Function**: `parse_from_vector(Int result, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `parse_from_vector(Float result, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `parse_from_vector(Byte result, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `parse_from_vector<T>(Vector<T> output, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `parse_from_vector<X : Enum>(X to_add, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `parse_from_vector<T, X : Int>(T[X] to_add, Vector<Byte> input, Int index) -> Bool`
-- **Function**: `from_byte_vector<T>(T result, Vector<Byte> input) -> Bool`
+Trait that must be implemented by a type
+to override the standad way it is added to
+a vector of bytes
 
-```text
- converts the bytes in `input` into a T and
- assigns the value to `result`. Returns false if the conversion failed.
+## ByteVectorParsable
+
+```rlc
+trait<T> ByteVectorParsable:
+    fun parse_from_vector(T result, Vector<Byte> input, Int index) -> Bool
 ```
 
-- **Function**: `from_byte_vector<T>(T result, Vector<Byte> input, Int read_bytes) -> Bool`
+Trait that can be implemented to override the default conversion
+from a array of bytes to a object.
+It must be implemented if the trait has implemented ByteVectorSerializable
 
-```text
- converts the bytes in `input` starting at `read_bytes` into a T and
- assigns the value to `result`. Returns false if the conversion failed.
- read_bytes is advanced up to the index of the first bytes not used to
- parse `result`
+## Functions
+
+```rlc
+fun append_to_vector(Int to_add, Vector<Byte> output)
+fun append_to_vector(Float to_add, Vector<Byte> output)
+fun append_to_vector(Bool to_add, Vector<Byte> output)
+fun append_to_vector(Byte to_add, Vector<Byte> output)
+fun<Enum T> append_to_vector(T to_add, Vector<Byte> output)
+fun<T> append_to_vector(Vector<T> to_add, Vector<Byte> output)
+fun<T, Int X> append_to_vector(T[X] to_add, Vector<Byte> output)
 ```
 
-## Traits
-
-## Trait ByteVectorSerializable
-
-```text
- Trait that must be implemented by a type
- to override the standad way it is added to
- a vector of bytes
+```rlc
+fun<T> append_to_byte_vector(T to_convert, Vector<Byte> out)
 ```
 
-- **Function**: `append_to_vector(T to_add, Vector<Byte> output)`
+converts `to_convert` to a sequence of bytes and adds it
+to `out`.
 
-## Trait ByteVectorParsable
-
-```text
- Trait that can be implemented to override the default conversion
- from a array of bytes to a object.
- It must be implemented if the trait has implemented ByteVectorSerializable
+```rlc
+fun<T> as_byte_vector(T to_convert) -> Vector<Byte>
 ```
 
-- **Function**: `parse_from_vector(T result, Vector<Byte> input, Int index) -> Bool`
+converts `to_convert` to a sequence of bytes
+
+```rlc
+fun wrapped(Int value, Int size) -> Int
+```
+
+The remainder of `value` divided by `size`, which is never negative.
+
+```rlc
+fun parse_from_vector(Int result, Vector<Byte> input, Int index) -> Bool
+fun parse_from_vector(Float result, Vector<Byte> input, Int index) -> Bool
+fun parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool
+fun parse_from_vector(Byte result, Vector<Byte> input, Int index) -> Bool
+fun<T> parse_from_vector(Vector<T> output, Vector<Byte> input, Int index) -> Bool
+```
+
+```rlc
+fun<T, Int max_size> parse_from_vector(BoundedVector<T, max_size> output, Vector<Byte> input, Int index) -> Bool
+```
+
+fails if there are more elements than the vector can hold
+
+```rlc
+fun parse_from_vector(String output, Vector<Byte> input, Int index) -> Bool
+fun<Enum X> parse_from_vector(X to_add, Vector<Byte> input, Int index) -> Bool
+fun<T, Int X> parse_from_vector(T[X] to_add, Vector<Byte> input, Int index) -> Bool
+```
+
+fails if the null terminator is missing
+
+```rlc
+fun<T> from_byte_vector(T result, Vector<Byte> input) -> Bool
+```
+
+converts the bytes in `input` into a T and
+assigns the value to `result`. Returns false if the conversion failed.
+
+```rlc
+fun<T> from_byte_vector(T result, Vector<Byte> input, Int read_bytes) -> Bool
+```
+
+converts the bytes in `input` starting at `read_bytes` into a T and
+assigns the value to `result`. Returns false if the conversion failed.
+read_bytes is advanced up to the index of the first bytes not used to
+parse `result`

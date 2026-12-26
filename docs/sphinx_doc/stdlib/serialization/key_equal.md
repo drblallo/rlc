@@ -1,17 +1,28 @@
-# key_equal.rl
+# serialization.key_equal
 
-## Free Functions
+```rlc
+import serialization.key_equal
+```
 
-- **Function**: `compute_equal(Int value1, Int value2) -> Bool`
-- **Function**: `compute_equal(Float value1, Float value2) -> Bool`
-- **Function**: `compute_equal(Bool value1, Bool value2) -> Bool`
-- **Function**: `compute_equal(Byte value1, Byte value2) -> Bool`
-- **Function**: `compute_equal<T>(Vector<T> vector1, Vector<T> vector2) -> Bool`
-- **Function**: `compute_equal<T, N : Int>(T[N] array1, T[N] array2) -> Bool`
-- **Function**: `compute_equal_of<T>(T value1, T value2) -> Bool`
+It also imports `collections.vector`.
 
-## Traits
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/serialization/key_equal.rl)
 
-## Trait KeyEquivalent
+## KeyEquivalent
 
-- **Function**: `compute_equal(T first, T second) -> Bool`
+```rlc
+trait<T> KeyEquivalent:
+    fun compute_equal(T first, T second) -> Bool
+```
+
+## Functions
+
+```rlc
+fun compute_equal(Int value1, Int value2) -> Bool
+fun compute_equal(Float value1, Float value2) -> Bool
+fun compute_equal(Bool value1, Bool value2) -> Bool
+fun compute_equal(Byte value1, Byte value2) -> Bool
+fun<T> compute_equal(Vector<T> vector1, Vector<T> vector2) -> Bool
+fun<T, Int N> compute_equal(T[N] array1, T[N] array2) -> Bool
+fun<T> compute_equal_of(T value1, T value2) -> Bool
+```

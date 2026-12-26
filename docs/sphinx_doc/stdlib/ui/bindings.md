@@ -1,263 +1,472 @@
-# bindings.rl
+# ui.bindings
 
-## Class ArgumentBounds
+Resolve a scene branch to checked, backend-independent click descriptions.
 
-### Fields
-- `Bool bounded`
-- `Int low`
-- `Int high`
-- `Bool boolean`
-
-## Class BindingTerm
-
-```text
- Addition is flattened to a sum of constants, indices and field reads.
-
- A term that is not an index has a negative position: -1 for a constant, -2
- for a selection, -3 for the value a button of ActionButtons stands for,
- -4 for a call, and -5 for the value a target of ActionSpots stands for,
- whose number among them is constant. The terms of the arguments of a call
- follow it, with their number for each argument in argument_sizes.
+```rlc
+import ui.bindings
 ```
 
-### Fields
-- `Bool path_index`
-- `Int position`
-- `Int constant`
-- `StringLiteral field`
-- `StringLiteral selection`
-- `StringLiteral function`
-- `Vector<Int> argument_sizes`
+It also imports `ui.scene`, `ui.values`, `action`, `diagnostics`, `collections.vector`, `bounded_arg`, `string`.
 
-## Class BindingExpression
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/bindings.rl)
 
-### Fields
-- `Vector<BindingTerm> terms`
+## ArgumentBounds
 
-## Class ResolvedClick
-
-### Fields
-- `Int button`
-- `StringLiteral name`
-- `Bool callback`
-- `Bool select`
-- `Vector<BindingExpression> arguments`
-- `Vector<ArgumentBounds> bounds`
-- `Vector<String> fields`
-- `StringLiteral location`
-
-## Class UIScopeCallback
-
-### Fields
-- `StringLiteral name`
-- `Int arity`
-
-## Class EventMatch
-
-### Fields
-- `StringLiteral location`
-- `StringLiteral simulation`
-- `Bool found`
-- `StringLiteral first`
-
-## Class UIScope
-
-### Fields
-- `Vector<EventMatch> matches`
-- `Vector<String> names`
-- `Vector<Vector<String>> fields`
-- `Bool interactive`
-- `Vector<UIScopeCallback> callbacks`
-- `StringLiteral scene_location`
-- `StringLiteral event_location`
-
-## Class ActionButton
-
-```text
- ---- buttons made from actions
- a button of ActionButtons
+```rlc
+cls ArgumentBounds:
+    Bool bounded
+    Int low
+    Int high
+    # a Bool field, which receives whether the argument is not 0
+    Bool boolean
 ```
 
-### Fields
-- `String title`
-- `ResolvedClick click`
-- `Int chosen`
+## BindingTerm
 
-## Class ActionValues
-
-```text
- ---- targets for the values of an action
- The click of an action whose free arguments are terms with position -5,
- and the values of each: from low, to high excluded.
+```rlc
+cls BindingTerm:
+    Bool path_index
+    Int position
+    Int constant
+    StringLiteral field
+    # the name of the selection that Selected<Name> reads, with position -2
+    StringLiteral selection
+    # the function a call calls, with position -4
+    StringLiteral function
+    Vector<Int> argument_sizes
 ```
 
-### Fields
-- `ResolvedClick click`
-- `Vector<Int> lows`
-- `Vector<Int> highs`
+Addition is flattened to a sum of constants, indices and field reads.
 
-## Class Cursor
+A term that is not an index has a negative position: -1 for a constant, -2
+for a selection, -3 for the value a button of ActionButtons stands for,
+-4 for a call, and -5 for the value a target of ActionSpots stands for,
+whose number among them is constant. The terms of the arguments of a call
+follow it, with their number for each argument in argument_sizes.
 
-```text
- Layout nodes forward the cursor unchanged. Simulation fields and
- collection elements advance the path independently of pending handlers.
+## BindingExpression
+
+```rlc
+cls BindingExpression:
+    Vector<BindingTerm> terms
 ```
 
-### Fields
-- `C path`
-- `P handlers`
+## ResolvedClick
 
-## Class FieldPaths
-
-### Fields
-- `Paths... paths`
-
-## Class PendingEvents
-
-```text
- The first field is the newest simulation rule. Older rules follow it in
- reverse stack order. Only the matching metadata needs runtime storage.
+```rlc
+cls ResolvedClick:
+    Int button
+    StringLiteral name
+    # a click whose action is what the function called name returns
+    Bool returned
+    # a Select click, which stores its argument under name
+    Bool select
+    Vector<BindingExpression> arguments
+    Vector<ArgumentBounds> bounds
+    # the numbers the action receives, in order: the path of each from the
+    # action, as position.x, and a name for it that can be a variable
+    Vector<String> paths
+    Vector<String> fields
+    # another click with the same button comes first, and this one is made
+    # only when that one is not legal, as FirstLegal says
+    Bool alternative
+    # the event, where errors about the click point
+    StringLiteral location
 ```
 
-### Fields
-- `E newest`
-- `Older... previous`
+## EventMatch
 
-## Free Functions
-
-- **Function**: `index_name<Name : StringLiteral>(Index<Name> index) -> StringLiteral`
-- **Function**: `lookup_index<G>(UIScope<G> scope, StringLiteral name) -> Int`
-- **Function**: `number_fields<T>(T element) -> Vector<String>`
-
-```text
- The Int and BInt fields of element, which Get can read.
+```rlc
+cls EventMatch:
+    StringLiteral location
+    StringLiteral simulation
+    Bool found
+    StringLiteral first
 ```
 
-- **Function**: `bind_indices<K, G, T>(K kind, UIScope<G> scope, Int limit, T element)`
-- **Function**: `unbind_indices<G>(UIScope<G> scope, Int start)`
-- **Function**: `ui_bounds<Lo : Int, Hi : Int>(BInt<Lo, Hi> value) -> ArgumentBounds`
-- **Function**: `callback_name<F : Function>(Callback<F> callback) -> StringLiteral`
-- **Function**: `signature_error<G>(UIScope<G> scope, StringLiteral function, StringLiteral result, Int count)`
-- **Function**: `check_callback<G, F : Function>(UIScope<G> scope, Callback<F> callback, Int count)`
-- **Function**: `require_index<G>(UIScope<G> scope, StringLiteral name, StringLiteral action) -> Int`
-- **Function**: `resolve_argument<G, T>(UIScope<G> scope, StringLiteral action, T arg, BindingExpression expr)`
-- **Function**: `append_term<G, Name : StringLiteral>(UIScope<G> scope, StringLiteral action, Index<Name> arg, BindingExpression expr)`
-- **Function**: `append_term<G, N : Int>(UIScope<G> scope, StringLiteral action, PathIndex<Int, N> arg, BindingExpression expr)`
-- **Function**: `append_term<G, N : Int>(UIScope<G> scope, StringLiteral action, Constant<N> arg, BindingExpression expr)`
-- **Function**: `append_term<G, L, R>(UIScope<G> scope, StringLiteral action, Add<L, R> arg, BindingExpression expr)`
-- **Function**: `append_term<G, Name : StringLiteral>(UIScope<G> scope, StringLiteral action, Selected<Name> arg, BindingExpression expr)`
-- **Function**: `append_term<G, F : Function, Args>(UIScope<G> scope, StringLiteral action, Call<F, Args...> arg, BindingExpression expr)`
-- **Function**: `append_choice(BindingExpression expr)`
+## UIScope
 
-```text
- The value a button stands for, which action_buttons fills in.
+```rlc
+cls<G> UIScope:
+    Vector<EventMatch> matches
+    Vector<String> names
+    Vector<Vector<String>> fields
+    Bool interactive
+    StringLiteral scene_location
+    StringLiteral event_location
 ```
 
-- **Function**: `append_term<G>(UIScope<G> scope, StringLiteral action, Values arg, BindingExpression expr)`
-- **Function**: `append_term<G, Count : Int, Names>(UIScope<G> scope, StringLiteral action, Choice<Count, Names> arg, BindingExpression expr)`
-- **Function**: `path_position<N : Int>(PathIndex<Int, N> index) -> Int`
-- **Function**: `append_term<G, I, Name : StringLiteral>(UIScope<G> scope, StringLiteral action, Get<I, Name> arg, BindingExpression expr)`
-- **Function**: `selection_name<Name : StringLiteral>(Select<Name> select) -> StringLiteral`
-- **Function**: `enum_bounds<T>(T value) -> ArgumentBounds`
+## UIIndex
 
-```text
- the values of an enum argument, which is given by its index
+```rlc
+trait<T> UIIndex:
+    fun index_name(T index) -> StringLiteral
 ```
 
-- **Function**: `resolve_click<G, A, E>(UIScope<G> scope, A action, E event, Int button) -> ResolvedClick`
-- **Function**: `constant_argument(Int value) -> BindingExpression`
+## UIBounded
 
-```text
- an argument that is the constant value
+```rlc
+trait<T> UIBounded:
+    fun ui_bounds(T value) -> ArgumentBounds
 ```
 
-- **Function**: `action_title(StringLiteral action, StringLiteral game) -> String`
+## UIActionSource
 
-```text
- "Begin move" for GameBeginMove, an action of Game
+```rlc
+trait<G, T> UIActionSource:
+    fun check_action_source(UIScope<G> scope, T source, Int count)
+    fun action_source_name(T source) -> StringLiteral
 ```
 
-- **Function**: `value_names<T>(T argument) -> Vector<String>`
+## Returned
 
-```text
- the names of the values of an argument, from the smallest, or none when
- its type has no list of values
+```rlc
+cls<A> Returned
 ```
 
-- **Function**: `choose_names(Values choice, Vector<String> names)`
-- **Function**: `choose_names<Count : Int, Names>(Choice<Count, Names> choice, Vector<String> names)`
-- **Function**: `action_buttons<G, A>(UIScope<G> scope, A action) -> Vector<ActionButton>`
+names what a function returns, since that can only be written where a type is
 
-```text
- The buttons of action: one, or one for each value of the argument that
- the input rules make a choice.
+## UIExpression
+
+```rlc
+trait<G, T> UIExpression:
+    fun append_term(UIScope<G> scope, StringLiteral action, T term, BindingExpression expr)
 ```
 
-- **Function**: `action_values<G, A>(UIScope<G> scope, A action) -> ActionValues`
-- **Function**: `check_position<G, F : Function>(UIScope<G> scope, Call<F> position, Int count)`
+## PathPosition
 
-```text
- Checks that F gives a pixel from the game and count Ints.
+```rlc
+trait<T> PathPosition:
+    fun path_position(T index) -> Int
 ```
 
-- **Function**: `collect_events<G, E>(UIScope<G> scope, E handler, Vector<ResolvedClick> out)`
-- **Function**: `resolve_event<G, A, Args>(UIScope<G> scope, OnClick<A, Args...> handler, Vector<ResolvedClick> out)`
-- **Function**: `resolve_event<G, A, Args>(UIScope<G> scope, OnRightClick<A, Args...> handler, Vector<ResolvedClick> out)`
-- **Function**: `resolve_event<G, Handlers>(UIScope<G> scope, Events<Handlers...> group, Vector<ResolvedClick> out)`
-- **Function**: `at_field<C, P, F>(Cursor<C, P> cursor, F path) -> Cursor<F, P>`
-- **Function**: `enter_simulation<G, V, T>(UIScope<G> scope, V path, T value)`
-- **Function**: `leave_simulation<G, V>(UIScope<G> scope, V value)`
-- **Function**: `append_events<G, E>(UIScope<G> scope, E handlers, Vector<ResolvedClick> clicks)`
-- **Function**: `resolve_events<G, E>(UIScope<G> scope, E handlers) -> Vector<ResolvedClick>`
-- **Function**: `append_inline<G, Title : StringLiteral, H>(UIScope<G> scope, Button<Title, H...> kind, Vector<ResolvedClick> clicks)`
-- **Function**: `append_inline<G, K, H>(UIScope<G> scope, WithEvents<K, H...> kind, Vector<ResolvedClick> clicks)`
-- **Function**: `kind_events<G, K, P>(UIScope<G> scope, K kind, P pending) -> Vector<ResolvedClick>`
-- **Function**: `kind_events<G, K>(UIScope<G> scope, K kind) -> Vector<ResolvedClick>`
+the position of a PathIndex a simulation_events rule captured
 
-## Traits
+## UISelect
 
-## Trait UIIndex
-
-- **Function**: `index_name(T index) -> StringLiteral`
-
-## Trait UIBounded
-
-- **Function**: `ui_bounds(T value) -> ArgumentBounds`
-
-## Trait UICallback
-
-- **Function**: `check_callback(UIScope<G> scope, T callback, Int count)`
-- **Function**: `callback_name(T callback) -> StringLiteral`
-
-## Trait UIExpression
-
-- **Function**: `append_term(UIScope<G> scope, StringLiteral action, T term, BindingExpression expr)`
-
-## Trait PathPosition
-
-```text
- the position of a PathIndex a simulation_events rule captured
+```rlc
+trait<T> UISelect:
+    fun selection_name(T select) -> StringLiteral
 ```
 
-- **Function**: `path_position(T index) -> Int`
+## Functions
 
-## Trait UISelect
-
-- **Function**: `selection_name(T select) -> StringLiteral`
-
-## Trait UIChoice
-
-```text
- A choice between the values of an argument. The names of the choice
- replace those of the values.
+```rlc
+fun<StringLiteral Name> index_name(Index<Name> index) -> StringLiteral
+fun<G> lookup_index(UIScope<G> scope, StringLiteral name) -> Int
 ```
 
-- **Function**: `choose_names(T choice, Vector<String> names)`
+```rlc
+fun<T> number_fields(T element) -> Vector<String>
+```
 
-## Trait UIEvent
+The Int and BInt fields of element, which Get can read.
 
-- **Function**: `resolve_event(UIScope<G> scope, E handler, Vector<ResolvedClick> out)`
+```rlc
+fun<K, G, T> bind_indices(K kind, UIScope<G> scope, Int limit, T element)
+fun<G> unbind_indices(UIScope<G> scope, Int start)
+fun<Int Lo, Int Hi> ui_bounds(BInt<Lo, Hi> value) -> ArgumentBounds
+fun<Int Lo, Int Hi> ui_bounds(LinearlyDistributedInt<Lo, Hi> value) -> ArgumentBounds
+fun<Function F> action_source_name(ActionFrom<F> source) -> StringLiteral
+```
 
-## Trait InlineEvents
+```rlc
+fun arity_after_game(type F, type G) -> Int
+```
 
-- **Function**: `append_inline(UIScope<G> scope, K kind, Vector<ResolvedClick> clicks)`
+the number of Int arguments F takes after the game, or -1 when it takes
+something else
+
+```rlc
+fun call_arity(type F, type G) -> Int
+fun returns_bool(type F) -> Bool
+fun returns_int(type F) -> Bool
+```
+
+```rlc
+fun asks_about(type F, type V) -> Bool
+```
+
+whether F takes a V, and maybe the viewer after it
+
+```rlc
+fun asks_viewer(type F) -> Bool
+```
+
+whether a function that asks_about something also takes the viewer
+
+```rlc
+fun<G> signature_error(UIScope<G> scope, StringLiteral function, StringLiteral result, Int count)
+```
+
+```rlc
+fun is_action_of(type A, type G) -> Bool
+```
+
+whether A is an action of G, or one of several
+
+```rlc
+fun<G, A> returns_action(UIScope<G> scope, Returned<A> result) -> Bool
+fun<G, Function F> check_action_source(UIScope<G> scope, ActionFrom<F> source, Int count)
+fun<G> require_index(UIScope<G> scope, StringLiteral name, StringLiteral action) -> Int
+fun<G, T> resolve_argument(UIScope<G> scope, StringLiteral action, T arg, BindingExpression expr)
+fun<G, StringLiteral Name> append_term(UIScope<G> scope, StringLiteral action, Index<Name> arg, BindingExpression expr)
+fun<G, Int N> append_term(UIScope<G> scope, StringLiteral action, PathIndex<Int, N> arg, BindingExpression expr)
+fun<G, Int N> append_term(UIScope<G> scope, StringLiteral action, Constant<N> arg, BindingExpression expr)
+fun<G, L, R> append_term(UIScope<G> scope, StringLiteral action, Add<L, R> arg, BindingExpression expr)
+fun<G, StringLiteral Name> append_term(UIScope<G> scope, StringLiteral action, Selected<Name> arg, BindingExpression expr)
+fun<G, Function F, Args...> append_term(UIScope<G> scope, StringLiteral action, Call<F, Args...> arg, BindingExpression expr)
+```
+
+```rlc
+fun append_choice(BindingExpression expr)
+```
+
+The value a button stands for, which action_buttons fills in.
+
+```rlc
+fun<G> append_term(UIScope<G> scope, StringLiteral action, Values arg, BindingExpression expr)
+fun<G, Int Count, StringLiteral[Count] Names> append_term(UIScope<G> scope, StringLiteral action, Choice<Count, Names> arg, BindingExpression expr)
+fun<Int N> path_position(PathIndex<Int, N> index) -> Int
+fun<G, I, StringLiteral Name> append_term(UIScope<G> scope, StringLiteral action, Get<I, Name> arg, BindingExpression expr)
+fun<StringLiteral Name> selection_name(Select<Name> select) -> StringLiteral
+```
+
+```rlc
+fun<T> enum_bounds(T value) -> ArgumentBounds
+```
+
+the values of an enum argument, which is given by its index
+
+```rlc
+fun is_open(type T) -> Bool
+```
+
+whether a click can give T by giving each of its fields. Classes that hold
+arrays, alternatives or pointers, as String and Vector do, are not opened.
+
+```rlc
+fun variable_name(String path, Vector<String> taken) -> String
+```
+
+position_x for position.x, unless another number has that name already
+
+```rlc
+fun append_number(ResolvedClick click, String path, ArgumentBounds bounds)
+```
+
+```rlc
+fun<G, T> append_numbers(UIScope<G> scope, T argument, String path, ResolvedClick click)
+```
+
+The numbers inside an argument of an action, which is one itself or a
+class made of them: position.x and position.y for a position.
+
+```rlc
+fun<G, A, E> resolve_click(UIScope<G> scope, A action, E event, Int button) -> ResolvedClick
+```
+
+```rlc
+fun<G, A> click_with(UIScope<G> scope, A action, Vector<BindingExpression> arguments, Int button) -> ResolvedClick
+```
+
+the click that gives arguments to action
+
+```rlc
+fun constant_argument(Int value) -> BindingExpression
+```
+
+an argument that is the constant value
+
+## Buttons made from actions
+
+### ActionButton
+
+```rlc
+cls ActionButton:
+    String title
+    ResolvedClick click
+    # the number of the argument that has a button for each value, or -1
+    Int chosen
+```
+
+a button of ActionButtons
+
+### UIChoice
+
+```rlc
+trait<T> UIChoice:
+    fun choose_names(T choice, Vector<String> names)
+```
+
+A choice between the values of an argument. The names of the choice
+replace those of the values.
+
+### InputNumber
+
+```rlc
+cls InputNumber:
+    BindingExpression value
+    Bool choice
+    Int count
+    Vector<String> names
+```
+
+Where a number inside an argument of an action comes from, by the rules of
+input. names are the names of its values, which a choice replaces.
+
+### Functions
+
+```rlc
+fun action_title(StringLiteral action, StringLiteral game) -> String
+```
+
+"Begin move" for GameBeginMove, an action of Game
+
+```rlc
+fun<T> value_names(T argument) -> Vector<String>
+```
+
+the names of the values of an argument, from the smallest, or none when
+its type has no list of values
+
+```rlc
+fun choose_names(Values choice, Vector<String> names)
+fun<Int Count, StringLiteral[Count] Names> choose_names(Choice<Count, Names> choice, Vector<String> names)
+```
+
+```rlc
+fun<T> append_value_names(T argument, Vector<Vector<String>> names)
+```
+
+the names of the values of each number inside argument
+
+```rlc
+fun<G, T, C, S> input_numbers(UIScope<G> scope, StringLiteral action, T argument, C path, S source, Vector<InputNumber> out)
+```
+
+The numbers inside argument, found at path in the action. A rule for the
+argument gives its only number. Without one, each field has its own rule.
+
+```rlc
+fun<G, T, C> input_field(UIScope<G> scope, StringLiteral action, T argument, C path, Vector<InputNumber> out)
+fun<G, A> action_inputs(UIScope<G> scope, A action) -> Vector<InputNumber>
+```
+
+```rlc
+fun<G, A> input_click(UIScope<G> scope, A action, Vector<InputNumber> numbers) -> ResolvedClick
+```
+
+the click of action with the values its input rules give
+
+```rlc
+fun<G, A> action_buttons(UIScope<G> scope, A action) -> Vector<ActionButton>
+```
+
+The buttons of action: one, or one for each value of the argument that
+the input rules make a choice.
+
+## Targets for the values of an action
+
+### ActionValues
+
+```rlc
+cls ActionValues:
+    ResolvedClick click
+    Vector<Int> lows
+    Vector<Int> highs
+```
+
+The click of an action whose free arguments are terms with position -5,
+and the values of each: from low, to high excluded.
+
+### UIEvent
+
+```rlc
+trait<G, E> UIEvent:
+    fun resolve_event(UIScope<G> scope, E handler, Vector<ResolvedClick> out)
+```
+
+### Cursor
+
+```rlc
+cls<C, P> Cursor:
+    C path
+    P handlers
+```
+
+Layout nodes forward the cursor unchanged. Simulation fields and
+collection elements advance the path independently of pending handlers.
+
+### FieldPaths
+
+```rlc
+cls<Paths...> FieldPaths:
+    Paths paths...
+```
+
+### PendingEvents
+
+```rlc
+cls<E, Older...> PendingEvents:
+    E newest
+    Older previous...
+```
+
+The first field is the newest simulation rule. Older rules follow it in
+reverse stack order. Only the matching metadata needs runtime storage.
+
+### InlineEvents
+
+```rlc
+trait<G, K> InlineEvents:
+    fun append_inline(UIScope<G> scope, K kind, Vector<ResolvedClick> clicks)
+```
+
+### Functions
+
+```rlc
+fun<G, A> action_values(UIScope<G> scope, A action) -> ActionValues
+```
+
+```rlc
+fun<G, Function F> check_position(UIScope<G> scope, Call<F> position, Int count) -> Bool
+```
+
+Checks that F gives a coordinate from the game and count Ints. Returns
+whether it takes the viewer after them.
+
+```rlc
+fun<G, Function F> check_pixel(UIScope<G> scope, Call<F> position, Int count) -> Bool
+```
+
+The same for a function that gives both coordinates of a pixel.
+
+```rlc
+fun<G, E> collect_events(UIScope<G> scope, E handler, Vector<ResolvedClick> out)
+fun<G, A, Args...> resolve_event(UIScope<G> scope, OnClick<A, Args...> handler, Vector<ResolvedClick> out)
+fun<G, A, Args...> resolve_event(UIScope<G> scope, OnRightClick<A, Args...> handler, Vector<ResolvedClick> out)
+```
+
+```rlc
+fun<G, A, Args...> resolve_event(UIScope<G> scope, OnHover<A, Args...> handler, Vector<ResolvedClick> out)
+fun<G, Handlers...> resolve_event(UIScope<G> scope, Events<Handlers...> group, Vector<ResolvedClick> out)
+fun<G, Handlers...> resolve_event(UIScope<G> scope, FirstLegal<Handlers...> group, Vector<ResolvedClick> out)
+```
+
+button 0 is the mouse without a button
+
+```rlc
+fun paths_type(type C) -> type
+fun<C, P, F> at_field(Cursor<C, P> cursor, F path) -> Cursor<F, P>
+fun pending_events(type V, type P) -> type
+fun child_events(type K, type P) -> type
+fun<G, V, T> enter_simulation(UIScope<G> scope, V path, T value)
+fun<G, V> leave_simulation(UIScope<G> scope, V value)
+fun<G, E> append_events(UIScope<G> scope, E handlers, Vector<ResolvedClick> clicks)
+fun<G, E> resolve_events(UIScope<G> scope, E handlers) -> Vector<ResolvedClick>
+fun<G, StringLiteral Title, H...> append_inline(UIScope<G> scope, Button<Title, H...> kind, Vector<ResolvedClick> clicks)
+fun<G, K, H...> append_inline(UIScope<G> scope, WithEvents<K, H...> kind, Vector<ResolvedClick> clicks)
+fun<G, K, P> kind_events(UIScope<G> scope, K kind, P pending) -> Vector<ResolvedClick>
+fun<G, K> kind_events(UIScope<G> scope, K kind) -> Vector<ResolvedClick>
+```

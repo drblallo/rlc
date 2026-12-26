@@ -88,4 +88,29 @@ python -m pip install sphinx myst-parser sphinx-rtd-theme sphinxcontrib-tikz
 python -m sphinx -W -b html rlc/docs/sphinx_doc docs-html
 ```
 
-Open `docs-html/index.html`. The `stdlibdoc` Ninja target writes generated API pages to `rlc-release/stdlib`. Review changes there before updating the checked-in pages under `rlc/docs/sphinx_doc/stdlib`.
+Open `docs-html/index.html`.
+
+## Document the standard library
+
+The pages under `rlc/docs/sphinx_doc/stdlib` are written by `rlc-doc` from the comments of the modules in `rlc/stdlib`. Edit the comments instead of the pages, then update them.
+
+```bash
+ninja -C rlc-release update_stdlibdoc
+```
+
+The `stdlibdoc_is_up_to_date` test fails when a page differs from its module. The `index.rst` files are written by hand.
+
+`rlc-doc` reads comments as follows.
+
+- The comment above a declaration describes it. Use backticks for code, and indent examples by four more spaces.
+- The first comment of a file describes the module if an empty line or an import follows it. License headers are left out.
+- `# ---- colors` starts a section of the page. A comment right below it introduces the section.
+- Names that start with an underscore are private and are left out, and so is a field named `unused`.
+- Functions without a comment are shown together. A function without a comment that follows one with the same name shares its description.
+
+List the public declarations of a module that have no comment with `--undocumented`. The tool also works on your own programs.
+
+```bash
+rlc-release/tool/rlc-doc/rlc-doc --undocumented rlc/stdlib/rng.rl
+rlc-release/tool/rlc-doc/rlc-doc game.rl -o game.md
+```
