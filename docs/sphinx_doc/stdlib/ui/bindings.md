@@ -311,13 +311,6 @@ fun<G, Handlers...> resolve_event(
 Button 0 is the mouse without a button.
 
 ```rlc
-fun<G, K> check_widget(UIScope<G> scope, K kind)
-```
-
-Reports a rule that shows something with a kind that is not a Widget. The
-traits of the kinds only check their arguments.
-
-```rlc
 fun<G, V, T> enter_simulation(UIScope<G> scope, V path, T value)
 fun<G, V> leave_simulation(UIScope<G> scope, V value)
 fun<G, E> append_events(UIScope<G> scope, E handlers, Vector<ResolvedClick> clicks)
@@ -602,9 +595,3 @@ fun paths_type(type C) -> type
 fun pending_events(type V, type P) -> type
 fun child_events(type K, type P) -> type
 ```
-
-```rlc
-fun<E> check_handler(E handler, StringLiteral location)
-```
-
-Reports a rule of events or simulation_events that gives something else.

@@ -263,10 +263,18 @@ such a class as proven, or generic code could not call them. The first
 operation of a block can be a `rlc.require`: use `firstWritten`.
 
 The traits of the interfaces are at the top of `ui/scene.rl` and what has
-them at its end. What a rule gives is checked in `check_widget` and
-`check_handler`, since the result of a map cannot have a trait. The first
-argument of `OnClick` has none, because an action depends on the game. The
-tests are `class_traits.rl` and `ui/invalid_events.rl`.
+them at its end. The first argument of `OnClick` has none, because an action
+depends on the game. The tests are `class_traits.rl` and
+`ui/invalid_events.rl`.
+
+`map NAME -> Trait` uses the same `rlc.require`, with the trait and the name
+of the map. `collectMapTraits` finds the traits of all the files before the
+bodies of rules are type checked, and `ReturnTypeStatement::typeCheck` writes
+the assumption. It covers functions that add a rule to the map too. Results
+with parameters or calls are checked when the rule is evaluated, by
+`checkReturnedType`. Look in its caches first: rules are evaluated often, and
+walking the type or finding the trait each time is slow. The test is
+`map_traits.rl`.
 
 ## Windows
 

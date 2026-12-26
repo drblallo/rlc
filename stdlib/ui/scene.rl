@@ -103,7 +103,7 @@ cls<Colors C> Theme:
 #
 #     map to_theme:
 #         Game -> Theme<Colors{background: black, text: white}>
-map to_theme:
+map to_theme -> SceneTheme:
     for<T> T -> Theme<Colors{}>
 
 # ---- showing one value
@@ -185,7 +185,8 @@ cls<StringLiteral Pattern, Int Width, Int Height> PictureOf:
 # ---- what can be put inside what
 #
 # The classes below say what they take: a `cls<Widget... Kinds> Column` takes
-# widgets, and anything else is an error where the column is written.
+# widgets, and anything else is an error where the column is written. The maps
+# say what their rules give: those of `map to_scene -> Widget` give widgets.
 
 # What is drawn. A kind declared by a program needs this to go inside the
 # others:
@@ -213,6 +214,18 @@ trait<T> EventArgument:
 # an `Index`.
 trait<T> CollectionIndex:
     fun is_collection_index(T index)
+
+# What a rule of `button_face` gives: a widget, or an `ActionTitle`.
+trait<T> ButtonFace:
+    fun is_button_face(T face)
+
+# Whether a widget takes the clicks on it: `ClickTarget` or `PassiveWidget`.
+trait<T> Behaviour:
+    fun is_behaviour(T behaviour)
+
+# The colors and the sizes of a scene, which is a `Theme`.
+trait<T> SceneTheme:
+    fun is_scene_theme(T theme)
 
 # What `OnHover` stores, which is a `Select`.
 trait<T> Selection:
@@ -486,7 +499,7 @@ fun default_scene(type T) -> type:
 
 # The kind that shows each type of the game. The most specific rule wins, so
 # those that a program adds replace these.
-map to_scene:
+map to_scene -> Widget:
     for<T> T -> default_scene(T)
     for<T, Int N> T[N] -> Grid<N>
     for<T> Vector<T> -> List<>
@@ -574,7 +587,7 @@ cls<StringLiteral Title, EventHandler... Handlers> Button:
 
 # The events of each type of the game. A program adds rules to make what it
 # shows clickable.
-map events:
+map events -> EventHandler:
     for<T> T -> Events<>
 
 # Inline handlers for a particular occurrence of a widget.
@@ -642,7 +655,7 @@ cls ActionTitle:
     Bool unused
 
 # What the buttons of each action show.
-map button_face:
+map button_face -> ButtonFace:
     for<T> T -> ActionTitle
 
 # A target for each legal Action, with every value of the arguments that the
@@ -683,15 +696,15 @@ cls<Int Count, StringLiteral[Count] Names> Choice:
 # An argument that is a class receives the numbers in its fields, in order. A
 # rule for the class gives its only number, as UnitId above, and the fields of
 # one without a rule have rules of their own, as GameMove.position.x.
-map input:
+map input -> EventArgument:
     for<T> T -> Values
 
 # the click of a button of the action A
-map action_click:
+map action_click -> EventHandler:
     for<A> A -> OnClick<A, input(field_paths(Path<A>))...>
 
 # Simulation events propagate to the first compatible kind on each branch.
-map simulation_events:
+map simulation_events -> EventHandler:
     for<T> T -> Events<>
 
 # What `behaviours` gives for the widgets that take a click.
@@ -704,7 +717,7 @@ cls PassiveWidget:
     Bool unused
 
 # Whether each kind takes the clicks on it.
-map behaviours:
+map behaviours -> Behaviour:
     for<K, H...> WithEvents<K, H...> -> behaviours(K)
     for<T> T -> PassiveWidget
     for<StringLiteral Title, Handlers...> Button<Title, Handlers...> -> ClickTarget
@@ -929,6 +942,21 @@ fun<Int N> is_collection_index(PathIndex<Int, N> index):
     return
 
 fun<StringLiteral Name> is_collection_index(Index<Name> index):
+    return
+
+fun<Widget K> is_button_face(K face):
+    return
+
+fun is_button_face(ActionTitle face):
+    return
+
+fun is_behaviour(ClickTarget behaviour):
+    return
+
+fun is_behaviour(PassiveWidget behaviour):
+    return
+
+fun<Colors C> is_scene_theme(Theme<C> theme):
     return
 
 fun<StringLiteral Name> selection_name(Select<Name> select) -> StringLiteral:

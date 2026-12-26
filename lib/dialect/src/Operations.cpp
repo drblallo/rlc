@@ -4172,6 +4172,23 @@ mlir::LogicalResult mlir::rlc::ReturnTypeStatement::typeCheck(
 		return logError(*this, "a type pack cannot be returned as a single type");
 	setReturned(deducedType);
 	setShugarizedTypeAttr(getShugarizedType().replaceType(shugarizedType));
+
+	auto &traits = getContext()->getLoadedDialect<RLCDialect>()->mapTraits;
+	auto map =
+			getOperation()->getParentOfType<mlir::rlc::CompileTimeFunctionOp>();
+	auto trait = traits.find(map.getUnmangledName());
+	if (trait != traits.end())
+	{
+		auto &rewriter = builder.getRewriter();
+		mlir::OpBuilder::InsertionGuard guard(rewriter);
+		rewriter.setInsertionPoint(getOperation());
+		markSynthetic(mlir::rlc::RequireOp::create(
+				rewriter,
+				getShugarizedType().getLocation().getStart(),
+				mlir::TypeAttr::get(deducedType),
+				trait->second,
+				map.getUnmangledNameAttr()));
+	}
 	return mlir::success();
 }
 

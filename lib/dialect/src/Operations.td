@@ -324,7 +324,7 @@ def RLC_StaticPrintOp : RLC_Dialect<"static_print", [DeclareOpInterfaceMethods<C
 }
 
 def RLC_RequireOp : RLC_Dialect<"require", [DeclareOpInterfaceMethods<CompileTimeEvaluable>, DeclareOpInterfaceMethods<TypeCheckable>]> {
-  let summary = "assumes that what a class asks of its template arguments holds.";
+  let summary = "assumes that what a class asks of its template arguments, or a map of its rules, holds.";
 
   let description = [{
 	Emitted where a class with constrained template parameters is written, as
@@ -333,12 +333,19 @@ def RLC_RequireOp : RLC_Dialect<"require", [DeclareOpInterfaceMethods<CompileTim
 	point, or on the `T` of a template. Instantiating a template replaces the
 	type, and removing a branch that is never taken removes the assumptions in
 	it. Those that are left are checked and removed.
+
+	With a trait, required is what a rule of the map gives, as in
+	`map to_scene -> Widget`, and must implement it.
   }];
 
-  let arguments = (ins TypeAttrOf<AnyType>:$required);
+  let arguments = (ins TypeAttrOf<AnyType>:$required, OptionalAttr<StrAttr>:$trait, OptionalAttr<StrAttr>:$map);
+
+  let builders = [OpBuilder<(ins "mlir::Type":$required), [{
+	build($_builder, $_state, mlir::TypeAttr::get(required), nullptr, nullptr);
+  }]>];
 
   let assemblyFormat = [{
-	$required attr-dict
+	$required (`implements` $trait^ `in` $map)? attr-dict
   }];
 }
 

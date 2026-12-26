@@ -726,20 +726,8 @@ fun child_events(type K, type P) -> type:
         return Events<>
     return P
 
-# Reports a rule that shows something with a kind that is not a Widget. The
-# traits of the kinds only check their arguments.
-fun<G, K> check_widget(UIScope<G> scope, K kind):
-    if !(kind is Widget):
-        error_at(scope.scene_location, s(type_name(K)) + " is not a Widget"s)
-
-# Reports a rule of events or simulation_events that gives something else.
-fun<E> check_handler(E handler, StringLiteral location):
-    if !(handler is EventHandler):
-        error_at(location, s(type_name(E)) + " is not an EventHandler"s)
-
 fun<G, V, T> enter_simulation(UIScope<G> scope, V path, T value):
     let handlers : simulation_events(V)
-    check_handler(handlers, source_location(simulation_events(V)))
     if !(handlers is Events<>):
         let match : EventMatch
         match.location = source_location(simulation_events(V))

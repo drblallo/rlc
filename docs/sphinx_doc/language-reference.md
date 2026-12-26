@@ -739,6 +739,42 @@ Map results can refer to action classes generated while checking
 action bodies. A type needed earlier in a declaration must already
 be available when the compiler checks that declaration.
 
+#### Checking what a map gives
+
+A map can say which trait its results must have:
+
+```rlc
+trait<T> Widget:
+    fun is_widget(T kind)
+
+cls Label:
+    Int text
+
+cls Circle:
+    Int radius
+
+fun is_widget(Label kind):
+    return
+
+map kind_of -> Widget:
+    Int -> Label
+
+fun main() -> Int:
+    let kind : kind_of(Int)
+    return 0
+```
+
+A rule `Bool -> Circle` is now an error, also in another file that writes
+only `map kind_of:`.
+
+```text
+error: Circle is not a Widget, so kind_of cannot give it
+```
+
+A result that depends on a parameter, as in `for<T> T[2] -> T`, or on a
+call is checked each time the rule is used. The trait does not choose
+between rules. It must have a single parameter.
+
 #### Locating the selected rule
 
 `source_location(storage(Bool))` returns the location of the selected

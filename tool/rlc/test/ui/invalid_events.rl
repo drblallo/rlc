@@ -49,9 +49,9 @@
 # NO-FIELD: no_field.rl:3:13: error: Game has no field named valuez
 # NAMED: error: use a path capture, as in for<I> Game.units[I], instead of a named Index
 # KIND: kind.rl:3:5: error: Circle is not a Widget, so it cannot be an argument of Column
-# SHOWN: shown.rl:3:13: error: Circle is not a Widget
+# SHOWN: shown.rl:3:13: error: Circle is not a Widget, so to_scene cannot give it
 # HANDLER: handler.rl:3:5: error: Label<Text{}> is not an EventHandler, so it cannot be an argument of Button
-# GIVEN: given.rl:6:30: error: Unseen is not an EventHandler
+# GIVEN: given.rl:6:30: error: Unseen is not an EventHandler, so simulation_events cannot give it
 # ARGUMENT: argument.rl:3:5: error: Unseen is not an EventArgument, so it cannot be an argument of OnClick
 # ELEMENT: element.rl:3:5: error: OnClick<GamePick> is not a CollectionItem, so it cannot be an argument of Grid
 # HOVER: hover.rl:3:5: error: GamePick is not a Selection, so it cannot be an argument of OnHover

@@ -31,7 +31,6 @@ fun<G, K, V> inspect_kind(SceneInspector<G> inspector, K kind, V value):
     inspect_kind(inspector, kind, value, empty)
 
 fun<G, K, V, C, P> inspect_kind(SceneInspector<G> inspector, K kind, V value, Cursor<C, P> pending):
-    check_widget(inspector.scope, kind)
     record_target(inspector, kind, kind_events(inspector.scope, kind, pending.handlers))
     let rest : Cursor<C, child_events(K, P)>
     inspect_branch(inspector, kind, value, rest)

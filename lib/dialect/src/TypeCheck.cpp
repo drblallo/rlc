@@ -1808,6 +1808,7 @@ namespace mlir::rlc
 				declareActionEntities,
 				deduceEntitiesBodies,
 				deduceTraitTypes,
+				mlir::rlc::collectMapTraits,
 				typeCheckCompileTimeFunctionsBeforeActions,
 			};
 			for (auto stage : stages)

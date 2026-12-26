@@ -322,7 +322,6 @@ fun<K, V, G, Language L, C, P> class_simulation(K kind, V value, Emitter<G, L> o
 # The widget of kind with the clicks on it, declared under a name made of
 # its caption or the path it shows, and its kind.
 fun<V, K, G, Language L, C, P> class_kind(K kind, V value, Emitter<G, L> out, String expr, Cursor<C, P> pending) -> Emitted:
-    check_widget(out.scope, kind)
     let clicks = kind_events(out.scope, kind, pending.handlers)
     let handlers = ""s
     if clicks.size() != 0:

@@ -5,6 +5,9 @@
 
 namespace mlir::rlc
 {
+	class CompileTimeEvaluator;
+	class ReturnTypeStatement;
+
 	// Whether type is a class that asks something of its template arguments
 	// that is not already known to hold.
 	bool hasRequirements(mlir::Type type);
@@ -30,6 +33,18 @@ namespace mlir::rlc
 			mlir::Location location,
 			ValueTable& table,
 			bool emitErrors = true);
+
+	// Checks the assumptions written before statement on the type it returned.
+	// Evaluating their own types would repeat the calls inside of them, which
+	// takes exponential time with nested rules.
+	mlir::LogicalResult checkReturnedType(
+			CompileTimeEvaluator& evaluator,
+			ReturnTypeStatement statement,
+			mlir::Type result);
+
+	// Finds the traits that maps ask of what their rules give, as in
+	// map to_scene -> Widget.
+	mlir::LogicalResult collectMapTraits(mlir::ModuleOp module);
 
 	// Emits a RequireOp for each of the types at the insertion point, and
 	// empties the list. With onlyConcrete, skips those that depend on template

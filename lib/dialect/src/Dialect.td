@@ -58,6 +58,18 @@ def RLC_Dialect : Dialect {
 		llvm::SmallVector<Requirement, 2> required;
 	};
 	llvm::StringMap<ClassRequirements> classRequirements;
+	// The trait that map NAME -> Trait asks of what its rules give, by the name
+	// of the map. The rules can be in other files.
+	llvm::StringMap<mlir::StringAttr> mapTraits;
+	// The types that were found to implement a trait, for the checks of classes
+	// and maps.
+	llvm::DenseSet<std::pair<mlir::Type, mlir::Type>> satisfiedTraits;
+	// The same by the name of the trait, which is what a map knows. Rules are
+	// evaluated often, and finding the trait takes time.
+	llvm::DenseSet<std::pair<mlir::Type, mlir::StringAttr>> checkedMapResults;
+	// The results of compile time functions whose classes, nested ones too, had
+	// their requirements checked.
+	llvm::DenseSet<mlir::Type> checkedResults;
 	// The types whose requirements hold. Functions are only added, so a type
 	// that is here stays here.
 	llvm::DenseSet<mlir::Type> satisfiedRequirements;

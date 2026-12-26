@@ -88,6 +88,43 @@ namespace mlir::rlc
 		return evaluated;
 	}
 
+	// "Circle is not a Widget"
+	static mlir::InFlightDiagnostic missingTrait(
+			mlir::Type type, llvm::StringRef trait, mlir::Location location)
+	{
+		auto error = mlir::emitError(location);
+		error << prettyType(type) << " is not "
+					<< (llvm::StringRef("AEIOU").contains(trait.front()) ? "an " : "a ")
+					<< trait.str();
+		return error;
+	}
+
+	static TraitMetaType findTrait(
+			mlir::ModuleOp module, mlir::StringAttr name, mlir::Location location)
+	{
+		for (auto definition : module.getOps<TraitDefinition>())
+			if (definition.getMetaType().getName() == name.getValue())
+				return definition.getMetaType();
+		mlir::emitError(location) << "No known trait named " << name.str();
+		return nullptr;
+	}
+
+	// typeRespectsTrait, remembering the types that do.
+	static bool implements(
+			mlir::Type type,
+			TraitMetaType trait,
+			mlir::Location location,
+			ValueTable& table)
+	{
+		auto& satisfied = dialectOf(type).satisfiedTraits;
+		if (satisfied.contains({ type, trait }))
+			return true;
+		if (trait.typeRespectsTrait(location, type, table).failed())
+			return false;
+		satisfied.insert({ type, trait });
+		return true;
+	}
+
 	static void explain(
 			mlir::ModuleOp module,
 			mlir::Type type,
@@ -96,12 +133,7 @@ namespace mlir::rlc
 			mlir::Location location,
 			ValueTable& table)
 	{
-		auto article =
-				llvm::StringRef("AEIOU").contains(trait.getName().front())
-						? "an"
-						: "a";
-		mlir::emitError(location)
-				<< prettyType(argument) << " is not " << article << " " << trait.getName().str()
+		missingTrait(argument, trait.getName(), location)
 				<< ", so it cannot be an argument of "
 				<< mlir::cast<ClassType>(type).getName();
 		for (auto decl : module.getOps<ClassDeclaration>())
@@ -129,20 +161,14 @@ namespace mlir::rlc
 						return checkRequirements(
 											 module, argument, location, table, emitErrors)
 								.succeeded();
-					TraitMetaType trait;
-					for (auto definition : module.getOps<TraitDefinition>())
-						if (definition.getMetaType().getName() == name.getValue())
-							trait = definition.getMetaType();
+					auto trait = findTrait(module, name, location);
 					if (not trait)
-					{
-						mlir::emitError(location) << "No known trait named " << name.str();
 						return false;
-					}
 					llvm::SmallVector<mlir::Type> elements = { argument };
 					if (auto pack = mlir::dyn_cast<TypePackType>(argument))
 						elements = llvm::to_vector(pack.getElements());
 					for (auto element : elements)
-						if (trait.typeRespectsTrait(location, element, table).failed())
+						if (not implements(element, trait, location, table))
 						{
 							if (emitErrors)
 								explain(module, type, element, trait, location, table);
@@ -153,6 +179,67 @@ namespace mlir::rlc
 		if (satisfied)
 			dialectOf(type).satisfiedRequirements.insert(type);
 		return mlir::success(satisfied);
+	}
+
+	// Checks require, whose type is type once its parameters are known.
+	static mlir::LogicalResult check(
+			mlir::ModuleOp module,
+			RequireOp require,
+			mlir::Type type,
+			ValueTable& table,
+			bool emitErrors = true)
+	{
+		auto location = require.getLoc();
+		auto name = require.getTraitAttr();
+		if (name == nullptr)
+			return checkRequirements(module, type, location, table, emitErrors);
+		auto trait = findTrait(module, name, location);
+		if (not trait)
+			return mlir::failure();
+		if (implements(type, trait, location, table))
+			return mlir::success();
+		if (emitErrors)
+			missingTrait(type, name.getValue(), location)
+					<< ", so " << require.getMapAttr().str() << " cannot give it";
+		return mlir::failure();
+	}
+
+	mlir::LogicalResult collectMapTraits(mlir::ModuleOp module)
+	{
+		auto& dialect = *module.getContext()->getLoadedDialect<RLCDialect>();
+		dialect.mapTraits.clear();
+		dialect.satisfiedTraits.clear();
+		dialect.checkedResults.clear();
+		dialect.checkedMapResults.clear();
+		llvm::StringMap<mlir::Location> locations;
+		for (auto& op : module.getOps())
+		{
+			auto name = op.getAttrOfType<mlir::StringAttr>("map_trait");
+			if (not name)
+				continue;
+			mlir::Location location =
+					op.getAttrOfType<mlir::LocationAttr>("map_trait_location");
+			auto map = op.getAttrOfType<mlir::StringAttr>("map_header");
+			auto trait = findTrait(module, name, location);
+			if (not trait)
+				return mlir::failure();
+			if (trait.getTemplateParameters().size() != 1)
+				return mlir::emitError(location)
+							 << "the trait of a map must have one parameter, but "
+							 << name.str() << " has "
+							 << trait.getTemplateParameters().size();
+			auto [previous, inserted] =
+					dialect.mapTraits.try_emplace(map.getValue(), name);
+			if (not inserted and previous->second != name)
+			{
+				mlir::emitError(location) << "map " << map.str() << " already gives a "
+																	<< previous->second.str();
+				return mlir::emitRemark(locations.at(map.getValue()))
+							 << "Declared here";
+			}
+			locations.try_emplace(map.getValue(), location);
+		}
+		return mlir::success();
 	}
 
 	void emitRequirements(
@@ -191,9 +278,9 @@ namespace mlir::rlc
 		{
 			auto type = require.getRequired();
 			auto& reported = dialectOf(type).reportedRequirements;
-			bool known = reported.contains(type) and not skipBranches;
-			if (known or
-					checkRequirements(module, type, require.getLoc(), table).failed())
+			bool known = reported.contains(type) and not skipBranches and
+									 not require.getTraitAttr();
+			if (known or check(module, require, type, table).failed())
 			{
 				result = mlir::failure();
 				if (not known)
@@ -207,19 +294,25 @@ namespace mlir::rlc
 		return result;
 	}
 
-	// The interpreter and the evaluation of compile time functions arrive here
-	// once they know the types.
-	mlir::LogicalResult RequireOp::evaluate(CompileTimeEvaluator& evaluator)
+	// Checks require for type, or leaves it for later when it could still hold.
+	static mlir::LogicalResult checkOrDefer(
+			CompileTimeEvaluator& evaluator, RequireOp require, mlir::Type type)
 	{
-		auto type = evaluator.instantiate(getRequired(), getLoc());
-		if (mlir::failed(type))
-			return mlir::failure();
-		if (not canCheckRequirements(*type))
+		auto& dialect = dialectOf(type);
+		auto name = require.getTraitAttr();
+		if (name ? dialect.checkedMapResults.contains({ type, name })
+						 : dialect.satisfiedRequirements.contains(type))
+			return mlir::success();
+		if (not canCheckRequirements(type))
 			return mlir::success();
 		auto module = evaluator.getModule();
 		auto& table = evaluator.getSymbolTable();
-		if (checkRequirements(module, *type, getLoc(), table, false).succeeded())
+		if (check(module, require, type, table, false).succeeded())
+		{
+			if (name)
+				dialect.checkedMapResults.insert({ type, name });
 			return mlir::success();
+		}
 		// While some signatures are not known, such as those that use the types
 		// generated by actions, a missing function may appear later. The
 		// assumption is checked after that.
@@ -228,9 +321,71 @@ namespace mlir::rlc
 			{
 				mlir::OpBuilder builder(module.getContext());
 				builder.setInsertionPointToEnd(module.getBody());
-				markSynthetic(RequireOp::create(builder, getLoc(), *type));
+				markSynthetic(RequireOp::create(
+						builder,
+						require.getLoc(),
+						mlir::TypeAttr::get(type),
+						require.getTraitAttr(),
+						require.getMapAttr()));
 				return mlir::success();
 			}
-		return checkRequirements(module, *type, getLoc(), table);
+		return check(module, require, type, table);
+	}
+
+	// The interpreter and the evaluation of compile time functions arrive here
+	// once they know the types.
+	mlir::LogicalResult RequireOp::evaluate(CompileTimeEvaluator& evaluator)
+	{
+		// checkReturnedType does it
+		auto* next = getOperation()->getNextNode();
+		while (mlir::isa_and_nonnull<RequireOp>(next))
+			next = next->getNextNode();
+		if (mlir::isa_and_nonnull<ReturnTypeStatement>(next))
+			return mlir::success();
+
+		auto type = evaluator.instantiate(getRequired(), getLoc());
+		if (mlir::failed(type))
+			return mlir::failure();
+		return checkOrDefer(evaluator, *this, *type);
+	}
+
+	// Checks what require asks of the classes written in type.
+	static mlir::LogicalResult checkWrittenClasses(
+			CompileTimeEvaluator& evaluator, RequireOp require, mlir::Type type)
+	{
+		auto cls = mlir::dyn_cast<ClassType>(type);
+		if (not cls or dialectOf(type).checkedResults.contains(type))
+			return mlir::success();
+		for (auto argument : cls.getExplicitTemplateParameters())
+			if (checkWrittenClasses(evaluator, require, argument).failed())
+				return mlir::failure();
+		if (checkOrDefer(evaluator, require, type).failed())
+			return mlir::failure();
+		dialectOf(type).checkedResults.insert(type);
+		return mlir::success();
+	}
+
+	mlir::LogicalResult checkReturnedType(
+			CompileTimeEvaluator& evaluator,
+			ReturnTypeStatement statement,
+			mlir::Type result)
+	{
+		bool checkedClasses = false;
+		auto* previous = statement->getPrevNode();
+		for (; auto require = mlir::dyn_cast_or_null<RequireOp>(previous);
+				 previous = previous->getPrevNode())
+		{
+			if (require.getTraitAttr())
+			{
+				if (checkOrDefer(evaluator, require, result).failed())
+					return mlir::failure();
+				continue;
+			}
+			if (not checkedClasses and
+					checkWrittenClasses(evaluator, require, result).failed())
+				return mlir::failure();
+			checkedClasses = true;
+		}
+		return mlir::success();
 	}
 }	 // namespace mlir::rlc

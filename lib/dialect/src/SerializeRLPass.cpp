@@ -140,7 +140,10 @@ namespace mlir::rlc
 						continue;
 					if (auto name = op.getAttrOfType<mlir::StringAttr>("map_header"))
 					{
-						*OS << "map " << name.getValue() << ":";
+						*OS << "map " << name.getValue();
+						if (auto trait = op.getAttrOfType<mlir::StringAttr>("map_trait"))
+							*OS << " -> " << trait.getValue();
+						*OS << ":";
 						if (auto comment =
 										op.getAttrOfType<mlir::StringAttr>("map_comment"))
 							*OS << " #" << comment.getValue();

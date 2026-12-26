@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+#include "rlc/dialect/TypeRequirements.hpp"
 #include "rlc/dialect/CompileTimeEvaluator.hpp"
 
 #include <cmath>
@@ -1387,6 +1388,8 @@ mlir::LogicalResult ReturnTypeStatement::evaluate(
 {
 	auto result = evaluator.instantiate(getReturned(), getLoc());
 	if (mlir::failed(result))
+		return mlir::failure();
+	if (checkReturnedType(evaluator, *this, *result).failed())
 		return mlir::failure();
 	CtValue value(mlir::TypeAttr::get(*result));
 	value.origin = getShugarizedType().getLocation().getStart();

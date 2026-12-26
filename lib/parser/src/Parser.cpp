@@ -2893,6 +2893,15 @@ Expected<mlir::Operation*> Parser::mapDeclaration()
 	next();	 // contextual "map"
 	EXPECT(Token::Identifier);
 	auto name = builder.getStringAttr(lIdent);
+	// map NAME -> Trait: what the rules give must implement the trait
+	mlir::StringAttr trait;
+	auto traitLocation = getCurrentSourcePos();
+	if (accept<Token::Arrow>())
+	{
+		traitLocation = getCurrentSourcePos();
+		EXPECT(Token::Identifier);
+		trait = builder.getStringAttr(lIdent);
+	}
 	EXPECT(Token::Colons);
 	TRY(header, endOfLine());
 	EXPECT(Token::Indent);
@@ -2905,6 +2914,11 @@ Expected<mlir::Operation*> Parser::mapDeclaration()
 		{
 			first = op;
 			first->setAttr("map_header", name);
+			if (trait)
+			{
+				first->setAttr("map_trait", trait);
+				first->setAttr("map_trait_location", mlir::LocationAttr(traitLocation));
+			}
 			if (*header)
 			{
 				first->setAttr("map_comment", header->getTextAttr());
