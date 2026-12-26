@@ -1,5 +1,6 @@
 #define Py_LIMITED_API
 #include <Python.h>
+#include <string.h>
 
 #ifdef _WIN32
 #	define EXPORT __declspec(dllexport)
@@ -76,6 +77,12 @@ cleanup:
 
 static void call_python_print(PyObject *object)
 {
+	if (!object)
+	{
+		fprintf(stderr, "Could not print an empty PyObject\n");
+		return;
+	}
+
 	// Ensure that the GIL is held, if necessary
 	PyGILState_STATE gstate = PyGILState_Ensure();
 
@@ -120,41 +127,53 @@ EXPORT void rl_to_pyobject__int64_t_strlit_r_PyObject(
 	PyGILState_Release(gstate);
 }
 
+// Calls `callable`, and returns whether it did not fail. The GIL must be held.
+static int8_t call_object(PyObject *callable, PyObject **arg, int64_t count)
+{
+	PyObject *args = PyTuple_New(count);
+	if (!args)
+	{
+		PyErr_Print();
+		return 0;
+	}
+	for (int64_t i = 0; i != count; i++)
+	{
+		if (!arg[i])
+		{
+			fprintf(
+					stderr,
+					"Argument %lld of the call is an empty PyObject\n",
+					(long long) i);
+			Py_DECREF(args);
+			return 0;
+		}
+		Py_INCREF(arg[i]);
+		PyTuple_SetItem(args, i, arg[i]);
+	}
+
+	PyObject *result = PyObject_CallObject(callable, args);
+	Py_DECREF(args);
+	if (!result)
+	{
+		PyErr_Print();
+		fprintf(stderr, "Method call failed\n");
+		return 0;
+	}
+	Py_DECREF(result);
+	return 1;
+}
+
 EXPORT void rl_pyinvoke__PyObject_PyObject_int64_t_r_bool(
 		int8_t *out, PyObject **obj, PyObject **arg, int64_t *count)
 {
 	PyGILState_STATE gstate = PyGILState_Ensure();
-	if (*obj && PyCallable_Check(*obj))
-	{
-		PyObject *args = PyTuple_New(*count);
-		for (int i = 0; i != *count; i++)
-		{
-			Py_INCREF(arg[i]);
-			PyTuple_SetItem(args, i, arg[i]);
-		}
-
-		PyObject *result = PyObject_CallObject(*obj, args);
-		Py_DECREF(args);
-
-		if (result == NULL)
-		{
-			PyErr_Print();
-			fprintf(stderr, "Method call failed\n");
-			*out = 0;
-		}
-		else
-		{
-			Py_DECREF(result);
-			*out = 1;
-		}
-	}
-	else
-	{
-		PyErr_Print();
+	*out = 0;
+	if (!*obj)
+		fprintf(stderr, "Could not call an empty PyObject\n");
+	else if (!PyCallable_Check(*obj))
 		fprintf(stderr, "Could not call object\n");
-		*out = 0;
-	}
-
+	else
+		*out = call_object(*obj, arg, *count);
 	PyGILState_Release(gstate);
 }
 
@@ -166,41 +185,24 @@ EXPORT void rl_pyinvoke__PyObject_strlit_PyObject_int64_t_r_bool(
 		int64_t *count)
 {
 	PyGILState_STATE gstate = PyGILState_Ensure();
+	*out = 0;
+	if (!*obj)
+	{
+		fprintf(stderr, "Could not call '%s' of an empty PyObject\n", *method_name);
+		PyGILState_Release(gstate);
+		return;
+	}
+
 	PyObject *method = PyObject_GetAttrString(*obj, *method_name);
 	if (method && PyCallable_Check(method))
-	{
-		PyObject *args = PyTuple_New(*count);
-		for (int i = 0; i != *count; i++)
-		{
-			Py_INCREF(arg[i]);
-			PyTuple_SetItem(args, i, arg[i]);
-		}
-
-		PyObject *result = PyObject_CallObject(method, args);
-		Py_DECREF(args);
-		Py_DECREF(method);
-
-		if (result == NULL)
-		{
-			PyErr_Print();
-			fprintf(stderr, "Method call failed\n");
-			*out = 0;
-		}
-		else
-		{
-			Py_DECREF(result);
-			*out = 1;
-		}
-	}
+		*out = call_object(method, arg, *count);
 	else
 	{
-		PyErr_Print();
+		if (!method)
+			PyErr_Print();
 		fprintf(stderr, "Method '%s' not found or not callable\n", *method_name);
-		if (method)
-			Py_DECREF(method);
-		*out = 0;
 	}
-
+	Py_XDECREF(method);
 	PyGILState_Release(gstate);
 }
 
@@ -226,7 +228,7 @@ EXPORT void rl_pyref_increase__PyObject(PyObject **self)
 EXPORT void rl_to_pyobject__int64_t_r_PyObject(PyObject **result, int64_t *in)
 {
 	PyGILState_STATE gstate = PyGILState_Ensure();
-	*result = PyLong_FromLong(*in);
+	*result = PyLong_FromLongLong(*in);
 	PyGILState_Release(gstate);
 }
 
@@ -234,6 +236,16 @@ EXPORT void rl_to_pyobject__double_r_PyObject(PyObject **result, double *in)
 {
 	PyGILState_STATE gstate = PyGILState_Ensure();
 	*result = PyFloat_FromDouble(*in);
+	PyGILState_Release(gstate);
+}
+
+EXPORT void rl_to_pyobject__strlit_r_PyObject(
+		PyObject **result, const char **in)
+{
+	PyGILState_STATE gstate = PyGILState_Ensure();
+	*result = PyUnicode_DecodeUTF8(*in, strlen(*in), "replace");
+	if (!*result)
+		PyErr_Print();
 	PyGILState_Release(gstate);
 }
 

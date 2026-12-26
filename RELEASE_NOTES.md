@@ -32,6 +32,9 @@ Other changes that can be noticed:
 * `BInt` and `LinearlyDistributedInt` can be divided, and a `String` can be
   added to a literal.
 * `max`, `min` and `abs` take a `Float` too.
+* The loop over a `range` of a negative size ends at once.
+* In `python`, calling an empty `PyObject`, or passing one to a call, returns
+  false. Literals can be converted, and functions called without arguments.
 
 ## Arithmetic compatibility
 

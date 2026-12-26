@@ -1,6 +1,8 @@
 # Calls from Rulebook to Python, for programs that Python loads.
 
 # A reference to an object of Python, which stays alive as long as this does.
+# It is empty until one is assigned to it. Calling an empty one, or passing it
+# to a call, prints an error and returns false.
 cls PyObject:
     OwningPtr<Int> _ptr
 
@@ -24,6 +26,10 @@ cls PyObject:
     fun call(PyObject args) -> Bool:
         return pyinvoke(self, args, 1)
 
+    fun call() -> Bool:
+        let x : PyObject
+        return pyinvoke(self, x, 0)
+
     # Releases the object.
     fun drop():
         pyref_decrease(self)
@@ -45,6 +51,7 @@ ext fun pyref_increase(PyObject self)
 ext fun to_pyobject(Int value) -> PyObject 
 ext fun to_pyobject(Bool value) -> PyObject 
 ext fun to_pyobject(Float value) -> PyObject 
+ext fun to_pyobject(StringLiteral value) -> PyObject
 
 # What `call` uses. `args` is the first of `size` arguments.
 ext fun pyinvoke(PyObject obj, StringLiteral name, PyObject args, Int size) -> Bool
@@ -58,6 +65,8 @@ ext fun pyprint(PyObject obj)
 
 # Returns `obj` as an object of its class in the Python wrapper. It is not a
 # copy, so it must not be used after `obj` is gone.
+# The wrapper must be a file called `wrapper.py`, otherwise what is returned is
+# empty.
 fun<T> to_pyobject(T obj) -> PyObject:
     let name = __builtin_mangled_name(obj)
     return to_pyobject(__builtin_as_ptr_do_not_use(obj), name) 

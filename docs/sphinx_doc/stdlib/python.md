@@ -15,6 +15,8 @@ cls PyObject
 ```
 
 A reference to an object of Python, which stays alive as long as this does.
+It is empty until one is assigned to it. Calling an empty one, or passing it
+to a call, prints an error and returns false.
 
 ### Methods of PyObject
 
@@ -30,6 +32,7 @@ if there is no such method or if it raises an error.
 ```rlc
 fun<Int X> call(PyObject[X] args) -> Bool
 fun call(PyObject args) -> Bool
+fun call() -> Bool
 ```
 
 Calls the object, as a function. Its result is lost. Returns false if it
@@ -75,6 +78,7 @@ Prints an object, as Python does.
 ext fun to_pyobject(Int value) -> PyObject
 ext fun to_pyobject(Bool value) -> PyObject
 ext fun to_pyobject(Float value) -> PyObject
+ext fun to_pyobject(StringLiteral value) -> PyObject
 ```
 
 Returns the value as an object of Python.
@@ -91,3 +95,5 @@ fun<T> to_pyobject(T obj) -> PyObject
 
 Returns `obj` as an object of its class in the Python wrapper. It is not a
 copy, so it must not be used after `obj` is gone.
+The wrapper must be a file called `wrapper.py`, otherwise what is returned is
+empty.
