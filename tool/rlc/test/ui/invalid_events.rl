@@ -23,6 +23,7 @@
 # RUN: not rlc %t/argument.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=ARGUMENT
 # RUN: not rlc %t/element.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=ELEMENT
 # RUN: not rlc %t/hover.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=HOVER
+# RUN: not rlc %t/index.rl %stdlib/ui/pygame_entry.rl -i %stdlib --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s --check-prefix=INDEX
 # UNSUPPORTED: interpret
 
 # Mistakes in the events of a scene. The backends read the indices
@@ -55,6 +56,7 @@
 # ARGUMENT: argument.rl:3:5: error: Unseen is not a UIValue, so it cannot be an argument of OnClick
 # ELEMENT: element.rl:3:5: error: OnClick<GamePick> is not a CollectionItem, so it cannot be an argument of Grid
 # HOVER: hover.rl:3:5: error: GamePick is not a Selection, so it cannot be an argument of OnHover
+# INDEX: index.rl:8:5: error: Position is not a CollectionIndex, so it cannot be an argument of Get
 
 #--- base.rl
 import ui.inspect
@@ -228,3 +230,13 @@ map to_scene:
 import base
 map to_scene:
     Game -> WithEvents<Item, OnHover<GamePick, Constant<1>>>
+
+#--- index.rl
+import base
+# an index must be a UIValue too
+cls Position:
+    Bool unused
+fun is_collection_index(Position index):
+    return
+map to_scene:
+    Game -> Button<"a", OnClick<GamePick, Get<Position, "id">>>

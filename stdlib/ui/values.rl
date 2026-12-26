@@ -63,3 +63,15 @@ fun<V> enum_names(V value) -> Vector<String>:
             names.append(s(as_string_literal(member)))
             i = i + 1
     return names
+
+# the frame of an action keeps where it resumes in a field the scene does
+# not show, as to_observation_tensor does
+fun is_internal(StringLiteral name) -> Bool:
+    return s(name) == "resume_index"
+
+# Whether a value has a field with a name.
+fun<R> has_field(R value, StringLiteral wanted) -> Bool:
+    for name, f of value:
+        if s(name) == s(wanted):
+            return true
+    return false

@@ -2,7 +2,7 @@
 # in the language L of a backend: ui/python_classes.rl for pygame and
 # ui/javascript_classes.rl for a browser canvas.
 #
-# Each kind of the scene (see ui/scene.rl) decides here what its widget
+# Each kind of the scene (see ui/drawable.rl) decides here what its widget
 # shows: its children and the fields each child receives, the faces of a
 # cell, the text of a label, and what a click does. The backend writes that
 # as a class of its language, with one template for each kind.

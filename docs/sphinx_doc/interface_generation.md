@@ -356,7 +356,7 @@ To change it, these are the files:
 
 | File | What it does |
 | --- | --- |
-| [`ui.scene`](stdlib/ui/scene.md) | declares what you can write in a rule |
+| [`ui.scene`](stdlib/ui/scene.md) | declares what you can write in a rule, in one module for each trait |
 | [`ui.widget_classes`](stdlib/ui/widget_classes.md) | `write_class` |
 | [`ui.bindings`](stdlib/ui/bindings.md) | checks the clicks |
 | [`ui.python_classes`](stdlib/ui/python_classes.md), [`ui.javascript_classes`](stdlib/ui/javascript_classes.md) | the text of the classes in each language |

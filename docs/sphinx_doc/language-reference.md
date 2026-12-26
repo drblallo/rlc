@@ -913,7 +913,7 @@ and the steps `[PathField<"entries">, PathIndex<Int, 0>]`.
 
 Like `field_paths(P)`, the step list can be expanded into a variadic
 class with `Record<path_steps(P)...>` inside a compile-time function.
-The standard library module `ui.scene` declares `PathField` and
+The standard library module `ui.collection_index` declares `PathField` and
 `PathIndex` for matching the generated types. The reflection builtins
 themselves need no UI import.
 

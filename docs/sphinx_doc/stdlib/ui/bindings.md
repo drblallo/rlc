@@ -336,7 +336,7 @@ trait<T> UIIndex:
     fun index_name(T index) -> StringLiteral
 ```
 
-**Satisfied by:** [`Index`](../ui/scene.md#index).
+**Satisfied by:** [`Index`](../ui/collection_index.md#index).
 
 ## UIBounded
 
@@ -482,7 +482,7 @@ trait<T> UIChoice:
 A choice between the values of an argument. The names of the choice
 replace those of the values.
 
-**Satisfied by:** [`Choice`](../ui/scene.md#choice), [`Values`](../ui/scene.md#values).
+**Satisfied by:** [`Choice`](../ui/action_input.md#choice), [`Values`](../ui/action_input.md#values).
 
 ### InputNumber
 

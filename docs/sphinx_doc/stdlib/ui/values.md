@@ -69,3 +69,16 @@ fun<V> enum_names(V value) -> Vector<String>
 ```
 
 The names of the members of the enum V, in order.
+
+```rlc
+fun is_internal(StringLiteral name) -> Bool
+```
+
+The frame of an action keeps where it resumes in a field the scene does
+not show, as to_observation_tensor does.
+
+```rlc
+fun<R> has_field(R value, StringLiteral wanted) -> Bool
+```
+
+Whether a value has a field with a name.

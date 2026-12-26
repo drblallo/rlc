@@ -21,13 +21,23 @@
 | [`serialization.print`](serialization/print.md) | Printing to the standard output |
 | [`serialization.to_byte_vector`](serialization/to_byte_vector.md) | How values are written as bytes and read back |
 | [`string`](string.md) | Strings, and how values are written as text and read back |
+| [`ui.action_input`](ui/action_input.md) | Where the buttons made from actions get the arguments |
+| [`ui.behaviour`](ui/behaviour.md) | Which widgets take the clicks on them |
 | [`ui.bindings`](ui/bindings.md) | Resolve a scene branch to checked, backend-independent click descriptions |
+| [`ui.button_face`](ui/button_face.md) | What the buttons made from actions show |
 | [`ui.canvas_entry`](ui/canvas_entry.md) | The generator of the canvas interface (ui/javascript_classes.rl) |
+| [`ui.collection_index`](ui/collection_index.md) | The positions of the elements of collections |
+| [`ui.collection_item`](ui/collection_item.md) | What goes in a collection besides the widget of its elements |
+| [`ui.drawable`](ui/drawable.md) | What an interface can draw: texts, pictures, buttons, and the widgets that arrange others |
+| [`ui.event_handler`](ui/event_handler.md) | What the mouse does |
 | [`ui.inspect`](ui/inspect.md) | Enumerate a scene's interactive nodes in tree order, once per collection element type |
 | [`ui.javascript_classes`](ui/javascript_classes.md) | The classes of ui/widget_classes.rl as JavaScript, for the canvas base classes of stdlib/ui/canvas/base.mjs |
 | [`ui.pygame_entry`](ui/pygame_entry.md) | The generator that rlc-pygame runs, which writes the interface of the game as Python classes for pygame (ui/python_classes.rl) |
 | [`ui.python_classes`](ui/python_classes.md) | The classes of ui/widget_classes.rl as Python, for the pygame base classes of python/rlc/pygame_ui/base.py |
 | [`ui.python_values`](ui/python_values.md) | Values of the scene as Python source |
 | [`ui.scene`](ui/scene.md) | Describes how the state of a game is shown, independently of the library that draws it |
+| [`ui.scene_theme`](ui/scene_theme.md) | The colors and the sizes of an interface |
+| [`ui.selection`](ui/selection.md) | What a player selects |
+| [`ui.ui_value`](ui/ui_value.md) | The numbers that an interface gives to the actions and to the functions of a game |
 | [`ui.values`](ui/values.md) | Values of the scene that every backend writes in its own language: the text of strings, the names of colors and enums, the first face of a cell |
 | [`ui.widget_classes`](ui/widget_classes.md) | Writes the interface of a game as classes, one for each distinct widget, in the language L of a backend: ui/python_classes.rl for pygame and ui/javascript_classes.rl for a browser canvas |

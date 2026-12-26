@@ -262,8 +262,11 @@ have the constrained parameter: `OverloadResolver.cpp` takes the argument of
 such a class as proven, or generic code could not call them. The first
 operation of a block can be a `rlc.require`: use `firstWritten`.
 
-The traits of the interfaces are at the top of `ui/scene.rl` and what has
-them at its end. The first argument of `OnClick` has none, because an action
+Each trait of the interfaces has a module in `stdlib/ui`, with the classes
+that implement it and the map that gives it. `ui.scene` only imports them.
+A class is in the module of its narrowest trait, as `Index` in
+`collection_index`. `CollectionIndex` also asks for `is_ui_value`, so that an
+index is always a `UIValue`. The first argument of `OnClick` has none, because an action
 depends on the game. The tests are `class_traits.rl` and
 `ui/invalid_events.rl`.
 
