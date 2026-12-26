@@ -7,7 +7,7 @@ game. `ui.scene` imports this.
 import ui.ui_value
 ```
 
-It also imports [`ui.collection_index`](../ui/collection_index.md).
+It also imports [`ui.emitter`](../ui/emitter.md), [`ui.signatures`](../ui/signatures.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/ui_value.rl)
 
@@ -15,13 +15,14 @@ It also imports [`ui.collection_index`](../ui/collection_index.md).
 
 ```rlc
 trait<T> UIValue:
-    fun is_ui_value(T value)
+    fun<G, Language L> value_code(Emitter<G, L> out, T value) -> ValueCode
 ```
 
 A number that the interface gives to an action or to a function: a
-`Constant`, the position of what is clicked, what is `Selected`.
+`Constant`, the position of what is clicked, what is `Selected`. `value_code`
+returns how the interface computes it.
 
-**Satisfied by:** [`Add`](#add), [`Call`](#call), [`Constant`](#constant), [`Get`](#get), [`Index`](../ui/collection_index.md#index), [`Selected`](#selected).
+**Satisfied by:** [`Add`](#add), [`Call`](#call), [`Constant`](#constant), [`OwnValue`](#ownvalue), [`Selected`](#selected).
 
 ## Constant
 
@@ -29,32 +30,41 @@ A number that the interface gives to an action or to a function: a
 cls<Int N> Constant
 ```
 
-Integer expressions in positional event arguments.
+Always the same number.
 
-**Satisfies:** [`ActionInput`](../ui/action_input.md#actioninput), [`UIValue`](#uivalue).
+**Satisfies:** [`UIValue`](#uivalue).
 
-## Add
+## PathIndex
 
 ```rlc
-cls<UIValue L, UIValue R> Add:
-    L left
-    R right
+cls<T, Int N> PathIndex
 ```
 
-The sum of two arguments.
-
-**Satisfies:** [`ActionInput`](../ui/action_input.md#actioninput), [`UIValue`](#uivalue).
+The position of an element in its collection: the `I` that
+`for<I> Game.units[I]` captures. N counts the collections around the element,
+from the outermost.
 
 ## Get
 
 ```rlc
-cls<CollectionIndex I, StringLiteral Name> Get:
+cls<Exactly<PathIndex> I, StringLiteral Name> Get:
     I index
 ```
 
-The collection element corresponding to I, even inside a child widget.
+The field Name of the element at the position I, also inside of a child
+widget: `Get<I, "id">` for the I of `for<I> Game.units[I]`.
 
-**Satisfies:** [`ActionInput`](../ui/action_input.md#actioninput), [`UIValue`](#uivalue).
+## Add
+
+```rlc
+cls<UIValue A, UIValue B> Add:
+    A left
+    B right
+```
+
+The sum of two numbers.
+
+**Satisfies:** [`UIValue`](#uivalue).
 
 ## Selected
 
@@ -62,10 +72,10 @@ The collection element corresponding to I, even inside a child widget.
 cls<StringLiteral Name> Selected
 ```
 
-The value that a click stored with `Select<Name>`, as an argument of an
-event.
+The value that a click stored with `Select<Name>`. The action is not legal
+while nothing is selected.
 
-**Satisfies:** [`ActionInput`](../ui/action_input.md#actioninput), [`UIValue`](#uivalue).
+**Satisfies:** [`UIValue`](#uivalue).
 
 ## Call
 
@@ -74,10 +84,128 @@ cls<Function F, UIValue... Args> Call:
     Args args...
 ```
 
-What the exported function F returns for the game and the arguments, as
+What the function F of the game returns for the game and the arguments, as
 in OnClick\<GamePlaceBlip, Call\<spawn_index, X, Y>>. F takes the game
 followed by Int arguments and returns an Int. The click is not legal when
 the precondition of F does not hold, or when the action rejects the
 result, as a BInt does with a number out of its bounds.
 
-**Satisfies:** [`ActionInput`](../ui/action_input.md#actioninput), [`UIValue`](#uivalue).
+**Satisfies:** [`UIValue`](#uivalue).
+
+## Functions
+
+```rlc
+fun<G, Language L> known_code(Emitter<G, L> out, String code) -> ValueCode
+```
+
+Returns a number that always has a value.
+
+```rlc
+fun<G, Language L> optional_code(Emitter<G, L> out, String code) -> ValueCode
+```
+
+Returns a number that has no value at times.
+
+```rlc
+fun<G, Language L, V> any_code(Emitter<G, L> out, V value) -> ValueCode
+```
+
+Returns how the interface computes a value, whose type is a `UIValue`.
+
+```rlc
+fun<G, Language L, V> given_code(Emitter<G, L> out, V value) -> ValueCode
+```
+
+As `any_code`, for a value that is not that of a button.
+
+```rlc
+fun<G, Language L, Int N> value_code(Emitter<G, L> out, Constant<N> value) -> ValueCode
+fun<G, Language L, Int N> value_code(
+    Emitter<G, L> out,
+    PathIndex<Int, N> value
+) -> ValueCode
+fun<G, Language L, Int N, StringLiteral Name> value_code(
+    Emitter<G, L> out,
+    Get<PathIndex<Int, N>, Name> value
+) -> ValueCode
+fun<G, Language L, A, B> value_code(Emitter<G, L> out, Add<A, B> value) -> ValueCode
+fun<G, Language L, StringLiteral Name> value_code(
+    Emitter<G, L> out,
+    Selected<Name> value
+) -> ValueCode
+fun<G, Language L, Function F, Args...> value_code(
+    Emitter<G, L> out,
+    Call<F, Args...> value
+) -> ValueCode
+```
+
+## The arguments of buttons
+
+### OwnValue
+
+```rlc
+cls OwnValue
+```
+
+The value that a button stands for. An argument with this has a button for
+each of its values.
+
+**Satisfies:** [`UIValue`](#uivalue).
+
+### argument
+
+```rlc
+map argument -> UIValue:
+    for<T> T -> OwnValue
+```
+
+Where the buttons of ActionButtons, and the targets of ActionSpots, take the
+arguments of an action from: by the type of the argument, or by its path in
+the action. An argument without a rule has a button for each value.
+
+```rl
+map argument:
+    UnitId -> Selected<"unit">
+    GameHeal.amount -> Constant<1>
+```
+
+An argument that is a class receives the numbers in its fields, in order. A
+rule for the class gives its only number, as UnitId above, and the fields of
+one without a rule have rules of their own, as GameMove.position.x.
+
+### Titles
+
+```rlc
+cls<Int Count, StringLiteral[Count] Names> Titles:
+    Vector<String> names
+```
+
+Names for the values of an argument, from the smallest.
+
+#### Methods of Titles
+
+```rlc
+fun init()
+```
+
+### value_titles
+
+```rlc
+map value_titles -> Exactly<Titles>:
+    for<T> T -> Titles<[]>
+```
+
+How the buttons call the values of an argument, by its type or by its path in
+the action. Those without a rule are called as the members of an enum, "no"
+and "yes" for a Bool, or the numbers of a BInt.
+
+```rl
+map value_titles:
+    GameTurn.side -> Titles<["left", "right"]>
+```
+
+### Functions
+
+```rlc
+fun<G, Language L> value_code(Emitter<G, L> out, OwnValue value) -> ValueCode
+```

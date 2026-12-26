@@ -19,6 +19,7 @@
 import collections.vector
 import string
 import enum_utils
+import serialization.print
 
 # A type that lists its own values: `enumerate` appends all of them to
 # `output`. A Bool appends true and false.

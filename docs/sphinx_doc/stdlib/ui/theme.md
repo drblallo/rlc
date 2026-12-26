@@ -1,12 +1,12 @@
-# ui.scene_theme
+# ui.theme
 
 The colors and the sizes of an interface. `ui.scene` imports this.
 
 ```rlc
-import ui.scene_theme
+import ui.theme
 ```
 
-[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/scene_theme.rl)
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/theme.rl)
 
 ## Colors
 
@@ -28,7 +28,7 @@ enum Palette:
 
 The colors with a name.
 
-**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`EnumMembers`](../ui/values.md#enummembers), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Rgb
 
@@ -60,7 +60,7 @@ enum Inherit:
 
 A size, or the size of the theme.
 
-**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`EnumMembers`](../ui/values.md#enummembers), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Size
 
@@ -81,7 +81,7 @@ enum Weight:
 
 The thickness of a text, or that of the theme.
 
-**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`EnumMembers`](../ui/values.md#enummembers), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
 
 ### Sizes
 
@@ -105,17 +105,6 @@ texts.
 
 ## Themes
 
-### SceneTheme
-
-```rlc
-trait<T> SceneTheme:
-    fun is_scene_theme(T theme)
-```
-
-The colors and the sizes of a scene, which is a `Theme`.
-
-**Satisfied by:** [`Theme`](#theme).
-
 ### Colors
 
 ```rlc
@@ -137,17 +126,22 @@ theme.
 ### Theme
 
 ```rlc
-cls<Colors C> Theme
+cls<Colors C> Theme:
+    Colors colors
 ```
 
 The colors of a game, as `to_theme` gives them.
 
-**Satisfies:** [`SceneTheme`](#scenetheme).
+#### Methods of Theme
+
+```rlc
+fun init()
+```
 
 ### to_theme
 
 ```rlc
-map to_theme -> SceneTheme:
+map to_theme -> Exactly<Theme>:
     for<T> T -> Theme<Colors{}>
 ```
 

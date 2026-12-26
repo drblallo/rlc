@@ -5,9 +5,8 @@ import string
 import bounded_arg
 import collections.vector
 import hidden
-import ui.scene_theme
-import ui.collection_item
-import ui.event_handler
+import ui.theme
+import ui.event
 import ui.ui_value
 
 # What is drawn. A kind declared by a program needs this to go inside the
@@ -18,8 +17,15 @@ import ui.ui_value
 trait<T> Drawable:
     fun is_drawable(T kind)
 
-fun<Drawable K> is_collection_item(K item):
-    return
+# A widget that takes the clicks on it, as a `Button`. The rules of
+# `simulation_events` give a click to the first one they find. `Row` and
+# `Label` leave it to what is inside or around them. A program can make any
+# other widget take clicks:
+#
+#     fun is_clickable(HealthBar kind):
+#         return
+trait<T> Clickable:
+    fun is_clickable(T kind)
 
 # ---- showing one value
 
@@ -65,6 +71,9 @@ cls<Int Count, Face[Count] Faces> Cell:
 fun<Int Count, Face[Count] Faces> is_drawable(Cell<Count, Faces> kind):
     return
 
+fun<Int Count, Face[Count] Faces> is_clickable(Cell<Count, Faces> kind):
+    return
+
 # a fixed text
 cls<StringLiteral Title> Caption:
     Bool unused
@@ -95,6 +104,9 @@ cls<Circle C> Ring:
 fun<Circle C> is_drawable(Ring<C> kind):
     return
 
+fun<Circle C> is_clickable(Ring<C> kind):
+    return
+
 # A size in pixels. Without a color it has that of the cells of the theme.
 cls Rectangle:
     Int width
@@ -107,6 +119,9 @@ cls<Rectangle R> Filled:
     Bool unused
 
 fun<Rectangle R> is_drawable(Filled<R> kind):
+    return
+
+fun<Rectangle R> is_clickable(Filled<R> kind):
     return
 
 # The picture in File scaled to Width by Height pixels. The renderer is told
@@ -125,6 +140,9 @@ cls<StringLiteral Pattern, Int Width, Int Height> PictureOf:
     Bool unused
 
 fun<StringLiteral Pattern, Int Width, Int Height> is_drawable(PictureOf<Pattern, Width, Height> kind):
+    return
+
+fun<StringLiteral Pattern, Int Width, Int Height> is_clickable(PictureOf<Pattern, Width, Height> kind):
     return
 
 # ---- parts of the value
@@ -203,6 +221,9 @@ cls<Function F, Circle C, Drawable K> Disc:
 fun<Function F, Circle C, K> is_drawable(Disc<F, C, K> kind):
     return
 
+fun<Function F, Circle C, K> is_clickable(Disc<F, C, K> kind):
+    return
+
 # how a shape is drawn: with a line width pixels wide, or filled when it is 0
 cls Stroke:
     Int width
@@ -268,7 +289,7 @@ fun<Kinds...> is_drawable(Layers<Kinds...> kind):
 # the elements of an array in rows of Columns elements, each shown with
 # the kind of its type, or with the kind given after Columns, as in
 # Grid<3, Mark>
-cls<Int Columns, CollectionItem... Kinds> Grid:
+cls<Int Columns, Drawable... Kinds> Grid:
     Kinds children...
 
 fun<Int Columns, Kinds...> is_drawable(Grid<Columns, Kinds...> kind):
@@ -289,7 +310,7 @@ fun<T, Int Columns, Int Rows> matrix_layout(T[Columns][Rows] matrix) -> Grid<1, 
 
 # the elements of a vector or an array stacked vertically, each shown with
 # the kind of its type, or with the kind given, as in List<Label<Text{}>>
-cls<CollectionItem... Kinds> List:
+cls<Drawable... Kinds> List:
     Kinds children...
 
 fun<Kinds...> is_drawable(List<Kinds...> kind):
@@ -299,7 +320,7 @@ fun<Kinds...> is_drawable(List<Kinds...> kind):
 # at the column and row its fields X and Y hold, so that over a Grid in
 # Layers they appear on the squares of the grid. As in Grid, a kind given
 # after Y replaces the kind of the type of the elements.
-cls<StringLiteral X, StringLiteral Y, CollectionItem... Kinds> Scatter:
+cls<StringLiteral X, StringLiteral Y, Drawable... Kinds> Scatter:
     Kinds children...
 
 fun<StringLiteral X, StringLiteral Y, Kinds...> is_drawable(Scatter<X, Y, Kinds...> kind):
@@ -310,7 +331,7 @@ fun<StringLiteral X, StringLiteral Y, Kinds...> is_drawable(Scatter<X, Y, Kinds.
 # the collection. As a Scatter it takes no space, so that it lies over a
 # picture in Layers. Elements at the same pixel are put side by side, and an
 # element is not shown while the precondition of X or Y does not hold.
-cls<Function X, Function Y, CollectionItem... Kinds> Placed:
+cls<Function X, Function Y, Drawable... Kinds> Placed:
     Kinds children...
 
 fun<Function X, Function Y, Kinds...> is_drawable(Placed<X, Y, Kinds...> kind):
@@ -318,10 +339,28 @@ fun<Function X, Function Y, Kinds...> is_drawable(Placed<X, Y, Kinds...> kind):
 
 # Placed with a single function F, which returns any class with Int or BInt
 # fields x and y.
-cls<Function F, CollectionItem... Kinds> PlacedAt:
+cls<Function F, Drawable... Kinds> PlacedAt:
     Kinds children...
 
 fun<Function F, Kinds...> is_drawable(PlacedAt<F, Kinds...> kind):
+    return
+
+# How a Placed or a PlacedAt puts its elements. When `stacked`, those at the
+# same pixel are drawn over each other instead of side by side. With
+# `every_index` its functions take the position of each enclosing collection
+# too, outermost first.
+cls CollectionOptions:
+    Bool stacked
+    Bool every_index
+
+# A Placed or a PlacedAt with other options. On the models of the units of a
+# game, model_at takes the game, the number of the unit and that of the model:
+#
+#     WithOptions<CollectionOptions{every_index: true}, PlacedAt<model_at, Token>>
+cls<CollectionOptions O, Drawable K> WithOptions:
+    K child
+
+fun<CollectionOptions O, K> is_drawable(WithOptions<O, K> kind):
     return
 
 # ---- decoration
@@ -368,6 +407,9 @@ cls<Drawable K> Framed:
 fun<K> is_drawable(Framed<K> kind):
     return
 
+fun<K> is_clickable(Framed<K> kind):
+    return
+
 # The child without the marks of what can be clicked now, for a scene where
 # that is nearly everything. What is selected and what is under the mouse are
 # still marked.
@@ -391,27 +433,33 @@ fun<StringLiteral Name, K> is_drawable(Tooltip<Name, K> kind):
 # ---- clicks
 
 # A button with a title, and what it does.
-cls<StringLiteral Title, EventHandler... Handlers> Button:
+cls<StringLiteral Title, Event... Handlers> Button:
     Handlers handlers...
 
 fun<StringLiteral Title, Handlers...> is_drawable(Button<Title, Handlers...> kind):
     return
 
+fun<StringLiteral Title, Handlers...> is_clickable(Button<Title, Handlers...> kind):
+    return
+
 # Inline handlers for a particular occurrence of a widget.
-cls<Drawable K, EventHandler... Handlers> WithEvents:
+cls<Drawable K, Event... Handlers> WithEvents:
     K child
     Handlers handlers...
 
 fun<K, Handlers...> is_drawable(WithEvents<K, Handlers...> kind):
     return
 
+fun<Clickable K, Handlers...> is_clickable(WithEvents<K, Handlers...> kind):
+    return
+
 # ---- buttons made from actions
 
 # A row of buttons for Actions, titled after them: ActionButtons<GameEndMove>
-# is a button "End move". The rules of input tell where the arguments of an
-# action come from. One of them can be a choice between values, which makes
-# a button for each value: with an enum argument, ActionButtons<GameTurn>
-# makes the buttons "Turn left", "Turn right" and so on.
+# is a button "End move". The rules of `argument` tell where the arguments of
+# an action come from. One of them can have no rule, which makes a button for
+# each of its values: with an enum argument, ActionButtons<GameTurn> makes the
+# buttons "Turn left", "Turn right" and so on.
 cls<Actions...> ActionButtons:
     Actions items...
 
@@ -425,8 +473,8 @@ cls<Actions...> LegalButtons:
 fun<Actions...> is_drawable(LegalButtons<Actions...> kind):
     return
 
-# A target for each legal Action, with every value of the arguments that the
-# rules of input do not give. Each is centered at the pixel that the
+# A target for each legal Action, with every value of the arguments that no
+# rule of `argument` gives. Each is centered at the pixel that the
 # functions X and Y give from the game and the arguments of the action, as
 # Ints, and those at the same pixel are put side by side. K is what a target
 # looks like, and what marks it under the mouse. It shows the action, as the
@@ -448,6 +496,24 @@ cls<Action, Function F, Drawable K> ActionSpotsAt:
 
 fun<Action, Function F, K> is_drawable(ActionSpotsAt<Action, F, K> kind):
     return
+
+# The title of an action, as "End move" for GameEndMove. It shows an action, so
+# it goes in the rules of `button_face` and in ActionSpots.
+cls ActionTitle:
+    Bool unused
+
+fun is_drawable(ActionTitle kind):
+    return
+
+# What the button of an action shows instead of its title. The widget shows the
+# action, so that Field<"card", ...> shows the argument the button stands
+# for.
+#
+#     map button_face:
+#         GameWait -> Caption<"Stay in the harbor">
+#         GamePlay -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
+map button_face -> Drawable:
+    for<T> T -> ActionTitle
 
 # ---- animations
 

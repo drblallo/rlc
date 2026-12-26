@@ -31,6 +31,5 @@ fun check_paths() -> Int:
     let game : Game
     let targets = resolve_scene(game)
     assert(targets.size() == 1, "expected the cell handler")
-    let term = targets.get(0).clicks.get(0).arguments.get(0).terms.get(0)
-    assert(term.path_index and term.position == 0, "missing row index")
+    assert(targets.get(0).clicks.get(0).arguments.get(0).code == "self.indices[0]", "missing row index")
     return 0

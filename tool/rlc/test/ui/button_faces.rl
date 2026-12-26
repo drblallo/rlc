@@ -52,7 +52,7 @@ map button_face:
     GameShout -> Row<Caption<"voice">, Field<"value">>
     GameRest -> Caption<"Sit down">
 
-map input:
+map argument:
     GameSwap.source -> Selected<"slot">
 
 map simulation_events:

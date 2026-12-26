@@ -11,23 +11,16 @@ fun inspect_board() -> Int:
     let game : Game
     let targets = resolve_scene(game)
     assert(targets.size() == 30, "expected tiles, pieces and twenty-eight buttons")
-    let coordinates = targets.get(0).clicks.get(0).arguments
-    let terms = coordinates.get(0).terms
-    assert(terms.get(0).position == -4 and s(terms.get(0).function) == "spawn_index", "missing spawn_index")
-    assert(terms.get(1).position == 1, "missing tile column")
-    assert(terms.get(2).position == 0, "missing tile row")
+    let tile = targets.get(0).clicks.get(0)
+    assert(tile.arguments.get(0).code == "call(state, \"spawn_index\", self.indices[1], self.indices[0])", "wrong spawn_index")
     let units = targets.get(1).clicks
     assert(units.size() == 2, "missing unit clicks")
     assert(units.get(0).select, "a left click on a unit should select it")
-    let unit = units.get(0).arguments.get(0).terms.get(0)
-    assert(unit.path_index and unit.position == 0, "unit lost its index")
-    let shooter = units.get(1).arguments.get(0).terms.get(0)
-    assert(shooter.position == -2 and s(shooter.selection) == "unit", "the shooter should be the selected unit")
-    let target = units.get(1).arguments.get(1).terms.get(0)
-    assert(target.path_index and target.position == 0, "the target should be the clicked unit")
-    assert(targets.get(2).indices.size() == 0, "indices leaked into the orders")
-    let order = targets.get(2).clicks.get(0).arguments.get(0).terms.get(0)
-    assert(order.position == -2, "the orders should act on the selected unit")
+    assert(units.get(0).arguments.get(0).code == "self.indices[0]", "unit lost its index")
+    let shooter = units.get(1).arguments.get(0)
+    assert(shooter.optional and shooter.code == "selected(state, \"unit\")", "the shooter should be the selected unit")
+    assert(units.get(1).arguments.get(1).code == "self.indices[0]", "the target should be the clicked unit")
+    assert(targets.get(2).clicks.get(0).arguments.get(0).optional, "the orders should act on the selected unit")
     return 0
 
 fun inspect_inline() -> Int:
@@ -35,7 +28,7 @@ fun inspect_inline() -> Int:
     let targets = resolve_scene(game)
     assert(targets.size() == 1, "expected one handler")
     assert(targets.get(0).clicks.get(0).button == 3, "missing right click")
-    assert(targets.get(0).clicks.get(0).arguments.get(0).terms.get(0).position == 0, "expected row first")
+    assert(targets.get(0).clicks.get(0).arguments.get(0).code == "self.indices[0]", "expected row first")
     return 0
 
 fun inspect_dual() -> Int:
@@ -54,7 +47,7 @@ fun inspect_buttons() -> Int:
     assert(targets.size() == 2 + 2 + 3 + 1 + 2 + 1 + 1, "a target for each button and one for the slots")
     let give = targets.get(4).clicks.get(0)
     assert(s(give.name) == "GameGive", "expected the first button of give")
-    assert(give.arguments.get(0).terms.get(0).constant == 2, "the numbers start from the smallest")
+    assert(give.arguments.get(0).code == "2", "the numbers start from the smallest")
     return 0
 
 fun inspect_spots() -> Int:
@@ -64,6 +57,6 @@ fun inspect_spots() -> Int:
     let post = targets.get(1).clicks.get(0)
     assert(s(post.name) == "GamePost", "expected the spots of the guards")
     assert(post.arguments.size() == 2, "missing an argument")
-    assert(post.arguments.get(0).terms.get(0).position == -5, "the guard is a value of the spot")
-    assert(post.arguments.get(1).terms.get(0).constant == 1, "the place is the second value of the spot")
+    assert(post.arguments.get(0).code == "self.choices[0]", "the guard is a value of the spot")
+    assert(post.arguments.get(1).code == "self.choices[1]", "the place is the second value of the spot")
     return 0

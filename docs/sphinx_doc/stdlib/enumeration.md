@@ -6,7 +6,7 @@ Listing every value of a type, as all the moves that an action allows.
 import enumeration
 ```
 
-It also imports [`collections.vector`](collections/vector.md), [`string`](string.md), [`enum_utils`](enum_utils.md).
+It also imports [`collections.vector`](collections/vector.md), [`string`](string.md), [`enum_utils`](enum_utils.md), [`serialization.print`](serialization/print.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/enumeration.rl)
 

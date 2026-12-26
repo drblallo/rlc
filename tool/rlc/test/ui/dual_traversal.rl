@@ -1,4 +1,5 @@
-# RUN: not rlc %s %stdlib/ui/pygame_entry.rl -i %stdlib -i %S/.. --interpret=emit_ui -o %t.py 2>&1 | FileCheck %s
+# RUN: rlc %s %stdlib/ui/pygame_entry.rl -i %stdlib -i %S/.. --interpret=emit_ui -o %t.py
+# RUN: FileCheck %s --input-file %t.py
 # RUN: rlc %s -i %stdlib -i %S/.. --format > %t.rl
 # RUN: rlc %t.rl -i %stdlib -i %S/.. --format | diff %t.rl -
 # UNSUPPORTED: interpret
@@ -6,21 +7,25 @@
 import tic_tac_toe
 import ui.scene
 
-using X = Index<"x">
-using Y = Index<"y">
 using Mark = Cell<[Face{}, Face{text: "X"}, Face{text: "O"}]>
 
-# The board event arrives before the grid introduces its bindings.
-# The explicit grid and cell must still enter their simulation nodes.
+# The positions of the row and of the column around a cell.
+using Row0 = PathIndex<Int, 0>
+using Column1 = PathIndex<Int, 1>
+
+# The rule of the board gives its click to the cells, which add their own. The
+# grids and the cell are written here instead of in rules for their types.
 map to_scene:
     Game -> Field<"board">
-    Board -> Column<Label<Text{}>, Field<"slots", Grid<1, Y, Grid<3, X, Mark>>>>
+    Board -> Column<Label<Text{}>, Field<"slots", Grid<1, Grid<3, Mark>>>>
 
 map simulation_events:
-    Board -> OnClick<GameMark, X, Y>
-    BInt<0, 3> -> OnRightClick<GameMark, Y, X>
+    Board -> OnClick<GameMark, Column1, Row0>
+    BInt<0, 3> -> OnRightClick<GameMark, Row0, Column1>
 
-# The backends read the indices of a widget from its path, and a
-# named Index of an enclosing type has none: inspect_scene.rl checks how
-# the scene resolves these handlers.
-# CHECK: error: use a path capture, as in for<I> Game.units[I], instead of a named Index
+# CHECK-LABEL: class BoardSlotsCell(Cell):
+# CHECK: buttons = (3, 1)
+# CHECK: if button == 3:
+# CHECK-NEXT: x = self.indices[0]
+# CHECK: if button == 1:
+# CHECK-NEXT: x = self.indices[1]

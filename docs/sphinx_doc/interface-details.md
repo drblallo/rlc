@@ -188,12 +188,13 @@ The value may be shown by several widgets, one inside the other. The click goes 
 the first that can take it. If there is none, or more than one side by side, RLC
 reports an error at your rule. Use `WithEvents` to choose one.
 
-Cells and buttons take clicks. `map behaviours` changes that for other widgets:
+`Cell`, `Ring`, `Filled`, `Disc`, `PictureOf`, `Framed` and `Button` take clicks. To
+let another widget take them, write a function `is_clickable` for it. Here
+`Portrait` is a widget named with `using`:
 
 ```rl
-map behaviours:
-    Portrait -> ClickTarget
-    HealthBar -> PassiveWidget
+fun is_clickable(Portrait kind):
+    return
 ```
 
 A widget can have only one click for each mouse button.
@@ -228,11 +229,11 @@ map simulation_events:
 
 ## Buttons
 
-`map input` says where the arguments of a button come from. A rule can name one
+`map argument` says where the arguments of a button come from. A rule can name one
 argument, or a type:
 
 ```rl
-map input:
+map argument:
     UnitArgType -> Selected<"unit">
     GameHeal.amount -> Constant<1>
     GameMoveTo.where.x -> Constant<3>
@@ -241,7 +242,13 @@ map input:
 An argument without a rule is a choice, with one button for each value. An action
 can have one choice. An `Int` always needs a rule, since it has too many values.
 
-* `Choice<["low", "high"]>` gives other names to the values.
+* `map value_titles` gives other names to the values, from the smallest:
+
+  ```rl
+  map value_titles:
+      GameBet.amount -> Titles<["low", "high"]>
+  ```
+
 * `map button_face` replaces the text of a button. It can also show the value the
   button stands for:
 
@@ -303,9 +310,9 @@ corner. The function returns a class with fields `x` and `y`.
 * For `PlacedAt`, it takes the game and the position in the list. While its
   precondition is false, that element isn't shown.
 * For `ActionSpotsAt`, it takes the game and the arguments of the action.
-* Things at the same pixel are put side by side. Write
-  `PlacedAt<at, StackAtPoint, widget>` to draw them over each other.
-* For a list inside a list, `PlacedAt<model_at, EveryIndex, widget>` passes both
+* Things at the same pixel are put side by side. To draw them over each other,
+  write `WithOptions<CollectionOptions{stacked: true}, PlacedAt<at, widget>>`.
+* For a list inside a list, `CollectionOptions{every_index: true}` passes both
   positions, as in `fun model_at(Game game, Int unit, Int model) -> Pixel`.
 
 [harbor_ui.rl](https://github.com/drblallo/rlc/blob/master/tool/rlc/test/ui/harbor/harbor_ui.rl)
@@ -332,14 +339,13 @@ map to_scene:
 
 ## Your own widget
 
-A widget is a class with a function `widget_of`, which writes its Python and its
-JavaScript code. You only need the language you use. This is a bar for a number, from
+A widget is a class with a function `emit`, which writes its code in Python and in
+JavaScript. You only need the language you use. This is a bar for a number, from
 `tool/rlc/test/ui/new_kind.rl`:
 
 ```rl
 import ui.scene
-import ui.python_classes
-import ui.javascript_classes
+import ui.emittable
 
 # A bar whose length says how large a number is between 0 and Max.
 cls<Int Max, Int Width> Bar:
@@ -348,7 +354,7 @@ cls<Int Max, Int Width> Bar:
 fun<Int Max, Int Width> is_drawable(Bar<Max, Width> kind):
     return
 
-gen bar_body(Python language, Int most, Int width):
+gen python_bar(Int most, Int width):
     """
     def measure(self, value, ctx):
         return (@width@, 12)
@@ -359,7 +365,7 @@ gen bar_body(Python language, Int most, Int width):
         surface.fill("green4", (self.rect.topleft, (filled, self.rect.h)))
     """
 
-gen bar_body(JavaScript language, Int most, Int width):
+gen javascript_bar(Int most, Int width):
     """
     measure(value, ctx) {
       return [@width@, 12];
@@ -374,11 +380,13 @@ gen bar_body(JavaScript language, Int most, Int width):
     }
     """
 
-fun<Int Max, Int Width, V, G, P> widget_of(Bar<Max, Width> kind, V value, Emitter<G, Python> out, String expr, P pending) -> Emitted:
-    return widget_class("Node"s, bar_body(out.language, Max, Width), "bar"s)
-
-fun<Int Max, Int Width, V, G, P> widget_of(Bar<Max, Width> kind, V value, Emitter<G, JavaScript> out, String expr, P pending) -> Emitted:
-    return widget_class("Node"s, bar_body(out.language, Max, Width), "bar"s)
+fun<G, Language L, V, C, P, Int Max, Int Width> emit(Emitter<G, L> out, Bar<Max, Width> kind, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Node", "bar")
+    if is_python(out):
+        add_text(out, made, python_bar(Max, Width))
+    else:
+        add_text(out, made, javascript_bar(Max, Width))
+    return made
 
 map to_scene:
     Game -> Field<"health", Bar<10, 100>>
@@ -390,12 +398,17 @@ map to_scene:
   nothing.
 * `draw` draws the value inside `self.rect`. `ctx.theme` has the colors and sizes,
   and `ctx.state` the game.
-* `widget_class(base, body, name)` makes the class. `base` is a class of
+* `emit` returns the class. `out` is the file that is being written, and `cursor`
+  is the place in the game that the widget shows.
+* `widget_class(out, base, name)` starts the class. `base` is a class of
   `rlc.pygame_ui.base` or of `ui/canvas/base.mjs`. `"bar"` is what its parent calls
   it.
+* `add_text` adds methods to the class. `add_field(out, made, "radius", "20")` adds
+  `radius = 20`, in either language.
+* To let the bar take clicks, write `is_clickable` for it too.
 * To arrange children in a new way, derive from `Container` and define `arrange`,
   which returns the size, and `place`, which places the children in `self.shown`.
-* `ActionButtons`, in `stdlib/ui/widget_classes.rl`, is an example that makes a
+* `ActionButtons`, in `stdlib/ui/emit_actions.rl`, is an example that makes a
   widget out of others.
 
 ### Draw from Python

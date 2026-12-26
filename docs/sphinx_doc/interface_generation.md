@@ -356,13 +356,16 @@ To change it, these are the files:
 
 | File | What it does |
 | --- | --- |
-| [`ui.scene`](stdlib/ui/scene.md) | declares what you can write in a rule, in one module for each trait |
-| [`ui.widget_classes`](stdlib/ui/widget_classes.md) | `write_class` |
-| [`ui.bindings`](stdlib/ui/bindings.md) | checks the clicks |
-| [`ui.python_classes`](stdlib/ui/python_classes.md), [`ui.javascript_classes`](stdlib/ui/javascript_classes.md) | the text of the classes in each language |
+| [`ui.drawable`](stdlib/ui/drawable.md) | the widgets that you can write in a rule |
+| [`ui.event`](stdlib/ui/event.md), [`ui.ui_value`](stdlib/ui/ui_value.md) | the clicks, and the numbers that they pass to the game |
+| [`ui.emittable`](stdlib/ui/emittable.md) | `write_class`, which is called `emit_widget` there |
+| [`ui.emit_shown`](stdlib/ui/emit_shown.md), [`ui.emit_parts`](stdlib/ui/emit_parts.md), [`ui.emit_actions`](stdlib/ui/emit_actions.md), [`ui.emit_animations`](stdlib/ui/emit_animations.md) | an `emit` for each widget, which writes its class |
+| [`ui.emitter`](stdlib/ui/emitter.md) | the functions that write a class or a value in Python or in JavaScript |
+| [`ui.clicks`](stdlib/ui/clicks.md) | checks the clicks and writes them |
+| [`ui.interface`](stdlib/ui/interface.md) | puts the classes together in a file |
 | [`ui.pygame_entry`](stdlib/ui/pygame_entry.md), [`ui.canvas_entry`](stdlib/ui/canvas_entry.md) | `emit_ui` for each language |
 | `python/rlc/pygame_ui/base.py`, `stdlib/ui/canvas/base.mjs` | the base classes |
 
 To add a widget for one game, see [Your own widget](interface-details.md#your-own-widget).
-A widget for every game needs a change in all of these except `ui.bindings` and the
-two entries. If it has children, also change [`ui.inspect`](stdlib/ui/inspect.md).
+A widget for every game needs three things: its class in `ui.drawable`, its `emit` in
+one of the `ui.emit_` files, and its base class in Python and in JavaScript.

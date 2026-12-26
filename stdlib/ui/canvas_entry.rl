@@ -1,7 +1,7 @@
-# The generator of the canvas interface (ui/javascript_classes.rl). Like
+# The generator of the canvas interface (ui/interface.rl). Like
 # pygame_entry.rl, it is added to the command line next to the game.
 
-import ui.javascript_classes
+import ui.interface
 
 # Returns the source of the interface, in JavaScript.
 fun emit_ui() -> String:

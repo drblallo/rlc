@@ -1,5 +1,5 @@
 """Draws the class based pygame interface of a game and clicks it, for the
-tests of stdlib/ui/python_classes.rl. The Python counterpart of
+tests of stdlib/ui/interface.rl. The Python counterpart of
 canvas_drive.cjs.
 
     classes_drive.py PYSCRIPT SOURCE STDLIB INCLUDE [--random N] [--actions]

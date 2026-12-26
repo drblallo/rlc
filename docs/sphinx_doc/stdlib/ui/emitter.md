@@ -1,0 +1,463 @@
+# ui.emitter
+
+The source of an interface while it is written: a class for each distinct
+widget, in Python for pygame or in JavaScript for a browser.
+
+A widget (see `ui.emittable`) writes the fields and the methods of its class
+with the functions here. They write the syntax of the language, so most
+widgets are the same for both:
+
+```rl
+let made = widget_class("Ring"s, "ring"s)
+add_field(out, made, "radius", to_string(C.radius))
+```
+
+This is `radius = 20` in Python and `static radius = 20;` in JavaScript.
+
+```rlc
+import ui.emitter
+```
+
+It also imports [`string`](../string.md), [`collections.vector`](../collections/vector.md), [`diagnostics`](../diagnostics.md), [`enum_utils`](../enum_utils.md), [`ui.theme`](../ui/theme.md), [`ui.values`](../ui/values.md).
+
+[Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/emitter.rl)
+
+## Language
+
+```rlc
+enum Language:
+    python
+    javascript
+```
+
+The languages in which an interface can be written.
+
+**Satisfies:** [`ByteVectorParsable`](../serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](../serialization/to_byte_vector.md#bytevectorserializable), [`Enum`](../enum_utils.md#enum), [`Enumerable`](../enumeration.md#enumerable), [`StringParsable`](../string.md#stringparsable), [`StringSerializable`](../string.md#stringserializable).
+
+## Child
+
+```rlc
+cls Child:
+    String attribute
+    String name
+    String access
+```
+
+A widget inside of another: the attribute that holds it, its class, and the
+fields that lead from the value of its parent to its own, as
+`turn_count.value`, or nothing for the same value.
+
+## Emitted
+
+```rlc
+cls Emitted:
+    Child child
+    Bool pending
+    String base
+    String body
+    # a text that names the class better than its path, as "End move"
+    String caption
+```
+
+The class of a widget. While it is `pending` it is still to be declared, with
+`base` and `body`.
+
+## ValueCode
+
+```rlc
+cls ValueCode:
+    String code
+    # it has no value at times, as a selection
+    Bool optional
+    # it is the value of a button, which whoever writes the button knows
+    Bool own
+```
+
+A number of a click, as the interface computes it.
+
+## ResolvedClick
+
+```rlc
+cls ResolvedClick:
+    Int button
+    # the action, or the function that returns it, or the selection
+    StringLiteral name
+    Bool returned
+    Bool select
+    Vector<ValueCode> arguments
+    # The numbers that the action receives, in order: the values that each can
+    # have, its path from the action, as position.x, and a name for it that can
+    # be a variable.
+    Vector<ValueRange> ranges
+    Vector<Bool> booleans
+    Vector<String> paths
+    Vector<String> fields
+    # another click with the same button comes first, and this one is made
+    # only when that one is not legal, as FirstLegal says
+    Bool alternative
+```
+
+A click on a widget, checked: the button of the mouse, where 0 is the mouse
+over the widget, and what it does.
+
+## SceneTarget
+
+```rlc
+cls SceneTarget:
+    StringLiteral widget
+    Vector<ResolvedClick> clicks
+```
+
+A widget that takes clicks, which `ui.inspect` lists.
+
+## EventMatch
+
+```rlc
+cls EventMatch:
+    StringLiteral location
+    StringLiteral simulation
+    Bool found
+    StringLiteral first
+```
+
+A rule of `simulation_events` that looks for its widget.
+
+## Emitter
+
+```rlc
+cls<G, Language L> Emitter:
+    # the declared classes, children first
+    String module
+    Vector<String> keys
+    Vector<String> names
+    # what each name was made from, to number the next one
+    Vector<String> suggestions
+    # the element of each enclosing collection, as the language reads it, and
+    # its fields that are numbers, which Get reads
+    Vector<String> elements
+    Vector<Vector<String>> element_fields
+    Vector<EventMatch> matches
+    # the rules that errors point at
+    StringLiteral scene_location
+    StringLiteral event_location
+    Vector<SceneTarget> targets
+```
+
+The interface of the game G, in the language L.
+
+### Functions on Emitter
+
+```rlc
+fun<G, Language L> is_python(Emitter<G, L> out) -> Bool
+```
+
+Whether the interface is written in Python.
+
+```rlc
+fun<G, Language L> either(
+    Emitter<G, L> out,
+    StringLiteral python,
+    StringLiteral javascript
+) -> String
+```
+
+Returns `python` or `javascript`, whichever the interface is written in.
+
+```rlc
+fun<G, Language L> record_target(
+    Emitter<G, L> out,
+    StringLiteral widget,
+    Vector<ResolvedClick> clicks
+)
+```
+
+Lists a widget among those that take clicks.
+
+```rlc
+fun<G, Language L> quoted(Emitter<G, L> out, String text) -> String
+fun<G, Language L> quoted(Emitter<G, L> out, StringLiteral text) -> String
+```
+
+A text between double quotes, as both languages read it.
+
+```rlc
+fun<G, Language L> comma_separated(Emitter<G, L> out, Vector<String> parts) -> String
+```
+
+Joins texts with commas.
+
+```rlc
+fun<G, Language L> list_code(Emitter<G, L> out, Vector<String> parts) -> String
+```
+
+```rlc
+fun<G, Language L> texts_code(Emitter<G, L> out, Vector<String> texts) -> String
+```
+
+A list of texts, as `["a", "b"]`.
+
+```rlc
+fun<G, Language L> bool_code(Emitter<G, L> out, Bool value) -> String
+```
+
+```rlc
+fun<G, Language L> tuple_code(Emitter<G, L> out, Vector<String> parts) -> String
+```
+
+A few values together: `(a, b)` in Python and `[a, b]` in JavaScript.
+
+```rlc
+fun<G, Language L> pair_code(Emitter<G, L> out, String first, String second) -> String
+```
+
+```rlc
+fun<G, Language L> color_code(Emitter<G, L> out, Color color) -> String
+```
+
+A color: its name, its numbers, or nothing for that of the theme.
+
+```rlc
+fun<G, Language L> add_entry(
+    Emitter<G, L> out,
+    Vector<String> entries,
+    StringLiteral name,
+    String code
+)
+```
+
+Adds `name` to the entries of a `dictionary_code`.
+
+```rlc
+fun<G, Language L> add_color(
+    Emitter<G, L> out,
+    Vector<String> entries,
+    StringLiteral name,
+    Color color
+)
+```
+
+As `add_entry`, for a color that is not that of the theme.
+
+```rlc
+fun<G, Language L> dictionary_code(Emitter<G, L> out, Vector<String> entries) -> String
+```
+
+```rlc
+fun<G, Language L> root_code(Emitter<G, L> out) -> String
+```
+
+The state of the game.
+
+```rlc
+fun<G, Language L> index_code(Emitter<G, L> out, Int position) -> String
+```
+
+The position of the element shown, in the collection number `position`
+around the widget, starting from the outermost.
+
+```rlc
+fun<G, Language L> choice_code(Emitter<G, L> out, Int position) -> String
+```
+
+The value of the argument number `position` that a target of ActionSpots
+stands for.
+
+```rlc
+fun<G, Language L> array_element(
+    Emitter<G, L> out,
+    String array,
+    String index
+) -> String
+fun<G, Language L> vector_element(
+    Emitter<G, L> out,
+    String vector,
+    String index
+) -> String
+```
+
+```rlc
+fun<G, Language L> helper_call(
+    Emitter<G, L> out,
+    StringLiteral helper,
+    StringLiteral name,
+    Vector<String> arguments
+) -> String
+```
+
+A call of `helper`, a function of the runtimes, with the function `name` of
+the game.
+
+```rlc
+fun<G, Language L> call_code(
+    Emitter<G, L> out,
+    StringLiteral name,
+    Vector<String> arguments
+) -> String
+```
+
+The number that a function of the game returns, which is missing when the
+function cannot be called or an argument is missing.
+
+```rlc
+fun<G, Language L> result_code(
+    Emitter<G, L> out,
+    StringLiteral name,
+    Vector<String> arguments
+) -> String
+```
+
+What a function of the game returns, when it is not a number.
+
+```rlc
+fun<G, Language L> widget_class(
+    Emitter<G, L> out,
+    StringLiteral base,
+    StringLiteral attribute
+) -> Emitted
+fun<G, Language L> widget_class(
+    Emitter<G, L> out,
+    StringLiteral base,
+    String attribute
+) -> Emitted
+```
+
+Starts the class of a widget. `base` is a class of the runtimes,
+rlc.pygame_ui.base and ui/canvas/base.mjs, and `attribute` is what the class
+around it calls the widget.
+
+```rlc
+fun<G, Language L> field_text(
+    Emitter<G, L> out,
+    StringLiteral name,
+    String code
+) -> String
+```
+
+```rlc
+fun<G, Language L> add_field(
+    Emitter<G, L> out,
+    Emitted made,
+    StringLiteral name,
+    String code
+)
+```
+
+Adds a field to a class.
+
+```rlc
+fun<G, Language L> add_text(Emitter<G, L> out, Emitted made, String text)
+```
+
+Adds methods, or other text, to a class, after a blank line.
+
+```rlc
+gen<G, Language L> python_method(
+    Emitter<G, L> out,
+    StringLiteral name,
+    String parameters,
+    String code
+)
+gen<G, Language L> javascript_method(
+    Emitter<G, L> out,
+    StringLiteral name,
+    String parameters,
+    String code
+)
+```
+
+```rlc
+fun<G, Language L> add_method(
+    Emitter<G, L> out,
+    Emitted made,
+    StringLiteral name,
+    StringLiteral parameters,
+    String code
+)
+```
+
+Adds a method that returns `code`.
+
+```rlc
+fun<G, Language L> child_code(Emitter<G, L> out, Child child) -> String
+fun<G, Language L> named_child_code(Emitter<G, L> out, Child child) -> String
+```
+
+```rlc
+fun<G, Language L> add_children(Emitter<G, L> out, Emitted made, Vector<Child> children)
+```
+
+Adds the field with the widgets inside of a class.
+
+```rlc
+gen<G, Language L> python_class(
+    Emitter<G, L> out,
+    String name,
+    String base,
+    String doc,
+    String body
+)
+gen<G, Language L> javascript_class(
+    Emitter<G, L> out,
+    String name,
+    String base,
+    String doc,
+    String body
+)
+fun<G, Language L> is_declared(Emitter<G, L> out, String name) -> Bool
+```
+
+```rlc
+fun<G, Language L> declare(
+    Emitter<G, L> out,
+    Emitted made,
+    String suggested,
+    String doc
+) -> Emitted
+```
+
+Declares the class of a widget, as `suggested` or with a number after it, or
+finds one with the same base and body. A class that adds nothing to its base
+is the base.
+
+```rlc
+fun<G, Language L> upper(Emitter<G, L> out, Byte c) -> Byte
+fun<G, Language L> lower(Emitter<G, L> out, Byte c) -> Byte
+```
+
+```rlc
+fun<G, Language L> camel_case(Emitter<G, L> out, String text) -> String
+```
+
+EndMove for "End move" or "end_move"
+
+```rlc
+fun<G, Language L> snake_case(Emitter<G, L> out, String text) -> String
+```
+
+end_move for "End move"
+
+```rlc
+fun<G, Language L> short_name(Emitter<G, L> out, StringLiteral name) -> String
+```
+
+The name of a type up to its template arguments: Cell for Cell\<3, \[...\]>.
+
+```rlc
+fun<G, Language L> joined(Emitter<G, L> out, String first, String second) -> String
+```
+
+`turn_count.value` for the field turn_count followed by value.
+
+```rlc
+fun<G, Language L> contains(
+    Emitter<G, L> out,
+    Vector<String> names,
+    String name
+) -> Bool
+```
+
+```rlc
+fun<G, Language L> trimmed(Emitter<G, L> out, String text) -> String
+```
+
+Returns the text without the new lines at the end.

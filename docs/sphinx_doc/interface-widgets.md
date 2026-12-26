@@ -22,7 +22,7 @@ RLC checks what you put inside a widget:
 | Inside | You can put |
 | --- | --- |
 | `Column`, `Row`, `Framed`, `When` and the others | widgets |
-| `Grid`, `List`, `Scatter`, `Placed`, `PlacedAt` | a widget for the elements, after `StackAtPoint` or `EveryIndex` |
+| `Grid`, `List`, `Scatter`, `Placed`, `PlacedAt` | a widget for the elements |
 | `Button`, `WithEvents`, `FirstLegal` | `OnClick`, `OnRightClick`, `OnHover` or `FirstLegal` |
 | `OnClick<action, ...>` | values: a position such as `I`, `Constant`, `Selected`, `Get`, `Add` or `Call` |
 
@@ -200,6 +200,6 @@ fun token_at(Game game, Int token) -> Pixel:
 fun place_at(Game game, Int place) -> Pixel:
     return pixel(20 + place * 40, 24)
 
-map input:
-    GamePaint.color -> Values
+map argument:
+    GamePaint.color -> OwnValue
 ```

@@ -7,7 +7,7 @@ arrange others. `ui.scene` imports this.
 import ui.drawable
 ```
 
-It also imports [`string`](../string.md), [`bounded_arg`](../bounded_arg.md), [`collections.vector`](../collections/vector.md), [`hidden`](../hidden.md), [`ui.scene_theme`](../ui/scene_theme.md), [`ui.collection_item`](../ui/collection_item.md), [`ui.event_handler`](../ui/event_handler.md), [`ui.ui_value`](../ui/ui_value.md).
+It also imports [`string`](../string.md), [`bounded_arg`](../bounded_arg.md), [`collections.vector`](../collections/vector.md), [`hidden`](../hidden.md), [`ui.theme`](../ui/theme.md), [`ui.event`](../ui/event.md), [`ui.ui_value`](../ui/ui_value.md).
 
 [Source](https://github.com/rl-language/rlc/blob/master/stdlib/ui/drawable.rl)
 
@@ -26,7 +26,26 @@ fun is_drawable(HealthBar kind):
     return
 ```
 
-**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Style`](#style), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`Wrap`](#wrap).
+**Satisfied by:** [`ActionButtons`](#actionbuttons), [`ActionSpots`](#actionspots), [`ActionSpotsAt`](#actionspotsat), [`ActionTitle`](#actiontitle), [`Animation`](#animation), [`Boxed`](#boxed), [`Button`](#button), [`Caption`](#caption), [`Cell`](#cell), [`Column`](#column), [`Computed`](#computed), [`ComputedFor`](#computedfor), [`Delayed`](#delayed), [`Disc`](#disc), [`EnumLabel`](#enumlabel), [`Expands`](#expands), [`Field`](#field), [`Fields`](#fields), [`Filled`](#filled), [`Follows`](#follows), [`Framed`](#framed), [`Grid`](#grid), [`Grid2D`](#grid2d), [`Label`](#label), [`Lasts`](#lasts), [`Layers`](#layers), [`LegalButtons`](#legalbuttons), [`List`](#list), [`NamedFields`](#namedfields), [`OwnerOnly`](#owneronly), [`Paragraph`](#paragraph), [`Picture`](#picture), [`PictureOf`](#pictureof), [`Placed`](#placed), [`PlacedAt`](#placedat), [`Polygon`](#polygon), [`Ring`](#ring), [`Rises`](#rises), [`Row`](#row), [`Scatter`](#scatter), [`Style`](#style), [`Titled`](#titled), [`Tooltip`](#tooltip), [`Travels`](#travels), [`Unmarked`](#unmarked), [`Unseen`](#unseen), [`When`](#when), [`WithEvents`](#withevents), [`WithOptions`](#withoptions), [`Wrap`](#wrap).
+
+## Clickable
+
+```rlc
+trait<T> Clickable:
+    fun is_clickable(T kind)
+```
+
+A widget that takes the clicks on it, as a `Button`. The rules of
+`simulation_events` give a click to the first one they find. `Row` and
+`Label` leave it to what is inside or around them. A program can make any
+other widget take clicks:
+
+```rl
+fun is_clickable(HealthBar kind):
+    return
+```
+
+**Satisfied by:** [`Button`](#button), [`Cell`](#cell), [`Disc`](#disc), [`Filled`](#filled), [`Framed`](#framed), [`PictureOf`](#pictureof), [`Ring`](#ring).
 
 ## Showing one value
 
@@ -50,7 +69,7 @@ cls<Text T> Label
 
 The value, written as text.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Paragraph
 
@@ -60,7 +79,7 @@ cls<Int Width> Paragraph
 
 The shown text, continuing on another line after Width pixels.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### EnumLabel
 
@@ -70,7 +89,7 @@ cls EnumLabel
 
 The name of the member of an enum.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Face
 
@@ -92,7 +111,7 @@ A square showing one of the faces for each value of a bounded integer or an
 enum: the first face for the smallest value. Count is deduced from the
 faces, as in Cell\<\[Face{}, Face{text: "X"}\]>.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ### Caption
 
@@ -102,7 +121,7 @@ cls<StringLiteral Title> Caption
 
 A fixed text.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Unseen
 
@@ -112,7 +131,7 @@ cls Unseen
 
 nothing, which takes no space and leaves no gap in a Column or a Row.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ## Shapes and pictures
 
@@ -136,7 +155,7 @@ cls<Circle C> Ring
 
 A circle, as in Ring\<Circle{radius: 20, width: 4, color: orange}>
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ### Rectangle
 
@@ -158,7 +177,7 @@ cls<Rectangle R> Filled
 A rectangle filled with its color, as a table under the other Layers:
 Filled\<Rectangle{width: 880, height: 600, color: green}>.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ### Picture
 
@@ -170,7 +189,7 @@ The picture in File scaled to Width by Height pixels. The renderer is told
 in which directory the files are. A file that is missing is drawn as a box
 with its name.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### PictureOf
 
@@ -182,7 +201,7 @@ The picture whose file has the shown value in place of {} in Pattern, as in
 PictureOf\<"cards/{}.png", 120, 190>: a number, a text, or the name of the
 member of an enum.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ## Parts of the value
 
@@ -196,7 +215,7 @@ cls<StringLiteral Name, Drawable... Kinds> Field:
 The field Name of the value, shown with the kind of its type, or with the
 kind given after the name, as in Field\<"turn", Label\<Text{prefix: "turn "}>>.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### NamedFields
 
@@ -207,7 +226,7 @@ cls<Int Count, StringLiteral[Count] Names> NamedFields
 The fields Names of the value, in that order, each after its name and
 shown with the kind of its type, as in NamedFields\<\["turn", "score"\]>.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Fields
 
@@ -219,7 +238,7 @@ cls<Drawable... Kinds> Fields:
 Every field of the value, each after its name and shown with the kind of
 its type: Kinds are those kinds, in the order of the fields.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ## Showing part of the time, and to one player
 
@@ -240,7 +259,7 @@ cls<Function F, Drawable K, Drawable... Otherwise> When:
 K while F returns true, and otherwise the kind after it, or nothing, as in
 When\<is_over, Label\<Text{method: "winner"}>>.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Computed
 
@@ -252,7 +271,7 @@ cls<Function F, Drawable K> Computed:
 K showing what F returns, as in Computed\<cards_left, Label\<Text{}>>. There
 is nothing while the precondition of F does not hold.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### ComputedFor
 
@@ -271,7 +290,7 @@ hold, so this is a card of the selected unit:
 ComputedFor<unit_card, Card, Selected<"unit">>
 ```
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Disc
 
@@ -289,7 +308,7 @@ Disc<base_radius, Circle{color: blue}, Label<Text{method: "wounds"}>>
 
 As a Computed, it is not shown while the precondition of F does not hold.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ### Stroke
 
@@ -318,7 +337,7 @@ Layers<Table, Computed<lakes, PlacedAt<lake_at, Polygon<shore, Stroke{color: blu
 
 As a Computed, it is not shown while the precondition of F does not hold.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### OwnerOnly
 
@@ -332,7 +351,7 @@ K, only to the player in the field owner of the shown value, or to
 everyone when that is -1. The others see the kind after K, or nothing. This
 is how a HiddenInformation is shown.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ## Layout
 
@@ -345,7 +364,7 @@ cls<Drawable... Kinds> Column:
 
 Children stacked vertically, each showing the whole value.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Row
 
@@ -356,7 +375,7 @@ cls<Drawable... Kinds> Row:
 
 Children side by side, each showing the whole value.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Wrap
 
@@ -370,7 +389,7 @@ whole value. The elements of a List and the buttons of ActionButtons, of
 LegalButtons or of a Row of buttons continue on the next line, as in
 Wrap\<300, LegalButtons\<GameWait, GameSail>>. Other children stay whole.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Layers
 
@@ -381,12 +400,12 @@ cls<Drawable... Kinds> Layers:
 
 Children drawn over each other at the same place, the first at the bottom.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Grid
 
 ```rlc
-cls<Int Columns, CollectionItem... Kinds> Grid:
+cls<Int Columns, Drawable... Kinds> Grid:
     Kinds children...
 ```
 
@@ -394,7 +413,7 @@ The elements of an array in rows of Columns elements, each shown with
 the kind of its type, or with the kind given after Columns, as in
 Grid\<3, Mark>
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Grid2D
 
@@ -405,24 +424,24 @@ cls Grid2D
 A matrix is an outer array of rows. Keep both simulation steps so
 row-level events and cell paths work just as in two explicit grids.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### List
 
 ```rlc
-cls<CollectionItem... Kinds> List:
+cls<Drawable... Kinds> List:
     Kinds children...
 ```
 
 The elements of a vector or an array stacked vertically, each shown with
 the kind of its type, or with the kind given, as in List\<Label\<Text{}>>
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Scatter
 
 ```rlc
-cls<StringLiteral X, StringLiteral Y, CollectionItem... Kinds> Scatter:
+cls<StringLiteral X, StringLiteral Y, Drawable... Kinds> Scatter:
     Kinds children...
 ```
 
@@ -431,12 +450,12 @@ at the column and row its fields X and Y hold, so that over a Grid in
 Layers they appear on the squares of the grid. As in Grid, a kind given
 after Y replaces the kind of the type of the elements.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Placed
 
 ```rlc
-cls<Function X, Function Y, CollectionItem... Kinds> Placed:
+cls<Function X, Function Y, Drawable... Kinds> Placed:
     Kinds children...
 ```
 
@@ -446,19 +465,48 @@ the collection. As a Scatter it takes no space, so that it lies over a
 picture in Layers. Elements at the same pixel are put side by side, and an
 element is not shown while the precondition of X or Y does not hold.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### PlacedAt
 
 ```rlc
-cls<Function F, CollectionItem... Kinds> PlacedAt:
+cls<Function F, Drawable... Kinds> PlacedAt:
     Kinds children...
 ```
 
 Placed with a single function F, which returns any class with Int or BInt
 fields x and y.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
+
+### CollectionOptions
+
+```rlc
+cls CollectionOptions:
+    Bool stacked
+    Bool every_index
+```
+
+How a Placed or a PlacedAt puts its elements. When `stacked`, those at the
+same pixel are drawn over each other instead of side by side. With
+`every_index` its functions take the position of each enclosing collection
+too, outermost first.
+
+### WithOptions
+
+```rlc
+cls<CollectionOptions O, Drawable K> WithOptions:
+    K child
+```
+
+A Placed or a PlacedAt with other options. On the models of the units of a
+game, model_at takes the game, the number of the unit and that of the model:
+
+```rl
+WithOptions<CollectionOptions{every_index: true}, PlacedAt<model_at, Token>>
+```
+
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Functions
 
@@ -481,7 +529,7 @@ cls<StringLiteral Title, Drawable K> Titled:
 
 A text before the child, as in Titled\<"turn ", Field\<"turn">>
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Area
 
@@ -510,7 +558,7 @@ cls<Area A, Drawable K> Boxed:
 
 A child in a rectangle, as in Boxed\<Area{width: 300, padding: 8}, K>
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Style
 
@@ -521,7 +569,7 @@ cls<Sizes S, Drawable K> Style:
 
 The child with other sizes.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Framed
 
@@ -533,7 +581,7 @@ cls<Drawable K> Framed:
 The child on the background of a button, to click something else than a
 Button: WithEvents\<Framed\<Computed\<weapon, Label\<Text{}>>>, OnClick\<GameUse>>.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable).
 
 ### Unmarked
 
@@ -546,7 +594,7 @@ The child without the marks of what can be clicked now, for a scene where
 that is nearly everything. What is selected and what is under the mouse are
 still marked.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Tooltip
 
@@ -563,32 +611,32 @@ A card of the unit under the mouse is:
 Tooltip<"looked", ComputedFor<unit_card, Card, Selected<"looked">>>
 ```
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ## Clicks
 
 ### Button
 
 ```rlc
-cls<StringLiteral Title, EventHandler... Handlers> Button:
+cls<StringLiteral Title, Event... Handlers> Button:
     Handlers handlers...
 ```
 
 A button with a title, and what it does.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Clickable`](#clickable), [`Drawable`](#drawable), [`HasEvents`](../ui/emittable.md#hasevents).
 
 ### WithEvents
 
 ```rlc
-cls<Drawable K, EventHandler... Handlers> WithEvents:
+cls<Drawable K, Event... Handlers> WithEvents:
     K child
     Handlers handlers...
 ```
 
 Inline handlers for a particular occurrence of a widget.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable), [`HasEvents`](../ui/emittable.md#hasevents).
 
 ## Buttons made from actions
 
@@ -600,12 +648,12 @@ cls<Actions...> ActionButtons:
 ```
 
 A row of buttons for Actions, titled after them: ActionButtons\<GameEndMove>
-is a button "End move". The rules of input tell where the arguments of an
-action come from. One of them can be a choice between values, which makes
-a button for each value: with an enum argument, ActionButtons\<GameTurn>
-makes the buttons "Turn left", "Turn right" and so on.
+is a button "End move". The rules of `argument` tell where the arguments of
+an action come from. One of them can have no rule, which makes a button for
+each of its values: with an enum argument, ActionButtons\<GameTurn> makes the
+buttons "Turn left", "Turn right" and so on.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### LegalButtons
 
@@ -616,7 +664,7 @@ cls<Actions...> LegalButtons:
 
 The buttons of ActionButtons that are legal, without the others.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### ActionSpots
 
@@ -626,8 +674,8 @@ cls<Action, Function X, Function Y, Drawable K> ActionSpots:
     K child
 ```
 
-A target for each legal Action, with every value of the arguments that the
-rules of input do not give. Each is centered at the pixel that the
+A target for each legal Action, with every value of the arguments that no
+rule of `argument` gives. Each is centered at the pixel that the
 functions X and Y give from the game and the arguments of the action, as
 Ints, and those at the same pixel are put side by side. K is what a target
 looks like, and what marks it under the mouse. It shows the action, as the
@@ -637,7 +685,7 @@ kinds of button_face do:
 ActionSpots<GameMove, spot_x, spot_y, Ring<Circle{radius: 20, width: 4}>>
 ```
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### ActionSpotsAt
 
@@ -650,7 +698,35 @@ cls<Action, Function F, Drawable K> ActionSpotsAt:
 ActionSpots with a single function F, which returns any class with Int or
 BInt fields x and y.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
+
+### ActionTitle
+
+```rlc
+cls ActionTitle
+```
+
+The title of an action, as "End move" for GameEndMove. It shows an action, so
+it goes in the rules of `button_face` and in ActionSpots.
+
+**Satisfies:** [`Drawable`](#drawable).
+
+### button_face
+
+```rlc
+map button_face -> Drawable:
+    for<T> T -> ActionTitle
+```
+
+What the button of an action shows instead of its title. The widget shows the
+action, so that Field\<"card", ...> shows the argument the button stands
+for.
+
+```rl
+map button_face:
+    GameWait -> Caption<"Stay in the harbor">
+    GamePlay -> Field<"card", PictureOf<"cards/{}.png", 120, 190>>
+```
 
 ## Animations
 
@@ -691,7 +767,7 @@ map to_scene:
     >
 ```
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### animated_value
 
@@ -716,7 +792,7 @@ K for that many milliseconds from the start of the animation, during which
 the progress of what is inside goes from 0 to 1000. An animation is over when
 nothing in it lasts any more, and what is not in a Lasts is not shown.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Delayed
 
@@ -727,7 +803,7 @@ cls<Int Milliseconds, Drawable K> Delayed:
 
 K that many milliseconds later.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Travels
 
@@ -739,7 +815,7 @@ cls<StringLiteral Start, StringLiteral End, Drawable K> Travels:
 K centered on the straight line between the pixels in two fields of the
 value, of a class with Int fields x and y, and moving along it.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Rises
 
@@ -751,7 +827,7 @@ cls<StringLiteral At, Int Pixels, Drawable K> Rises:
 K centered at the pixel in a field of the value, and moving up by Pixels, as a
 number of points does.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Follows
 
@@ -763,7 +839,7 @@ cls<Function F, Drawable K> Follows:
 K centered at the pixel that F returns for the value and the progress, from 0
 to 1000, which can follow any path.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ### Expands
 
@@ -774,7 +850,7 @@ cls<StringLiteral At, Circle C> Expands
 A circle around the pixel in a field of the value, which grows from nothing
 to the radius of C.
 
-**Satisfies:** [`ButtonFace`](../ui/button_face.md#buttonface), [`CollectionItem`](../ui/collection_item.md#collectionitem), [`Drawable`](#drawable).
+**Satisfies:** [`Drawable`](#drawable).
 
 ## Defaults
 

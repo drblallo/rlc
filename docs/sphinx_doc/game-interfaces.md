@@ -244,14 +244,14 @@ map to_scene:
         ActionButtons<GameEndTurn>
     >
 
-map input:
+map argument:
     GameMove.soldier -> Constant<0>
 ```
 
 ![Buttons to move in four directions, and one to end the turn](imgs/ui/battle_buttons.png)
 
 `move` has an argument with four values, `direction`, so it gets four buttons.
-`map input` says where the other argument comes from. Here it is always soldier 0:
+`map argument` says where the other argument comes from. Here it is always soldier 0:
 the next recipe lets the player choose.
 
 A button that is not legal now is pale. To leave it out instead, write
@@ -268,7 +268,7 @@ select a soldier, and use the selection in what follows:
 map to_scene:
     Game -> Column<Battlefield, ActionButtons<GameMove>, ActionButtons<GameEndTurn>>
 
-map input:
+map argument:
     GameMove.soldier -> Selected<"mine">
 
 map simulation_events:

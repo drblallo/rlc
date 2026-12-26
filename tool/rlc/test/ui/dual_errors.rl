@@ -53,7 +53,7 @@ map to_scene:
 #--- first.rl
 import base
 using Group = Row<Button<"a">, Button<"b">>
-map behaviours:
-    Group -> ClickTarget
+fun is_clickable(Group kind):
+    return
 map to_scene:
     Game -> Group

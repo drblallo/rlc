@@ -8,7 +8,7 @@
 # You should have received a copy of the GNU General Public License along with RLC. If not, see <https://www.gnu.org/licenses/>.
 #
 """Shows RLC games with pygame, with the classes that
-stdlib/ui/python_classes.rl writes, which build on the widgets of base.py.
+stdlib/ui/interface.rl writes, which build on the widgets of base.py.
 See play_ui.py for the rlc-pygame command."""
 from .base import (
     ActionList, Context, Pictures, Players, Theme, WithActionList, as_text, dispatch, draw, draw_tooltips, hover, look_at,

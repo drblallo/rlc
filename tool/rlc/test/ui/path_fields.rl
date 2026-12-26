@@ -43,6 +43,6 @@ fun inspect_paths() -> Int:
     let targets = resolve_scene(game)
     assert(targets.size() == 1, "only units should be clickable")
     let args = targets.get(0).clicks.get(0).arguments
-    assert(args.get(0).terms.get(0).position == 1, "expected column")
-    assert(args.get(1).terms.get(0).position == 0, "expected row")
+    assert(args.get(0).code == "self.indices[1]", "expected column")
+    assert(args.get(1).code == "self.indices[0]", "expected row")
     return 0

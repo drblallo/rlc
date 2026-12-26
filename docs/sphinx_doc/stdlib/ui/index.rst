@@ -3,30 +3,28 @@ User interfaces
 
 For a working example, start with the :doc:`game interface guide <../../game-interfaces>`.
 
-* Import ``ui.scene`` to describe widgets, layout and events. It imports one module for each kind of thing, listed in :doc:`scene`.
-* Look up how the generator resolves click arguments in :doc:`bindings` and inspects a scene in :doc:`inspect`.
-* For backend work, start with :doc:`widget_classes`, then compare :doc:`python_classes` with :doc:`javascript_classes`.
+* Import ``ui.scene`` to write the interface of a game. It imports :doc:`drawable`, :doc:`event`, :doc:`ui_value` and :doc:`theme`.
+* To write a widget of your own, start with :doc:`emittable` and :doc:`emitter`.
+* The other modules generate the interface: :doc:`interface` calls them. :doc:`inspect` lists what can be clicked.
 
 .. toctree::
    :maxdepth: 1
 
    scene
    drawable
-   collection_item
-   collection_index
-   event_handler
+   event
    ui_value
-   action_input
-   button_face
-   behaviour
-   selection
-   scene_theme
-   bindings
-   inspect
+   theme
+   emittable
+   emitter
+   interface
+   emit_shown
+   emit_parts
+   emit_actions
+   emit_animations
+   clicks
+   signatures
    values
-   widget_classes
-   python_classes
-   python_values
+   inspect
    pygame_entry
-   javascript_classes
    canvas_entry

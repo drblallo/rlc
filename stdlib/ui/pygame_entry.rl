@@ -1,8 +1,8 @@
 # The generator that rlc-pygame runs, which writes the interface of the game
-# as Python classes for pygame (ui/python_classes.rl). Like learn.rl, it is
+# as Python classes for pygame (ui/interface.rl). Like learn.rl, it is
 # added to the command line next to the game, which declares Game.
 
-import ui.python_classes
+import ui.interface
 
 # Returns the source of the interface, in Python.
 fun emit_ui() -> String:

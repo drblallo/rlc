@@ -16,4 +16,4 @@ act play() -> Game:
     act skip()
 
 # CHECK: error: Field names a field the shown type does not have
-# CHECK: note: in widget_of(Field<"slot">, Board, Emitter<Game, Python>, String, Cursor<Path<Game, "board">, Events>)
+# CHECK: note: in emit(Emitter<Game, python>, Field<"slot">, Board, Cursor<Path<Game, "board">, Events>)

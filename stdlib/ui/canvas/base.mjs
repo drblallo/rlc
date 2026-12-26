@@ -1,4 +1,4 @@
-// The base classes of the widgets that stdlib/ui/javascript_classes.rl
+// The base classes of the widgets that stdlib/ui/interface.rl
 // writes, drawn on an HTML canvas.
 //
 // The generated module declares one class for each distinct widget of the

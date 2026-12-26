@@ -1,5 +1,5 @@
 // Runs the canvas interface of a game in headless Chromium and clicks it
-// with the mouse, for the tests of stdlib/ui/javascript_classes.rl.
+// with the mouse, for the tests of stdlib/ui/interface.rl.
 //
 //   canvas_drive.cjs OUTDIR UI.mjs BASE.mjs [options...] [steps...]
 //

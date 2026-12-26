@@ -1,4 +1,4 @@
-"""The base classes of the widgets that stdlib/ui/python_classes.rl writes.
+"""The base classes of the widgets that stdlib/ui/interface.rl writes.
 
 The generated module declares one class for each distinct widget of the
 scene of a game. Those classes say what they show: their children and the
@@ -902,9 +902,9 @@ class Unmarked(Layers):
 
 class Tooltip(Layers):
     """The children beside the mouse and over everything else, while the mouse
-    rests on a widget whose OnHover selects a value under name."""
+    rests on a widget whose OnHover selects a value under selection."""
 
-    name = ""
+    selection = ""
     # pixels from the mouse
     distance = 18
 
@@ -1496,7 +1496,7 @@ def draw_tooltips(surface, ctx, pos):
     if ctx.pointed is None or time.monotonic() - ctx.since < ctx.tooltip_delay:
         return
     for tooltip, (value, styled) in list(ctx.tooltips.items()):
-        if tooltip.name == ctx.pointed[0]:
+        if tooltip.selection == ctx.pointed[0]:
             tooltip.show(surface, value, styled, pos)
 
 

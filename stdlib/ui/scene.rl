@@ -18,37 +18,27 @@
 #         Board -> Column<Turn, Field<"slots">>
 #
 # The most specific rule wins, so these replace the defaults for the
-# types they name. A backend, ui.python_classes for pygame or
-# ui.javascript_classes for a browser canvas, turns the scene into classes
-# that draw it: each frame the root receives the game, and every container
+# types they name. `ui.interface` turns the scene into
+# classes that draw it, in Python for pygame or in JavaScript for a browser: each frame the root receives the game, and every container
 # hands each child its part of it.
 #
-# A widget takes other things between its angle brackets. Traits say which: a
-# `cls<Drawable... Kinds> Column` takes what can be drawn, and anything else is
-# an error where the column is written. The maps say in the same way what their
-# rules give. Each trait has a module, with the classes that implement it:
+# A widget takes other things between its angle brackets. Three traits say
+# which: a `cls<Drawable... Kinds> Column` takes what can be drawn, and anything
+# else is an error where the column is written. The maps say in the same way
+# what their rules give. Each trait has a module, with the classes that
+# implement it:
 #
-# - `ui.drawable`: `Drawable`, what is drawn, and `map to_scene`
-# - `ui.collection_item`: `CollectionItem`, what a `Grid` or a `List` takes
-# - `ui.event_handler`: `EventHandler`, what the mouse does, and `map events`
-# - `ui.ui_value`: `UIValue`, a number for an action or a function
-# - `ui.collection_index`: `CollectionIndex`, the position of an element
-# - `ui.action_input`: `ActionInput`, where a button gets an argument, and
-#   `map input`
-# - `ui.button_face`: `ButtonFace`, what a button shows, and `map button_face`
-# - `ui.behaviour`: `Behaviour`, whether a widget takes clicks
-# - `ui.selection`: `Selection`, what a player selects
-# - `ui.scene_theme`: `SceneTheme`, colors and sizes, and `map to_theme`
+# - `ui.drawable`: `Drawable`, what is drawn, with `map to_scene` and
+#   `map button_face`
+# - `ui.event`: `Event`, what the mouse does, with `map events` and
+#   `map simulation_events`
+# - `ui.ui_value`: `UIValue`, a number for an action or a function, with
+#   `map argument` and `map value_titles`
 #
-# This module imports all of them.
+# The colors and the sizes, with `map to_theme`, are in `ui.theme`. This module
+# imports all of them.
 
-import ui.scene_theme
+import ui.theme
 import ui.drawable
-import ui.collection_item
-import ui.collection_index
-import ui.event_handler
-import ui.selection
+import ui.event
 import ui.ui_value
-import ui.action_input
-import ui.button_face
-import ui.behaviour

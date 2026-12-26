@@ -55,10 +55,12 @@ using Controls = Column<
     ActionButtons<GameHeal, GamePaint, GameClear>
 >
 
-map input:
+map argument:
     GameHeal.amount -> Constant<7>
-    GamePaint.color -> Choice<["red", "deep blue"]>
     GameClear.slot -> Selected<"slot">
+
+map value_titles:
+    GamePaint.color -> Titles<["red", "deep blue"]>
 
 map to_scene:
     Game -> Row<Controls, Field<"slots">>

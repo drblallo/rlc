@@ -56,10 +56,6 @@ cls Sizes:
 
 # ---- themes
 
-# The colors and the sizes of a scene, which is a `Theme`.
-trait<T> SceneTheme:
-    fun is_scene_theme(T theme)
-
 # The colors of the whole interface: behind it, of its texts, of buttons and
 # cells, and of the marks of a widget that a click can act on, that a right
 # click can, under the mouse, and selected. What is left out is that of the
@@ -75,14 +71,15 @@ cls Colors:
 
 # The colors of a game, as `to_theme` gives them.
 cls<Colors C> Theme:
-    Bool unused
+    Colors colors
 
-fun<Colors C> is_scene_theme(Theme<C> theme):
-    return
+    fun init():
+        __builtin_construct_do_not_use(self.colors)
+        self.colors = C
 
 # The theme of a game, by its type:
 #
 #     map to_theme:
 #         Game -> Theme<Colors{background: black, text: white}>
-map to_theme -> SceneTheme:
+map to_theme -> Exactly<Theme>:
     for<T> T -> Theme<Colors{}>

@@ -1,0 +1,369 @@
+# What the widgets that arrange others write: rows and columns, fields,
+# collections, and those that show something part of the time.
+
+import ui.emittable
+import ui.emit_shown
+import ui.signatures
+
+# ---- layout
+
+fun<G, Language L, V, C, P, Kinds...> emit(Emitter<G, L> out, Column<Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Column", "column")
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Kinds...> emit(Emitter<G, L> out, Row<Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Row", "row")
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Kinds...> emit(Emitter<G, L> out, Layers<Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Layers", "layers")
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, K> emit(Emitter<G, L> out, Framed<K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Framed", "framed")
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, K> emit(Emitter<G, L> out, Unmarked<K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Unmarked", "unmarked")
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Int Width, Kinds...> emit(Emitter<G, L> out, Wrap<Width, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Wrap", "wrap")
+    add_field(out, made, "width", to_string(Width))
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, StringLiteral Title, K> emit(Emitter<G, L> out, Titled<Title, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    return titled_class(out, s(Title), emit_widget(out, widget.child, value, cursor).child)
+
+# Starts the class of a widget with a text before it.
+fun<G, Language L> titled_class(Emitter<G, L> out, String title, Child child) -> Emitted:
+    let made = widget_class(out, "Titled", snake_case(out, title))
+    add_field(out, made, "title", quoted(out, title))
+    add_field(out, made, "child", child_code(out, child))
+    made.caption = title
+    return made
+
+# Adds a size that is not that of the theme.
+fun<G, Language L> add_pixels(Emitter<G, L> out, Vector<String> entries, StringLiteral name, Size given):
+    if given is Int:
+        add_entry(out, entries, name, to_string(given))
+
+fun<G, Language L, V, C, P, Sizes S, K> emit(Emitter<G, L> out, Style<S, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Styled", "styled")
+    let entries : Vector<String>
+    add_pixels(out, entries, "cell_size", S.cell)
+    add_pixels(out, entries, "font_size", S.font)
+    add_pixels(out, entries, "gap", S.gap)
+    if s(S.face) != "":
+        add_entry(out, entries, "font_face", quoted(out, S.face))
+    if as_int(S.weight) != as_int(Weight::theme):
+        add_entry(out, entries, "bold", bool_code(out, as_int(S.weight) == as_int(Weight::bold)))
+    add_color(out, entries, "text", S.color)
+    add_field(out, made, "style", dictionary_code(out, entries))
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Area A, K> emit(Emitter<G, L> out, Boxed<A, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Boxed", "boxed")
+    add_size(out, made, A.width, A.height)
+    add_field(out, made, "padding", to_string(A.padding))
+    add_field(out, made, "radius", to_string(A.radius))
+    add_field(out, made, "color", color_code(out, A.color))
+    add_field(out, made, "border", color_code(out, A.border))
+    add_field(out, made, "centered", bool_code(out, A.centered))
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, StringLiteral Name, K> emit(Emitter<G, L> out, Tooltip<Name, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Tooltip", "tooltip")
+    add_field(out, made, "selection", quoted(out, Name))
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, K, Handlers...> emit(Emitter<G, L> out, WithEvents<K, Handlers...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    return emit_inside(out, widget.child, value, cursor)
+
+# ---- what a function returns, and what one player sees
+
+# Whether F takes the whole game instead of the shown value.
+fun<G, Language L, V, Function F> asks_game(Emitter<G, L> out, V value, Call<F> asked) -> Bool:
+    if asks_about(F, V):
+        return false
+    if !asks_about(F, G):
+        let message = s(function_name(F)) + " must take only "s + s(type_name(G))
+        if !(value is G):
+            message.append(" or "s + s(type_name(V)))
+        error_at(out.scene_location, message)
+    return true
+
+# Adds the function that a widget calls, F, and what it takes.
+fun<G, Language L, V, Function F> add_function(Emitter<G, L> out, Emitted made, V value, Call<F> asked):
+    add_field(out, made, "function", quoted(out, function_name(F)))
+    if asks_game(out, value, asked):
+        add_field(out, made, "whole_game", bool_code(out, true))
+    if asks_viewer(F):
+        add_field(out, made, "asks_viewer", bool_code(out, true))
+
+# Adds the widgets of one that shows the first or the second.
+fun<G, Language L, K, V, C, P> add_one_or_other(Emitter<G, L> out, Emitted made, K widget, V value, Cursor<C, P> cursor):
+    let children = widgets_in(out, widget, value, cursor)
+    if children.size() > 2:
+        error_at(out.scene_location, short_name(out, type_name(K)) + " takes one kind and the one to show otherwise, received "s + to_string(children.size()) + " kinds"s)
+    add_children(out, made, children)
+
+fun<G, Language L, V, C, P, Function F, K, Otherwise...> emit(Emitter<G, L> out, When<F, K, Otherwise...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    if !returns_bool(F):
+        error_at(out.scene_location, s(function_name(F)) + " must return Bool"s)
+    let made = widget_class(out, "When", "when")
+    let asked : Call<F>
+    add_function(out, made, value, asked)
+    add_one_or_other(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, K, Otherwise...> emit(Emitter<G, L> out, OwnerOnly<K, Otherwise...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    if !has_field(value, "owner"):
+        error_at(out.scene_location, s(type_name(V)) + " has no field named owner"s)
+    let made = widget_class(out, "OwnerOnly", "owned")
+    add_one_or_other(out, made, widget, value, cursor)
+    return made
+
+# Adds the widget of what F returns.
+fun<G, Language L, Function F, K, C, P> add_result(Emitter<G, L> out, Emitted made, K widget, Call<F> asked, Cursor<C, P> cursor):
+    let result : function_result(F)
+    let detached : Cursor<Path<function_result(F)>, P>
+    let widgets : Vector<Emitted>
+    widgets.append(emit_widget(out, widget, result, detached))
+    add_children(out, made, children_of(out, widgets))
+
+fun<G, Language L, V, C, P, Function F, K> emit(Emitter<G, L> out, Computed<F, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Computed", "computed")
+    let asked : Call<F>
+    add_function(out, made, value, asked)
+    add_result(out, made, widget.child, asked, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Function F, K, Args...> emit(Emitter<G, L> out, ComputedFor<F, K, Args...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    out.event_location = out.scene_location
+    let arguments : Vector<String>
+    for name, given of widget:
+        if given is UIValue:
+            arguments.append(given_code(out, given).code)
+    if arity_after_game(F, G) != arguments.size():
+        signature_error(out, out.event_location, function_name(F), type_name(G), "what is shown", arguments.size())
+    let made = widget_class(out, "ComputedFor", "computed")
+    let asked : Call<F>
+    add_result(out, made, widget.child, asked, cursor)
+    add_method(out, made, "result", "state", result_code(out, function_name(F), arguments))
+    return made
+
+fun<G, Language L, V, C, P, Function F, Circle Drawn, K> emit(Emitter<G, L> out, Disc<F, Drawn, K> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    if !returns_int(F):
+        error_at(out.scene_location, s(function_name(F)) + " must return Int, the radius of a Disc"s)
+    if Drawn.radius != 0:
+        error_at(out.scene_location, "the radius of a Disc is what "s + s(function_name(F)) + " returns, leave it out of the Circle"s)
+    let made = widget_class(out, "Disc", "disc")
+    add_field(out, made, "width", to_string(Drawn.width))
+    add_field(out, made, "color", color_code(out, Drawn.color))
+    let asked : Call<F>
+    add_function(out, made, value, asked)
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+fun<G, Language L, V, C, P, Function F, Stroke S> emit(Emitter<G, L> out, Polygon<F, S> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let corner : scene_element(function_result(F))
+    if !is_pixel(corner):
+        error_at(out.scene_location, s(function_name(F)) + " must return the corners of a Polygon, of a class with Int fields x and y"s)
+    let made = widget_class(out, "Polygon", "polygon")
+    add_field(out, made, "width", to_string(S.width))
+    add_field(out, made, "color", color_code(out, S.color))
+    let asked : Call<F>
+    add_function(out, made, value, asked)
+    add_widgets_in(out, made, widget, value, cursor)
+    return made
+
+# ---- fields
+
+# A field is not a widget: its parent passes the field to the widget of
+# the field.
+fun<G, Language L, V, C, P, StringLiteral Name, Kinds...> emit(Emitter<G, L> out, Field<Name, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    assert(has_field(value, Name), "Field names a field the shown type does not have")
+    let made : Emitted
+    let paths : paths_type(C)
+    for name, field, path of value, paths:
+        if s(name) == s(Name):
+            made = emit_element(out, widget, field, at_field(cursor, path, name))
+    made.child.access = joined(out, s(Name), made.child.access)
+    made.child.attribute = s(Name)
+    return made
+
+# Each field but the frame's resume index after its name, in a column.
+fun<G, Language L, V, C, P, Kinds...> emit(Emitter<G, L> out, Fields<Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let paths : paths_type(C)
+    let rows : Vector<Emitted>
+    for name, field, path of value, paths:
+        if !is_internal(name):
+            rows.append(titled_field(out, field, s(name), at_field(cursor, path, name)))
+    let made = widget_class(out, "Column", "fields")
+    add_children(out, made, children_of(out, rows))
+    return made
+
+# The fields Names, as Fields shows them.
+fun<G, Language L, V, C, P, Int Count, StringLiteral[Count] Names> emit(Emitter<G, L> out, NamedFields<Count, Names> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let paths : paths_type(C)
+    let rows : Vector<Emitted>
+    let i = 0
+    while i < Count:
+        if !has_field(value, Names[i]):
+            error_at(out.scene_location, s(type_name(V)) + " has no field named "s + s(Names[i]))
+        for name, field, path of value, paths:
+            if s(name) == s(Names[i]):
+                rows.append(titled_field(out, field, s(name), at_field(cursor, path, name)))
+        i = i + 1
+    let made = widget_class(out, "Column", "fields")
+    add_children(out, made, children_of(out, rows))
+    return made
+
+fun<G, Language L, F, C, P> titled_field(Emitter<G, L> out, F field, String name, Cursor<C, P> cursor) -> Emitted:
+    let child = emit_value(out, field, cursor).child
+    child.access = joined(out, name, child.access)
+    let row = titled_class(out, name + ": "s, child)
+    row = declare(out, row, path_name(out, cursor.path) + "Titled"s, path_text(cursor.path) + ": Titled"s)
+    row.child.attribute = name
+    return row
+
+# ---- collections
+
+# Writes the class of a part of a value, with the widget given in `widget` if
+# there is one, otherwise with that of its type.
+fun<G, Language L, K, T, C, P> emit_element(Emitter<G, L> out, K widget, T element, Cursor<C, P> cursor) -> Emitted:
+    let made : Emitted
+    let given = false
+    for name, child of widget:
+        if child is Drawable:
+            if given:
+                error_at(out.scene_location, "only one element widget can be given")
+            made = emit_shown(out, child, element, cursor)
+            given = true
+    if !given:
+        made = emit_value(out, element, cursor)
+    return made
+
+# Writes the class of the elements of a collection, which the language reads
+# with `code`.
+fun<G, Language L, K, T, C, P> item_of(Emitter<G, L> out, K widget, T element, String code, Cursor<C, P> cursor) -> Child:
+    out.elements.append(code)
+    out.element_fields.append(number_fields(element))
+    let indexed : Cursor<indexed_path(C), P>
+    indexed.code = code
+    let item = emit_element(out, widget, element, indexed).child
+    out.elements.drop_back(1)
+    out.element_fields.drop_back(1)
+    item.attribute = "item"s
+    return item
+
+# As `item_of`, for the elements of a list, a vector or an array.
+fun<G, Language L, K, T, C, P> list_item(Emitter<G, L> out, K widget, T element, Cursor<C, P> cursor) -> Child:
+    let code = vector_element(out, cursor.code, index_code(out, out.elements.size()))
+    return item_of(out, widget, element, code, cursor)
+
+fun<G, Language L, C, P, Int Columns, T, Int N, Kinds...> emit(Emitter<G, L> out, Grid<Columns, Kinds...> widget, T[N] value, Cursor<C, P> cursor) -> Emitted:
+    let element : T
+    let item = item_of(out, widget, element, array_element(out, cursor.code, index_code(out, out.elements.size())), cursor)
+    let made = widget_class(out, "Grid", "grid")
+    add_field(out, made, "columns", to_string(Columns))
+    add_field(out, made, "count", to_string(N))
+    add_field(out, made, "item", child_code(out, item))
+    return made
+
+fun<G, Language L, C, P, T, Int Columns, Int Rows> emit(Emitter<G, L> out, Grid2D widget, T[Columns][Rows] value, Cursor<C, P> cursor) -> Emitted:
+    return emit(out, matrix_layout(value), value, cursor)
+
+fun<G, Language L, V, C, P, Kinds...> emit(Emitter<G, L> out, List<Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let element : scene_element(V)
+    let item = list_item(out, widget, element, cursor)
+    let made = widget_class(out, "List", "list")
+    add_field(out, made, "item", child_code(out, item))
+    return made
+
+fun<G, Language L, V, C, P, StringLiteral X, StringLiteral Y, Kinds...> emit(Emitter<G, L> out, Scatter<X, Y, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let element : scene_element(V)
+    assert(has_field(element, X) and has_field(element, Y), "Scatter names a field the elements do not have")
+    let item = list_item(out, widget, element, cursor)
+    let made = widget_class(out, "Scatter", "scatter")
+    add_field(out, made, "x", quoted(out, X))
+    add_field(out, made, "y", quoted(out, Y))
+    add_field(out, made, "item", child_code(out, item))
+    return made
+
+# ---- elements at the pixels that functions of the game give
+
+# Returns the arguments of a function, with the viewer after them when it takes
+# one more. F returns `result`.
+fun<G, Language L, Function F> position_arguments(Emitter<G, L> out, Call<F> position, Vector<String> arguments, StringLiteral result, Bool valid) -> Vector<String>:
+    let given = arguments
+    let arity = arity_after_game(F, G)
+    if arity == arguments.size() + 1:
+        given.append("state.viewer"s)
+    else if arity != arguments.size():
+        valid = false
+    if !valid:
+        signature_error(out, out.scene_location, function_name(F), type_name(G), result, arguments.size())
+    return given
+
+# The pixel that X and Y give from the game and the arguments.
+fun<G, Language L, Function X, Function Y> pixel_code(Emitter<G, L> out, Call<X> x, Call<Y> y, Vector<String> arguments) -> String:
+    let across = call_code(out, function_name(X), position_arguments(out, x, arguments, "Int", returns_int(X)))
+    let down = call_code(out, function_name(Y), position_arguments(out, y, arguments, "Int", returns_int(Y)))
+    if is_python(out):
+        return across + ", "s + down
+    return "["s + across + ", "s + down + "]"s
+
+# The pixel that F gives from the game and the arguments.
+fun<G, Language L, Function F> pixel_code(Emitter<G, L> out, Call<F> position, Vector<String> arguments) -> String:
+    let pixel : function_result(F)
+    return helper_call(out, "pixel", function_name(F), position_arguments(out, position, arguments, "a class with Int fields x and y", is_pixel(pixel)))
+
+# What the functions of a Placed take after the game: the index of the
+# element, after those of the enclosing collections with every_index.
+fun<G, Language L> element_arguments(Emitter<G, L> out, CollectionOptions options) -> Vector<String>:
+    let arguments : Vector<String>
+    if options.every_index:
+        let i = 0
+        while i < out.elements.size():
+            arguments.append(index_code(out, i))
+            i = i + 1
+    arguments.append("i"s)
+    return arguments
+
+fun<G, Language L, K, V, C, P> placed_class(Emitter<G, L> out, K widget, V value, String pixel, CollectionOptions options, Cursor<C, P> cursor) -> Emitted:
+    let element : scene_element(V)
+    let item = list_item(out, widget, element, cursor)
+    let made = widget_class(out, "Placed", "placed")
+    if options.stacked:
+        add_field(out, made, "stack", bool_code(out, true))
+    add_field(out, made, "item", child_code(out, item))
+    add_method(out, made, "position", "state, i", pixel)
+    return made
+
+fun<G, Language L, V, C, P, CollectionOptions O, Function X, Function Y, Kinds...> emit(Emitter<G, L> out, WithOptions<O, Placed<X, Y, Kinds...>> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let x : Call<X>
+    let y : Call<Y>
+    return placed_class(out, widget.child, value, pixel_code(out, x, y, element_arguments(out, O)), O, cursor)
+
+fun<G, Language L, V, C, P, CollectionOptions O, Function F, Kinds...> emit(Emitter<G, L> out, WithOptions<O, PlacedAt<F, Kinds...>> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let where : Call<F>
+    return placed_class(out, widget.child, value, pixel_code(out, where, element_arguments(out, O)), O, cursor)
+
+fun<G, Language L, V, C, P, Function X, Function Y, Kinds...> emit(Emitter<G, L> out, Placed<X, Y, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let same : WithOptions<CollectionOptions{}, Placed<X, Y, Kinds...>>
+    return emit(out, same, value, cursor)
+
+fun<G, Language L, V, C, P, Function F, Kinds...> emit(Emitter<G, L> out, PlacedAt<F, Kinds...> widget, V value, Cursor<C, P> cursor) -> Emitted:
+    let same : WithOptions<CollectionOptions{}, PlacedAt<F, Kinds...>>
+    return emit(out, same, value, cursor)

@@ -12,8 +12,8 @@
 # LIST: list.rl:3:13: error: UI index requires an Int, BInt, Bool or enum action argument, or a class of them, but cards is a Hand
 # FLOAT: float.rl:3:13: error: UI index requires an Int, BInt, Bool or enum action argument, or a class of them, but aim.angle is a Float
 # ARITY: arity.rl:3:13: error: GameMoveTo expects 2 UI bindings, received 1
-# RULE: rule.rl:3:13: error: an input rule for Position, an argument of GameMoveTo, gives one number but it has 2. Write a rule for each of its fields
-# TWO: two.rl:3:13: error: ActionButtons can choose the value of one argument only, say with an input rule where where.y of GameMoveTo comes from
+# RULE: rule.rl:3:13: error: a rule of argument for Position, an argument of GameMoveTo, gives one number but it has 2. Write a rule for each of its fields
+# TWO: two.rl:3:13: error: ActionButtons can choose the value of one argument only, say with a rule of argument where where.y of GameMoveTo comes from
 # AFTER: after.rl:3:13: error: duplicate event for the same mouse button
 
 #--- base.rl
@@ -63,7 +63,7 @@ map to_scene:
 import base
 map to_scene:
     Game -> ActionButtons<GameMoveTo>
-map input:
+map argument:
     Position -> Constant<0>
 
 #--- two.rl

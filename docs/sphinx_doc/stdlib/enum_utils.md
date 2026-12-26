@@ -24,7 +24,7 @@ of the last member, `as_int` that of the value, and `from_int` changes the
 value to the member at a position, which must exist. `as_string_literal`
 returns the name of the member.
 
-**Satisfied by:** [`Inherit`](ui/scene_theme.md#inherit), [`Palette`](ui/scene_theme.md#palette), [`Weight`](ui/scene_theme.md#weight).
+**Satisfied by:** [`Inherit`](ui/theme.md#inherit), [`Language`](ui/emitter.md#language), [`Palette`](ui/theme.md#palette), [`Weight`](ui/theme.md#weight).
 
 ## EnumRange
 

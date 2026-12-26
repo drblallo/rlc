@@ -13,8 +13,7 @@
 # CHECK-NEXT: pixel 80,12 is 220,220,220
 import action
 import ui.scene
-import ui.python_classes
-import ui.javascript_classes
+import ui.emittable
 
 @classes
 act play() -> Game:
@@ -30,7 +29,7 @@ cls<Int Max, Int Width> Bar:
 fun<Int Max, Int Width> is_drawable(Bar<Max, Width> kind):
     return
 
-gen bar_body(Python language, Int most, Int width):
+gen python_bar(Int most, Int width):
     """
     def measure(self, value, ctx):
         return (@width@, 12)
@@ -41,7 +40,7 @@ gen bar_body(Python language, Int most, Int width):
         surface.fill("green4", (self.rect.topleft, (filled, self.rect.h)))
     """
 
-gen bar_body(JavaScript language, Int most, Int width):
+gen javascript_bar(Int most, Int width):
     """
     measure(value, ctx) {
       return [@width@, 12];
@@ -56,14 +55,16 @@ gen bar_body(JavaScript language, Int most, Int width):
     }
     """
 
-fun<Int Max, Int Width, V, G, P> widget_of(Bar<Max, Width> kind, V value, Emitter<G, Python> out, String expr, P pending) -> Emitted:
-    return widget_class("Node"s, bar_body(out.language, Max, Width), "bar"s)
+fun<G, Language L, V, C, P, Int Max, Int Width> emit(Emitter<G, L> out, Bar<Max, Width> kind, V value, Cursor<C, P> cursor) -> Emitted:
+    let made = widget_class(out, "Node", "bar")
+    if is_python(out):
+        add_text(out, made, python_bar(Max, Width))
+    else:
+        add_text(out, made, javascript_bar(Max, Width))
+    return made
 
-fun<Int Max, Int Width, V, G, P> widget_of(Bar<Max, Width> kind, V value, Emitter<G, JavaScript> out, String expr, P pending) -> Emitted:
-    return widget_class("Node"s, bar_body(out.language, Max, Width), "bar"s)
-
-map behaviours:
-    for<Int Max, Int Width> Bar<Max, Width> -> ClickTarget
+fun<Int Max, Int Width> is_clickable(Bar<Max, Width> kind):
+    return
 
 map to_scene:
     Game -> Field<"health", Bar<10, 100>>

@@ -27,7 +27,7 @@ An integer from `min` (inclusive) to `max` (exclusive). For example,
 `BInt<0, 3>` enumerates 0, 1 and 2. The default observation encodes these
 choices as a one-hot vector.
 
-**Satisfies:** [`Bounded`](ui/values.md#bounded), [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](serialization/to_byte_vector.md#bytevectorserializable), [`Enumerable`](enumeration.md#enumerable), [`StringParsable`](string.md#stringparsable), [`StringSerializable`](string.md#stringserializable), [`Tensorable`](observation.md#tensorable), [`UIBounded`](ui/bindings.md#uibounded).
+**Satisfies:** [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](serialization/to_byte_vector.md#bytevectorserializable), [`Enumerable`](enumeration.md#enumerable), [`StringParsable`](string.md#stringparsable), [`StringSerializable`](string.md#stringserializable), [`Tensorable`](observation.md#tensorable).
 
 ### Methods of BInt
 
@@ -147,7 +147,7 @@ Use it for quantities, where close numbers mean similar things, and when all
 of the values are about as frequent, as health points or a distance. Use
 `BInt` for choices.
 
-**Satisfies:** [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](serialization/to_byte_vector.md#bytevectorserializable), [`Enumerable`](enumeration.md#enumerable), [`StringParsable`](string.md#stringparsable), [`StringSerializable`](string.md#stringserializable), [`Tensorable`](observation.md#tensorable), [`UIBounded`](ui/bindings.md#uibounded).
+**Satisfies:** [`ByteVectorParsable`](serialization/to_byte_vector.md#bytevectorparsable), [`ByteVectorSerializable`](serialization/to_byte_vector.md#bytevectorserializable), [`Enumerable`](enumeration.md#enumerable), [`StringParsable`](string.md#stringparsable), [`StringSerializable`](string.md#stringserializable), [`Tensorable`](observation.md#tensorable).
 
 ### Methods of LinearlyDistributedInt
 

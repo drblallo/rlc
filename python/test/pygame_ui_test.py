@@ -1,5 +1,5 @@
 """Tests of the widgets of rlc.pygame_ui.base, which the classes that
-stdlib/ui/python_classes.rl writes derive from, with values and games made
+stdlib/ui/interface.rl writes derive from, with values and games made
 of plain Python objects."""
 import os
 import shutil

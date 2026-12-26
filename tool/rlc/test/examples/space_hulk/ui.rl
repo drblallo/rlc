@@ -68,7 +68,7 @@ using Controls = Column<
     ActionButtons<GameGuardReroll, GameFaceAttacker>
 >
 
-map input:
+map argument:
     UnitArgType -> Selected<"unit">
 
 map to_scene:

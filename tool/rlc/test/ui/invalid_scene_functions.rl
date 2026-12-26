@@ -23,7 +23,7 @@
 # THREE: three.rl:3:13: error: When takes one kind and the one to show otherwise, received 3 kinds
 # POSITION: position.rl:3:13: error: across must return Int and take Game, Int, Int
 # PLACED: placed.rl:3:13: error: points must return Int and take Game, Int
-# VALUES: values.rl:3:13: error: say with an input rule where amount of GameBid comes from, since its type has no list of values
+# VALUES: values.rl:3:13: error: say with a rule of argument where amount of GameBid comes from, since its type has no list of values
 # RADIUS: radius.rl:3:13: error: is_over must return Int, the radius of a Disc
 # TWO-RADII: two_radii.rl:3:13: error: the radius of a Disc is what points returns, leave it out of the Circle
 # CORNERS: corners.rl:3:13: error: slots_of must return the corners of a Polygon, of a class with Int fields x and y

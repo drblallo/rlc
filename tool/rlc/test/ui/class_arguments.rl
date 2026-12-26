@@ -82,7 +82,7 @@ fun spot_at(Game game, Int x, Int y) -> Pixel:
 
 using Marks = Cell<[Face{text: "0"}, Face{text: "1"}, Face{text: "2"}]>
 
-map input:
+map argument:
     UnitID -> Selected<"unit">
     GameCommand.order.unit -> Constant<1>
     GameCommand.order.to.x -> Constant<3>
@@ -100,17 +100,17 @@ map to_scene:
     >
     Game.squares[Int][Int] -> Marks
     Game.units -> Layers<PlacedAt<unit_at, Field<"models">>, PlacedAt<unit_at, Labelled>>
-    Unit.models -> PlacedAt<model_at, EveryIndex, Marks>
+    Unit.models -> WithOptions<CollectionOptions{every_index: true}, PlacedAt<model_at, Marks>>
 
 fun unit_at(Game game, Int unit) -> Pixel:
     let pixel : Pixel
     return pixel
 
 using Wounds = Label<Text{prefix: "w "}>
-using Labelled = Field<"models", PlacedAt<wound_at, EveryIndex, Wounds>>
+using Labelled = Field<"models", WithOptions<CollectionOptions{every_index: true}, PlacedAt<wound_at, Wounds>>>
 
-map behaviours:
-    Wounds -> ClickTarget
+fun is_clickable(Wounds kind):
+    return
 
 map simulation_events:
     for<X, Y> Game.squares[Y][X] -> FirstLegal<OnClick<GameMoveTo, X, Y>, OnClick<GameDeployAt, X, Y>>

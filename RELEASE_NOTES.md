@@ -36,6 +36,30 @@ Other changes that can be noticed:
 * In `python`, calling an empty `PyObject`, or passing one to a call, returns
   false. Literals can be converted, and functions called without arguments.
 
+## Interfaces
+
+The library of interfaces was rewritten. The interfaces that it generates are
+the same, but some names in the rules changed:
+
+| Before | Now |
+| --- | --- |
+| `map input` | `map argument` |
+| `Values` | `OwnValue` |
+| `GamePaint.color -> Choice<["red", "blue"]>` in `map input` | `GamePaint.color -> Titles<["red", "blue"]>` in `map value_titles` |
+| `Placed<x, y, StackAtPoint, widget>` | `WithOptions<CollectionOptions{stacked: true}, Placed<x, y, widget>>` |
+| `PlacedAt<at, EveryIndex, widget>` | `WithOptions<CollectionOptions{every_index: true}, PlacedAt<at, widget>>` |
+| `Portrait -> ClickTarget` in `map behaviours` | `fun is_clickable(Portrait kind)` |
+| `Index<"x">` | `for<X> Game.board[X] -> ...` |
+
+`PassiveWidget` is gone. The modules `ui.python_classes` and
+`ui.javascript_classes` are now `ui.interface`, and `ui.scene_theme` is
+`ui.theme`.
+
+A widget of your own has one function `emit` for both languages, instead of
+two `widget_of`. See
+[Your own widget](docs/sphinx_doc/interface-details.md#your-own-widget).
+`ui.inspect` gives the arguments of a click as the code that computes them.
+
 ## Traits on classes and maps
 
 A class can ask a trait of its template arguments, as in
@@ -52,6 +76,10 @@ to go inside the others:
 fun is_drawable(HealthBar kind):
     return
 ```
+
+A parameter of a class can also ask for one class, as in
+`cls<Exactly<PathIndex> I, StringLiteral Name> Get`, and a trait can take
+values, as in `trait<Language L, T> Emittable`.
 
 ## Arithmetic compatibility
 
@@ -185,15 +213,14 @@ Rulebook, with `--player 1=rl:choose` or `players: { 1: "rl:choose" }`.
 The arguments of an action can be classes of numbers: a click, a button and
 a target of `ActionSpots` give the numbers inside them in order.
 `FirstLegal` puts several clicks on one button of the mouse, and
-`EveryIndex` gives the functions of a `Placed` the indices of the enclosing
+`CollectionOptions{every_index: true}` gives the functions of a `Placed` the indices of the enclosing
 collections.
 
 `Disc` is a circle with a radius that a function returns and a child at its
 center, `Filled` a rectangle, `Framed` shows any kind as a button, and
 `Polygon` draws the shape whose corners a function returns.
 `Unmarked` hides the marks of what can be clicked. `Sizes` has the `color` of
-the texts. A backend of your own needs `filled_body`, `disc_body`
-and `polygon_body`.
+the texts.
 
 `map to_theme` gives a game its colors. `Boxed` draws a panel around a
 child, or gives it a size, and `Paragraph` breaks a text into lines.

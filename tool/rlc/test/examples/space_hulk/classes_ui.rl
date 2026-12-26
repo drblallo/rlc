@@ -39,7 +39,8 @@
 # CODE-NEXT: return selected(state, "unit") == self.indices[0]
 
 # CODE: class BoardUnitsScatter(Scatter):
-# CODE-NEXT:     x, y = "x", "y"
+# CODE-NEXT:     x = "x"
+# CODE-NEXT:     y = "y"
 # CODE-NEXT:     item = (BoardUnitsKindCell, "kind")
 # CODE: class BoardStyle(Styled):
 # CODE-NEXT:     style = dict(cell_size=22, font_size=20, gap=1)

@@ -262,12 +262,9 @@ have the constrained parameter: `OverloadResolver.cpp` takes the argument of
 such a class as proven, or generic code could not call them. The first
 operation of a block can be a `rlc.require`: use `firstWritten`.
 
-Each trait of the interfaces has a module in `stdlib/ui`, with the classes
-that implement it and the map that gives it. `ui.scene` only imports them.
-A class is in the module of its narrowest trait, as `Index` in
-`collection_index`. `CollectionIndex` also asks for `is_ui_value`, so that an
-index is always a `UIValue`. The first argument of `OnClick` has none, because an action
-depends on the game. The tests are `class_traits.rl` and
+`Exactly<X>` as the constraint of a parameter accepts only the class X or its
+instantiations. Traits take values too, as `Emittable<Language L, V, T>`. The
+tests are `class_traits.rl`, `exactly.rl`, `trait_values.rl` and
 `ui/invalid_events.rl`.
 
 `map NAME -> Trait` uses the same `rlc.require`, with the trait and the name
@@ -278,6 +275,24 @@ with parameters or calls are checked when the rule is evaluated, by
 `checkReturnedType`. Look in its caches first: rules are evaluated often, and
 walking the type or finding the trait each time is slow. The test is
 `map_traits.rl`.
+
+## The library of interfaces
+
+The user approved six traits: `Drawable` and `Clickable` (`ui.drawable`),
+`Event`, `UIValue`, and for the generator `Emittable` and `HasEvents`
+(`ui.emittable`). `Get` and `OnHover` use `Exactly` instead of a trait with a
+single class. An argument of a button is any `UIValue`; `OwnValue` is the
+default and gives a button for each value.
+
+The generator is one library for both languages. Each widget has one `emit`,
+in the files `ui.emit_*`, and `Emitter<G, Language L>` writes the syntax. Only
+methods have a text for each language. `ui.inspect` runs the generator and
+returns the clicks it met.
+
+Every function of the generator takes the `Emitter` first, also when it only
+handles text. `ui.scene` imports the emitter, since `Event` and `UIValue` name
+it, and a function that is not a template would be compiled into the library
+of every game. One that calls `error_at` would leave an undefined symbol there.
 
 ## Windows
 

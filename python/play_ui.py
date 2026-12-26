@@ -8,7 +8,7 @@
 # You should have received a copy of the GNU General Public License along with RLC. If not, see <https://www.gnu.org/licenses/>.
 #
 """Shows a game in a pygame window, laid out by the classes that
-stdlib/ui/python_classes.rl writes, with clicks or random legal actions."""
+stdlib/ui/interface.rl writes, with clicks or random legal actions."""
 from concurrent.futures import ThreadPoolExecutor
 import os
 import random

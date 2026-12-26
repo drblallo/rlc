@@ -1,0 +1,455 @@
+# The source of an interface while it is written: a class for each distinct
+# widget, in Python for pygame or in JavaScript for a browser.
+#
+# A widget (see `ui.emittable`) writes the fields and the methods of its class
+# with the functions here. They write the syntax of the language, so most
+# widgets are the same for both:
+#
+#     let made = widget_class("Ring"s, "ring"s)
+#     add_field(out, made, "radius", to_string(C.radius))
+#
+# This is `radius = 20` in Python and `static radius = 20;` in JavaScript.
+
+import string
+import collections.vector
+import diagnostics
+import enum_utils
+import ui.theme
+import ui.values
+
+# The languages in which an interface can be written.
+enum Language:
+    python
+    javascript
+
+# A widget inside of another: the attribute that holds it, its class, and the
+# fields that lead from the value of its parent to its own, as
+# `turn_count.value`, or nothing for the same value.
+cls Child:
+    String attribute
+    String name
+    String access
+
+# The class of a widget. While it is `pending` it is still to be declared, with
+# `base` and `body`.
+cls Emitted:
+    Child child
+    Bool pending
+    String base
+    String body
+    # a text that names the class better than its path, as "End move"
+    String caption
+
+# A number of a click, as the interface computes it.
+cls ValueCode:
+    String code
+    # it has no value at times, as a selection
+    Bool optional
+    # it is the value of a button, which whoever writes the button knows
+    Bool own
+
+# A click on a widget, checked: the button of the mouse, where 0 is the mouse
+# over the widget, and what it does.
+cls ResolvedClick:
+    Int button
+    # the action, or the function that returns it, or the selection
+    StringLiteral name
+    Bool returned
+    Bool select
+    Vector<ValueCode> arguments
+    # The numbers that the action receives, in order: the values that each can
+    # have, its path from the action, as position.x, and a name for it that can
+    # be a variable.
+    Vector<ValueRange> ranges
+    Vector<Bool> booleans
+    Vector<String> paths
+    Vector<String> fields
+    # another click with the same button comes first, and this one is made
+    # only when that one is not legal, as FirstLegal says
+    Bool alternative
+
+# A widget that takes clicks, which `ui.inspect` lists.
+cls SceneTarget:
+    StringLiteral widget
+    Vector<ResolvedClick> clicks
+
+# A rule of `simulation_events` that looks for its widget.
+cls EventMatch:
+    StringLiteral location
+    StringLiteral simulation
+    Bool found
+    StringLiteral first
+
+# The interface of the game G, in the language L.
+cls<G, Language L> Emitter:
+    # the declared classes, children first
+    String module
+    Vector<String> keys
+    Vector<String> names
+    # what each name was made from, to number the next one
+    Vector<String> suggestions
+    # the element of each enclosing collection, as the language reads it, and
+    # its fields that are numbers, which Get reads
+    Vector<String> elements
+    Vector<Vector<String>> element_fields
+    Vector<EventMatch> matches
+    # the rules that errors point at
+    StringLiteral scene_location
+    StringLiteral event_location
+    Vector<SceneTarget> targets
+
+# Whether the interface is written in Python.
+fun<G, Language L> is_python(Emitter<G, L> out) -> Bool:
+    return as_int(L) == as_int(Language::python)
+
+# Returns `python` or `javascript`, whichever the interface is written in.
+fun<G, Language L> either(Emitter<G, L> out, StringLiteral python, StringLiteral javascript) -> String:
+    if is_python(out):
+        return s(python)
+    return s(javascript)
+
+# Lists a widget among those that take clicks.
+fun<G, Language L> record_target(Emitter<G, L> out, StringLiteral widget, Vector<ResolvedClick> clicks):
+    if clicks.size() == 0:
+        return
+    let target : SceneTarget
+    target.widget = widget
+    target.clicks = clicks
+    out.targets.append(target)
+
+# ---- values
+
+# A text between double quotes, as both languages read it.
+fun<G, Language L> quoted(Emitter<G, L> out, String text) -> String:
+    let result = "\""s
+    let i = 0
+    while i < text.size():
+        let c = text.get(i)
+        if c == '"' or c == '\\':
+            result.append('\\')
+        if c == '\n':
+            result.append("\\n")
+        else:
+            result.append(c)
+        i = i + 1
+    result.append('"')
+    return result
+
+fun<G, Language L> quoted(Emitter<G, L> out, StringLiteral text) -> String:
+    return quoted(out, s(text))
+
+# Joins texts with commas.
+fun<G, Language L> comma_separated(Emitter<G, L> out, Vector<String> parts) -> String:
+    let result = ""s
+    let i = 0
+    while i < parts.size():
+        if i != 0:
+            result.append(", ")
+        result.append(parts.get(i))
+        i = i + 1
+    return result
+
+fun<G, Language L> list_code(Emitter<G, L> out, Vector<String> parts) -> String:
+    return "["s + comma_separated(out, parts) + "]"s
+
+# A list of texts, as `["a", "b"]`.
+fun<G, Language L> texts_code(Emitter<G, L> out, Vector<String> texts) -> String:
+    let parts : Vector<String>
+    for text in texts:
+        parts.append(quoted(out, text))
+    return list_code(out, parts)
+
+fun<G, Language L> bool_code(Emitter<G, L> out, Bool value) -> String:
+    if value:
+        return either(out, "True", "true")
+    return either(out, "False", "false")
+
+# A few values together: `(a, b)` in Python and `[a, b]` in JavaScript.
+fun<G, Language L> tuple_code(Emitter<G, L> out, Vector<String> parts) -> String:
+    if !is_python(out):
+        return list_code(out, parts)
+    if parts.size() == 1:
+        return "("s + parts.get(0) + ",)"s
+    return "("s + comma_separated(out, parts) + ")"s
+
+fun<G, Language L> pair_code(Emitter<G, L> out, String first, String second) -> String:
+    let parts : Vector<String>
+    parts.append(first)
+    parts.append(second)
+    return tuple_code(out, parts)
+
+# A color: its name, its numbers, or nothing for that of the theme.
+fun<G, Language L> color_code(Emitter<G, L> out, Color color) -> String:
+    if color is Rgb:
+        let numbers = to_string(color.r) + ", "s + to_string(color.g) + ", "s + to_string(color.b)
+        if is_python(out):
+            return "("s + numbers + ")"s
+        return "\"rgb("s + numbers + ")\""s
+    if color is Palette:
+        if as_int(color) != 0:
+            return quoted(out, color.as_string_literal())
+    return either(out, "None", "null")
+
+# Adds `name` to the entries of a `dictionary_code`.
+fun<G, Language L> add_entry(Emitter<G, L> out, Vector<String> entries, StringLiteral name, String code):
+    entries.append(s(name) + either(out, "=", ": ") + code)
+
+# As `add_entry`, for a color that is not that of the theme.
+fun<G, Language L> add_color(Emitter<G, L> out, Vector<String> entries, StringLiteral name, Color color):
+    let code = color_code(out, color)
+    if code != either(out, "None", "null"):
+        add_entry(out, entries, name, code)
+
+fun<G, Language L> dictionary_code(Emitter<G, L> out, Vector<String> entries) -> String:
+    if is_python(out):
+        return "dict("s + comma_separated(out, entries) + ")"s
+    return "{ "s + comma_separated(out, entries) + " }"s
+
+# ---- reading the game
+
+# The state of the game.
+fun<G, Language L> root_code(Emitter<G, L> out) -> String:
+    return either(out, "state.state", "state.game")
+
+# The position of the element shown, in the collection number `position`
+# around the widget, starting from the outermost.
+fun<G, Language L> index_code(Emitter<G, L> out, Int position) -> String:
+    return either(out, "self.indices[", "this.indices[") + to_string(position) + "]"s
+
+# The value of the argument number `position` that a target of ActionSpots
+# stands for.
+fun<G, Language L> choice_code(Emitter<G, L> out, Int position) -> String:
+    return either(out, "self.choices[", "this.choices[") + to_string(position) + "]"s
+
+fun<G, Language L> array_element(Emitter<G, L> out, String array, String index) -> String:
+    if is_python(out):
+        return array + "["s + index + "]"s
+    return array + ".at("s + index + ")"s
+
+fun<G, Language L> vector_element(Emitter<G, L> out, String vector, String index) -> String:
+    return "items("s + vector + ")["s + index + "]"s
+
+# A call of `helper`, a function of the runtimes, with the function `name` of
+# the game.
+fun<G, Language L> helper_call(Emitter<G, L> out, StringLiteral helper, StringLiteral name, Vector<String> arguments) -> String:
+    let code = s(helper) + "(state, "s + quoted(out, name)
+    for given in arguments:
+        code.append(", "s + given)
+    code.append(")")
+    return code
+
+# The number that a function of the game returns, which is missing when the
+# function cannot be called or an argument is missing.
+fun<G, Language L> call_code(Emitter<G, L> out, StringLiteral name, Vector<String> arguments) -> String:
+    return helper_call(out, "call", name, arguments)
+
+# What a function of the game returns, when it is not a number.
+fun<G, Language L> result_code(Emitter<G, L> out, StringLiteral name, Vector<String> arguments) -> String:
+    if is_python(out):
+        return helper_call(out, "call", name, arguments)
+    return helper_call(out, "resultOf", name, arguments)
+
+# ---- the class of a widget
+
+# Starts the class of a widget. `base` is a class of the runtimes,
+# rlc.pygame_ui.base and ui/canvas/base.mjs, and `attribute` is what the class
+# around it calls the widget.
+fun<G, Language L> widget_class(Emitter<G, L> out, StringLiteral base, StringLiteral attribute) -> Emitted:
+    return widget_class(out, base, s(attribute))
+
+fun<G, Language L> widget_class(Emitter<G, L> out, StringLiteral base, String attribute) -> Emitted:
+    let made : Emitted
+    made.pending = true
+    made.base = s(base)
+    made.child.attribute = attribute
+    return made
+
+fun<G, Language L> field_text(Emitter<G, L> out, StringLiteral name, String code) -> String:
+    if is_python(out):
+        return s(name) + " = "s + code
+    return "static "s + s(name) + " = "s + code + ";"s
+
+# Adds a field to a class.
+fun<G, Language L> add_field(Emitter<G, L> out, Emitted made, StringLiteral name, String code):
+    if made.body.size() != 0:
+        made.body.append("\n")
+    made.body.append(field_text(out, name, code))
+
+# Adds methods, or other text, to a class, after a blank line.
+fun<G, Language L> add_text(Emitter<G, L> out, Emitted made, String text):
+    if made.body.size() != 0:
+        made.body.append("\n\n")
+    made.body.append(trimmed(out, text))
+
+gen<G, Language L> python_method(Emitter<G, L> out, StringLiteral name, String parameters, String code):
+    """
+    def @name@(self, @parameters@):
+        return @code@
+    """
+
+gen<G, Language L> javascript_method(Emitter<G, L> out, StringLiteral name, String parameters, String code):
+    """
+    @name@(@parameters@) {
+      return @code@;
+    }
+    """
+
+# Adds a method that returns `code`.
+fun<G, Language L> add_method(Emitter<G, L> out, Emitted made, StringLiteral name, StringLiteral parameters, String code):
+    if is_python(out):
+        add_text(out, made, python_method(out, name, s(parameters), code))
+    else:
+        add_text(out, made, javascript_method(out, name, s(parameters), code))
+
+fun<G, Language L> child_code(Emitter<G, L> out, Child child) -> String:
+    return pair_code(out, child.name, quoted(out, child.access))
+
+fun<G, Language L> named_child_code(Emitter<G, L> out, Child child) -> String:
+    let parts : Vector<String>
+    parts.append(quoted(out, child.attribute))
+    parts.append(child.name)
+    parts.append(quoted(out, child.access))
+    return tuple_code(out, parts)
+
+# Adds the field with the widgets inside of a class.
+fun<G, Language L> add_children(Emitter<G, L> out, Emitted made, Vector<Child> children):
+    let code = "[\n"s
+    for child in children:
+        code.append(either(out, "    ", "  ") + named_child_code(out, child) + ",\n"s)
+    code.append("]")
+    add_field(out, made, "children", code)
+
+# ---- the declared classes
+
+gen<G, Language L> python_class(Emitter<G, L> out, String name, String base, String doc, String body):
+    """
+    # @doc@
+    class @name@(@base@):
+        @body@
+    """
+
+gen<G, Language L> javascript_class(Emitter<G, L> out, String name, String base, String doc, String body):
+    """
+    // @doc@
+    class @name@ extends @base@ {
+      @body@
+    }
+    """
+
+fun<G, Language L> is_declared(Emitter<G, L> out, String name) -> Bool:
+    for taken in out.names:
+        if taken == name:
+            return true
+    return false
+
+# Declares the class of a widget, as `suggested` or with a number after it, or
+# finds one with the same base and body. A class that adds nothing to its base
+# is the base.
+fun<G, Language L> declare(Emitter<G, L> out, Emitted made, String suggested, String doc) -> Emitted:
+    made.pending = false
+    if made.body.size() == 0:
+        made.child.name = made.base
+        return made
+    let key = made.base + "\n"s + made.body
+    let i = 0
+    while i < out.keys.size():
+        if out.keys.get(i) == key:
+            made.child.name = out.names.get(i)
+            return made
+        i = i + 1
+    # the classes suggested with this name before have the numbers up to n
+    let n = 1
+    for asked in out.suggestions:
+        n = n + int(asked == suggested)
+    out.suggestions.append(suggested)
+    let name = suggested
+    if n != 1:
+        name = suggested + to_string(n)
+    while is_declared(out, name):
+        n = n + 1
+        name = suggested + to_string(n)
+    out.keys.append(key)
+    out.names.append(name)
+    if is_python(out):
+        out.module.append(trimmed(out, python_class(out, name, made.base, doc, made.body)) + "\n\n\n"s)
+    else:
+        out.module.append(trimmed(out, javascript_class(out, name, made.base, doc, made.body)) + "\n\n"s)
+    made.child.name = name
+    return made
+
+# ---- names
+
+fun<G, Language L> upper(Emitter<G, L> out, Byte c) -> Byte:
+    if c >= 'a' and c <= 'z':
+        return c - byte(32)
+    return c
+
+fun<G, Language L> lower(Emitter<G, L> out, Byte c) -> Byte:
+    if c >= 'A' and c <= 'Z':
+        return c + byte(32)
+    return c
+
+# EndMove for "End move" or "end_move"
+fun<G, Language L> camel_case(Emitter<G, L> out, String text) -> String:
+    let result = ""s
+    let capital = true
+    let i = 0
+    while i < text.size():
+        let c = text.get(i)
+        if is_alphanumeric(c):
+            if capital:
+                result.append(upper(out, c))
+            else:
+                result.append(c)
+            capital = false
+        else:
+            capital = true
+        i = i + 1
+    return result
+
+# end_move for "End move"
+fun<G, Language L> snake_case(Emitter<G, L> out, String text) -> String:
+    let result = ""s
+    let separate = false
+    let i = 0
+    while i < text.size():
+        let c = text.get(i)
+        if is_alphanumeric(c):
+            if separate and result.size() != 0:
+                result.append('_')
+            result.append(lower(out, c))
+            separate = false
+        else:
+            separate = true
+        i = i + 1
+    return result
+
+# The name of a type up to its template arguments: Cell for Cell<3, [...]>.
+fun<G, Language L> short_name(Emitter<G, L> out, StringLiteral name) -> String:
+    let text = s(name)
+    let result = ""s
+    let i = 0
+    while i < text.size() and text.get(i) != '<' and text.get(i) != '[':
+        result.append(text.get(i))
+        i = i + 1
+    return result
+
+# `turn_count.value` for the field turn_count followed by value.
+fun<G, Language L> joined(Emitter<G, L> out, String first, String second) -> String:
+    if first.size() == 0:
+        return second
+    if second.size() == 0:
+        return first
+    return first + "."s + second
+
+fun<G, Language L> contains(Emitter<G, L> out, Vector<String> names, String name) -> Bool:
+    for taken in names:
+        if taken == name:
+            return true
+    return false
+
+# Returns the text without the new lines at the end.
+fun<G, Language L> trimmed(Emitter<G, L> out, String text) -> String:
+    while text.size() != 0 and text.get(text.size() - 1) == '\n':
+        text.drop_back(1)
+    return text
