@@ -87,67 +87,55 @@ cls<Int min, Int max> BInt:
         if self.value < min:
             self.value = min 
 
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
     # one that is not.
-    fun add(Int val) -> BInt<min, max>:
-        let other : BInt<min, max>
-        other.value = val
-        return self + other
+    fun add(Int other) -> BInt<min, max>:
+        let to_return : BInt<min, max>
+        to_return = self.value + other
+        return to_return
 
     fun add(BInt<min, max> other) -> BInt<min, max>:
+        return self + other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun sub(Int other) -> BInt<min, max>:
         let to_return : BInt<min, max>
-        to_return.value = self.value + other.value
-        if to_return.value >= max:
-            to_return.value = max - 1
-        if to_return.value < min:
-            to_return.value = min
+        to_return = self.value - other
         return to_return
 
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
-    # one that is not.
-    fun mul(BInt<min, max> other) -> BInt<min, max>:
-        let to_return : BInt<min, max>
-        to_return.value = self.value * other.value
-        if to_return.value >= max:
-            to_return.value = max - 1
-        if to_return.value < min:
-            to_return.value = min
-        return to_return
-
-    fun mul(Int val) -> BInt<min, max>:
-        let other : BInt<min, max>
-        other.value = val
-        return self * other
-
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
-    # one that is not.
-    fun reminder(Int val) -> BInt<min, max>:
-        let to_return : BInt<min, max>
-        let value = self.value % val
-        to_return = value
-        return to_return 
-
-    fun reminder(BInt<min, max> val) -> BInt<min, max>:
-        let to_return : BInt<min, max>
-        let value = self.value % val.value
-        to_return = value
-        return to_return 
-
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
-    # one that is not.
     fun sub(BInt<min, max> other) -> BInt<min, max>:
+        return self - other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun mul(Int other) -> BInt<min, max>:
         let to_return : BInt<min, max>
-        to_return.value = self.value - other.value
-        if to_return.value >= max:
-            to_return.value = max - 1
-        if to_return.value < min:
-            to_return.value = min
+        to_return = self.value * other
         return to_return
 
-    fun sub(Int val) -> BInt<min, max>:
-        let other : BInt<min, max>
-        other.value = val
-        return self - other
+    fun mul(BInt<min, max> other) -> BInt<min, max>:
+        return self * other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun div(Int other) -> BInt<min, max>:
+        let to_return : BInt<min, max>
+        to_return = self.value / other
+        return to_return
+
+    fun div(BInt<min, max> other) -> BInt<min, max>:
+        return self / other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun reminder(Int other) -> BInt<min, max>:
+        let to_return : BInt<min, max>
+        to_return = self.value % other
+        return to_return
+
+    fun reminder(BInt<min, max> other) -> BInt<min, max>:
+        return self % other.value
 
 
 # The larger of two values.
@@ -194,12 +182,14 @@ fun<Int min, Int max> parse_from_vector(BInt<min, max> to_add, Vector<Byte> outp
 fun<Int min, Int max> append_to_string(BInt<min, max> to_add, String output):
     append_to_string(to_add.value, output)
 
-# Reads an Int. Fails if it is out of the bounds.
+# Reads an Int. Fails if it is out of the bounds, without changing the value.
 fun<Int min, Int max> parse_string(BInt<min, max> to_add, String input, Int index) -> Bool:
-    if !parse_string(to_add.value, input, index):
+    let value : Int
+    if !parse_string(value, input, index):
         return false
-    if to_add.value < min or to_add.value >= max:
+    if value < min or value >= max:
         return false
+    to_add.value = value
     return true
 
 # Appends every value, from `min` to `max - 1`.
@@ -211,8 +201,6 @@ fun<Int min, Int max> enumerate(BInt<min, max> to_add, Vector<BInt<min, max>> ou
         output.append(x)
         counter = counter + 1
 
-fun<Int min, Int max> tensorable_warning(BInt<min, max> x, String out):
-    return
 
 # An integer from `min` (inclusive) to `max` (exclusive), as `BInt`, that is
 # observed as a single number instead of a one-hot vector: `(value - min -
@@ -285,67 +273,55 @@ cls<Int min, Int max> LinearlyDistributedInt:
         if self.value < min:
             self.value = min 
 
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
     # one that is not.
-    fun add(Int val) -> LinearlyDistributedInt<min, max>:
-        let other : LinearlyDistributedInt<min, max>
-        other.value = val
-        return self + other
+    fun add(Int other) -> LinearlyDistributedInt<min, max>:
+        let to_return : LinearlyDistributedInt<min, max>
+        to_return = self.value + other
+        return to_return
 
     fun add(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>:
+        return self + other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun sub(Int other) -> LinearlyDistributedInt<min, max>:
         let to_return : LinearlyDistributedInt<min, max>
-        to_return.value = self.value + other.value
-        if to_return.value >= max:
-            to_return.value = max - 1
-        if to_return.value < min:
-            to_return.value = min
+        to_return = self.value - other
         return to_return
 
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
-    # one that is not.
-    fun mul(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>:
-        let to_return : LinearlyDistributedInt<min, max>
-        to_return.value = self.value * other.value
-        if to_return.value >= max:
-            to_return.value = max - 1
-        if to_return.value < min:
-            to_return.value = min
-        return to_return
-
-    fun mul(Int val) -> LinearlyDistributedInt<min, max>:
-        let other : LinearlyDistributedInt<min, max>
-        other.value = val
-        return self * other
-
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
-    # one that is not.
-    fun reminder(Int val) -> LinearlyDistributedInt<min, max>:
-        let to_return : LinearlyDistributedInt<min, max>
-        let value = self.value % val
-        to_return = value
-        return to_return 
-
-    fun reminder(LinearlyDistributedInt<min, max> val) -> LinearlyDistributedInt<min, max>:
-        let to_return : LinearlyDistributedInt<min, max>
-        let value = self.value % val.value
-        to_return = value
-        return to_return 
-
-    # `+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
-    # one that is not.
     fun sub(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>:
+        return self - other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun mul(Int other) -> LinearlyDistributedInt<min, max>:
         let to_return : LinearlyDistributedInt<min, max>
-        to_return.value = self.value - other.value
-        if to_return.value >= max:
-            to_return.value = max - 1
-        if to_return.value < min:
-            to_return.value = min
+        to_return = self.value * other
         return to_return
 
-    fun sub(Int val) -> LinearlyDistributedInt<min, max>:
-        let other : LinearlyDistributedInt<min, max>
-        other.value = val
-        return self - other
+    fun mul(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>:
+        return self * other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun div(Int other) -> LinearlyDistributedInt<min, max>:
+        let to_return : LinearlyDistributedInt<min, max>
+        to_return = self.value / other
+        return to_return
+
+    fun div(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>:
+        return self / other.value
+
+    # `+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
+    # one that is not.
+    fun reminder(Int other) -> LinearlyDistributedInt<min, max>:
+        let to_return : LinearlyDistributedInt<min, max>
+        to_return = self.value % other
+        return to_return
+
+    fun reminder(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>:
+        return self % other.value
 
 
 # The larger of two values.
@@ -392,12 +368,14 @@ fun<Int min, Int max> parse_from_vector(LinearlyDistributedInt<min, max> to_add,
 fun<Int min, Int max> append_to_string(LinearlyDistributedInt<min, max> to_add, String output):
     append_to_string(to_add.value, output)
 
-# Reads an Int. Fails if it is out of the bounds.
+# Reads an Int. Fails if it is out of the bounds, without changing the value.
 fun<Int min, Int max> parse_string(LinearlyDistributedInt<min, max> to_add, String input, Int index) -> Bool:
-    if !parse_string(to_add.value, input, index):
+    let value : Int
+    if !parse_string(value, input, index):
         return false
-    if to_add.value < min or to_add.value >= max:
+    if value < min or value >= max:
         return false
+    to_add.value = value
     return true
 
 # Appends every value, from `min` to `max - 1`.
@@ -408,6 +386,3 @@ fun<Int min, Int max> enumerate(LinearlyDistributedInt<min, max> to_add, Vector<
         x.value = counter
         output.append(x)
         counter = counter + 1
-
-fun<Int min, Int max> tensorable_warning(LinearlyDistributedInt<min, max> x, String out):
-    return

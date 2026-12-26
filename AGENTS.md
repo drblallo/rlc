@@ -294,9 +294,7 @@ modules together and asks `typeRespectsTrait` which types satisfy each trait
 of one parameter. `docs/sphinx_doc/_ext/stdlib_pages.py` links the types in
 code and marks what `_static/custom.css` styles: declarations are `rlc` blocks
 and examples are `rl` blocks. What is left without comments is the inside of
-the `ui` backends. The
-`tensorable_warning` of `BInt` and `LinearlyDistributedInt` has two parameters
-instead of the three of `CustomTensorWarnings`, so it is never called.
+the `ui` backends.
 
 Every type must fill the room that `size_as_observation_tensor` declares,
 with `write_zeros_in_observation_tensor` for what is missing or hidden.

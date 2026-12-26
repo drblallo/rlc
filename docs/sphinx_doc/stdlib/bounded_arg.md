@@ -62,17 +62,19 @@ fun assign(Int other)
 Takes the value of `other`, or the closest one that is in the bounds.
 
 ```rlc
-fun add(Int val) -> BInt<min, max>
+fun add(Int other) -> BInt<min, max>
 fun add(BInt<min, max> other) -> BInt<min, max>
-fun mul(BInt<min, max> other) -> BInt<min, max>
-fun mul(Int val) -> BInt<min, max>
-fun reminder(Int val) -> BInt<min, max>
-fun reminder(BInt<min, max> val) -> BInt<min, max>
+fun sub(Int other) -> BInt<min, max>
 fun sub(BInt<min, max> other) -> BInt<min, max>
-fun sub(Int val) -> BInt<min, max>
+fun mul(Int other) -> BInt<min, max>
+fun mul(BInt<min, max> other) -> BInt<min, max>
+fun div(Int other) -> BInt<min, max>
+fun div(BInt<min, max> other) -> BInt<min, max>
+fun reminder(Int other) -> BInt<min, max>
+fun reminder(BInt<min, max> other) -> BInt<min, max>
 ```
 
-`+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
+`+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
 one that is not.
 
 ### Functions on BInt
@@ -121,17 +123,13 @@ fun<Int min, Int max> parse_string(
 ) -> Bool
 ```
 
-Reads an Int. Fails if it is out of the bounds.
+Reads an Int. Fails if it is out of the bounds, without changing the value.
 
 ```rlc
 fun<Int min, Int max> enumerate(BInt<min, max> to_add, Vector<BInt<min, max>> output)
 ```
 
 Appends every value, from `min` to `max - 1`.
-
-```rlc
-fun<Int min, Int max> tensorable_warning(BInt<min, max> x, String out)
-```
 
 ## LinearlyDistributedInt
 
@@ -184,17 +182,19 @@ fun assign(Int other)
 Takes the value of `other`, or the closest one that is in the bounds.
 
 ```rlc
-fun add(Int val) -> LinearlyDistributedInt<min, max>
+fun add(Int other) -> LinearlyDistributedInt<min, max>
 fun add(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>
-fun mul(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>
-fun mul(Int val) -> LinearlyDistributedInt<min, max>
-fun reminder(Int val) -> LinearlyDistributedInt<min, max>
-fun reminder(LinearlyDistributedInt<min, max> val) -> LinearlyDistributedInt<min, max>
+fun sub(Int other) -> LinearlyDistributedInt<min, max>
 fun sub(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>
-fun sub(Int val) -> LinearlyDistributedInt<min, max>
+fun mul(Int other) -> LinearlyDistributedInt<min, max>
+fun mul(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>
+fun div(Int other) -> LinearlyDistributedInt<min, max>
+fun div(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>
+fun reminder(Int other) -> LinearlyDistributedInt<min, max>
+fun reminder(LinearlyDistributedInt<min, max> other) -> LinearlyDistributedInt<min, max>
 ```
 
-`+`, `-`, `*` and `%`. A result out of the bounds becomes the closest
+`+`, `-`, `*`, `/` and `%`. A result out of the bounds becomes the closest
 one that is not.
 
 ### Functions on LinearlyDistributedInt
@@ -255,7 +255,7 @@ fun<Int min, Int max> parse_string(
 ) -> Bool
 ```
 
-Reads an Int. Fails if it is out of the bounds.
+Reads an Int. Fails if it is out of the bounds, without changing the value.
 
 ```rlc
 fun<Int min, Int max> enumerate(
@@ -265,7 +265,3 @@ fun<Int min, Int max> enumerate(
 ```
 
 Appends every value, from `min` to `max - 1`.
-
-```rlc
-fun<Int min, Int max> tensorable_warning(LinearlyDistributedInt<min, max> x, String out)
-```
