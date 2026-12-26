@@ -168,7 +168,8 @@ def draw(self, surface, value, ctx):
 | `value` | the part of the game to draw |
 | `ctx` | what all classes share. `ctx.targets` is the list of squares that can be clicked |
 
-This image shows the arguments of each call, in order from 1 to 7. The blue box is
+This image shows the calls, in order from 1 to 7. What never changes, such as
+`surface`, is in the box at the bottom. The blue box is
 passed as `value` to the green box beside it. The base class is in parentheses:
 
 ![Game, board, slots and the single slots on the left, each passed as value to the draw function of the UI class on the right](imgs/ui_simulation.svg)
