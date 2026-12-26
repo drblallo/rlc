@@ -9,6 +9,8 @@ cls TopLevel:
   # CHECK-NEXT: b is of type Float, which is not enumerable. Specify yourself how to enumerate it.
   Float b
   Bool[3] c
+  # CHECK-NEXT: d.[0] is of type Int, which is not enumerable.
+  Int[2] d
   Vector<BInt<0, 3>> f
 
 @classes

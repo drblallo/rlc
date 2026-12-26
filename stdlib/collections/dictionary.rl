@@ -42,6 +42,24 @@ cls<KeyType, ValueType> Dict:
             self._entries[counter].occupied = false
             counter = counter + 1
     
+    fun assign(Dict<KeyType, ValueType> other):
+        # the copy is made before the old entries are released, since other
+        # can be this dictionary
+        let capacity = other._capacity
+        let entries = __builtin_malloc_do_not_use<Entry<KeyType, ValueType>>(capacity)
+        let counter = 0
+        while counter < capacity:
+            __builtin_construct_do_not_use(entries[counter])
+            entries[counter] = other._entries[counter]
+            counter = counter + 1
+        let size = other._size
+        let max_load_factor = other._max_load_factor
+        self.drop()
+        self._entries = entries
+        self._capacity = capacity
+        self._size = size
+        self._max_load_factor = max_load_factor
+
     fun insert(KeyType key, ValueType value) -> Bool:
         let load_factor : Float
         load_factor = float(self._size + 1) / float(self._capacity)
@@ -245,9 +263,7 @@ cls<KeyType, ValueType> Dict:
     fun empty() -> Bool:
         return self._size == 0
     
-    # returns true if the
-    # size of the dictionary is equal
-    # to zero
+    # returns the number of keys
     fun size() -> Int:
         return self._size
 

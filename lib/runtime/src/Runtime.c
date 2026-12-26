@@ -71,8 +71,13 @@ void rl_append_to_string__int8_t_String(int8_t* toConvert, String* out)
 
 void rl_append_to_string__double_String(double* toConvert, String* out)
 {
-	char buffer[256];
-	sprintf(buffer, "%f", *toConvert);
+	// the usual notation when it is exact, otherwise as few digits as it takes to
+	// read the same number back
+	char buffer[512];
+	snprintf(buffer, sizeof(buffer), "%f", *toConvert);
+	for (int digits = 6; digits <= 17 && strtod(buffer, NULL) != *toConvert;
+			 digits++)
+		snprintf(buffer, sizeof(buffer), "%.*g", digits, *toConvert);
 	char* addres = buffer;
 	impl_rl_m_append__String_strlit(out, &addres);
 }
@@ -99,7 +104,7 @@ void rl_parse_string__int64_t_String_int64_t_r_bool(
 	int8_t* to_read = 0;
 	rl_m_get__String_int64_t_r_int8_tRef(&to_read, buffer, current);
 
-	int c;
+	int c = 0;
 	int scanned = sscanf((char*) to_read, "%" SCNd64 "%n", result, &c);
 	*return_value = scanned == 1;
 	*current += (int64_t) (c);
@@ -124,7 +129,7 @@ void rl_parse_string__int8_t_String_int64_t_r_bool(
 	int8_t* to_read = 0;
 	rl_m_get__String_int64_t_r_int8_tRef(&to_read, buffer, current);
 
-	int c;
+	int c = 0;
 	int scanned = sscanf((char*) to_read, "%" SCNd8 "%n", result, &c);
 	*return_value = scanned == 1;
 	*current += (int64_t) (c);
@@ -137,7 +142,7 @@ void rl_parse_string__double_String_int64_t_r_bool(
 	int8_t* to_read = 0;
 	rl_m_get__String_int64_t_r_int8_tRef(&to_read, buffer, current);
 
-	int c;
+	int c = 0;
 	int scanned = sscanf((char*) to_read, "%lf%n", result, &c);
 	*return_value = scanned == 1;
 	*current += (int64_t) (c);

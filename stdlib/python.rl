@@ -21,8 +21,11 @@ cls PyObject:
         pyref_decrease(self)
 
     fun assign(PyObject o):
-        self._ptr = o._ptr
-        pyref_increase(self)
+        # o can be this object, so it is held before the old one is released
+        let held = o._ptr
+        pyref_increase(o)
+        pyref_decrease(self)
+        self._ptr = held
 
 ext fun pyref_decrease(PyObject self)
 ext fun pyref_increase(PyObject self)

@@ -68,27 +68,28 @@ fun<AllActionsVariant> parse_actions(AllActionsVariant variant, String input) ->
     to_return.append(variant)
   return to_return
 
-# parses actions taking only one byte and by taking taking the reminder of the parsed number divided by the number of actions, so that no action is ever marked as invalid
+# Parses an action whose kind takes a single byte. The kind is the remainder of
+# that byte divided by the number of kinds, so that every byte is valid.
 fun<AllActionsVariant> parse_action_optimized(AllActionsVariant variant, Vector<Byte> input, Int read_bytes) -> Bool:
-  let num_actions : Byte
+  let num_actions = 0
   for field of variant:
-    num_actions = num_actions + byte(1)
+    num_actions = num_actions + 1
 
-  let counter : Byte
-  if !from_byte_vector(counter, input, read_bytes):
+  let kind : Byte
+  if !from_byte_vector(kind, input, read_bytes):
     return false
 
-  counter = counter % num_actions
+  let counter = (int(kind) & 255) % num_actions
 
   for field of variant:
-    if counter == byte(0):
+    if counter == 0:
       using Type = type(field)
       let to_parse : Type
       if !from_byte_vector(to_parse, input, read_bytes):
         return false
-      field = to_parse
+      variant = to_parse
       return true
-    counter = counter - byte(1)
+    counter = counter - 1
 
   return false
 
@@ -270,13 +271,13 @@ fun<T> enumeration_error(OwningPtr<T> x, String out, Vector<String> context):
 fun<T, Int size> enumeration_error(T[size] x, String out, Vector<String> context):
   let t : T
   context.append("[0]"s)
-  _observation_tensor_warnings(t, out, context)
+  get_enumeration_errors_impl(t, out, context)
   context.pop()
 
 fun<T> enumeration_error(Vector<T> x, String out, Vector<String> context):
   let t : T
   context.append("[0]"s)
-  _observation_tensor_warnings(t, out, context)
+  get_enumeration_errors_impl(t, out, context)
   context.pop()
 
 fun<T> get_enumeration_errors_impl(T obj, String out, Vector<String> context):
@@ -418,6 +419,16 @@ trait<T> Tensorable:
   fun write_in_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int counter)
   fun size_as_observation_tensor(T obj) -> Int
 
+# Writes `count` zeros from `index` on and moves `index` after them. Whatever
+# has nothing to show must still fill the room that size_as_observation_tensor
+# declares: the tensor can hold the observation of another player.
+fun write_zeros_in_observation_tensor(Int count, Vector<Float> output, Int index):
+  let written = 0
+  while written < count:
+    output.get(index) = 0.0
+    index = index + 1
+    written = written + 1
+
 fun write_in_observation_tensor(Int value, Int min, Int max, Vector<Float> output, Int index):
   let counter = min
   while counter < max:
@@ -434,10 +445,10 @@ fun write_in_observation_tensor(Int obj, Int observer_id, Vector<Float> output, 
 fun size_as_observation_tensor(Int obj) -> Int:
   return 0
 
-fun write_in_observation_tensor(Float obj, Int observer_id, Vector<Float> output, Int index) { false }:
+fun write_in_observation_tensor(Float obj, Int observer_id, Vector<Float> output, Int index):
   return
 
-fun size_as_observation_tensor(Float obj) -> Int { false }:
+fun size_as_observation_tensor(Float obj) -> Int:
   return 0
 
 fun write_in_observation_tensor(Bool obj, Int observer_id, Vector<Float> output, Int index):
@@ -451,7 +462,7 @@ fun size_as_observation_tensor(Bool obj) -> Int:
   return 1
 
 fun write_in_observation_tensor(Byte obj, Int observer_id, Vector<Float> output, Int index):
-  write_in_observation_tensor(int(obj), -128, 127, output, index)
+  write_in_observation_tensor(int(obj), -128, 128, output, index)
 
 fun size_as_observation_tensor(Byte obj) -> Int:
   return 256
@@ -476,6 +487,10 @@ fun<T, Int max_size> write_in_observation_tensor(BoundedVector<T, max_size> obj,
   while counter < obj.size():
     _to_observation_tensor(obj.get(counter), observer_id, output, index)
     counter = counter + 1
+  # the elements that are missing keep their place, so that what follows is
+  # always at the same position
+  let missing : T
+  write_zeros_in_observation_tensor((max_size - obj.size()) * _size_as_observation_tensor_impl(missing), output, index)
 
 fun<T, Int max_size> size_as_observation_tensor(BoundedVector<T, max_size> obj) -> Int:
   let t : T
@@ -488,7 +503,7 @@ fun<Int min, Int max> size_as_observation_tensor(BInt<min, max> obj) -> Int:
   return max - min
 
 fun<Int min, Int max> write_in_observation_tensor(LinearlyDistributedInt<min, max> obj, Int observer_id, Vector<Float> output, Int index):
-  output[index] = (float(obj.value) - (float(max - min) / 2.0)) / float(max - min)
+  output[index] = (float(obj.value - min) - (float(max - min) / 2.0)) / float(max - min)
   index = index + 1
 
 fun<Int min, Int max> size_as_observation_tensor(LinearlyDistributedInt<min, max> obj) -> Int:
@@ -534,10 +549,7 @@ fun<T> _to_observation_tensor(T obj, Int observer_id, Vector<Float> output, Int 
         let zeros_to_add = largest_field - _size_as_observation_tensor_impl(obj)
         write_in_observation_tensor(current, 0, alternative_count, output, index)
         _to_observation_tensor(field, observer_id, output, index)
-        while zeros_to_add != 0:
-          zeros_to_add = zeros_to_add - 1
-          output.get(index) = 0.0
-          index = index + 1
+        write_zeros_in_observation_tensor(zeros_to_add, output, index)
         return
       current = current + 1
   else:

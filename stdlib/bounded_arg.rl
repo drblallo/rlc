@@ -14,10 +14,9 @@
 import serialization.to_byte_vector
 import string 
 
-# A integer with a max and min, so that
-# enumerate will return the range of values
-# between the two. Machine learning serialization
-# will serialize this class as a one-hot vector
+# An integer from `min` (inclusive) to `max` (exclusive). For example,
+# `BInt<0, 3>` enumerates 0, 1 and 2. The default observation encodes these
+# choices as a one-hot vector.
 cls<Int min, Int max> BInt:
     Int value
 
@@ -147,14 +146,13 @@ fun<Int min, Int max> parse_from_vector(BInt<min, max> to_add, Vector<Byte> outp
         if !parse_from_vector(value, output, index):
             return false
         let value_casted = int(value) + 128
-        value_casted = value_casted % (max - min)
-        to_add.value = int(value_casted) + min
+        to_add.value = wrapped(value_casted, max - min) + min
         return true
     else:
         let value : Int
         if !parse_from_vector(value, output, index):
             return false
-        to_add.value = (value % (max - min)) + min
+        to_add.value = wrapped(value, max - min) + min
         return true
 
 fun<Int min, Int max> append_to_string(BInt<min, max> to_add, String output):
@@ -182,7 +180,7 @@ fun<Int min, Int max> tensorable_warning(BInt<min, max> x, String out):
 # enumerate will return the range of values
 # between the two, and machine learning serialization 
 # will serialize it as a single float with normalized value 
-# (real_value - ((max - min) / 2)) / (max - min). 
+# (real_value - min - ((max - min) / 2)) / (max - min).
 # This class makes sense when it is used to rappresent
 # integers that appear with the same frequency for
 # each possible value.
@@ -315,14 +313,13 @@ fun<Int min, Int max> parse_from_vector(LinearlyDistributedInt<min, max> to_add,
         if !parse_from_vector(value, output, index):
             return false
         let value_casted = int(value) + 128
-        value_casted = value_casted % (max - min)
-        to_add.value = int(value_casted) + min
+        to_add.value = wrapped(value_casted, max - min) + min
         return true
     else:
         let value : Int
         if !parse_from_vector(value, output, index):
             return false
-        to_add.value = (value % (max - min)) + min
+        to_add.value = wrapped(value, max - min) + min
         return true
 
 fun<Int min, Int max> append_to_string(LinearlyDistributedInt<min, max> to_add, String output):

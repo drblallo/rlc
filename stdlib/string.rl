@@ -15,10 +15,8 @@
 import collections.vector
 import enum_utils
 
-# a c style string, composed of a series of ascii characters
-# terminated by a null terminator. If the string changes, it 
-# may be reallocated, causing all references to its 
-# characters to be invalidated.
+# A sequence of characters terminated by a zero byte. A change to the string
+# can reallocate its storage and invalidate references to its characters.
 cls String:
     Vector<Byte> _data 
 
@@ -96,7 +94,7 @@ cls String:
         self._data.append('"') 
         let val = 0
         while val < str.size():
-            if str[val] == '"':
+            if str[val] == '"' or str[val] == '\\':
                 self._data.append('\\') 
             self._data.append(str.get(val)) 
             val = val + 1
@@ -487,11 +485,13 @@ fun parse_string(String result, String buffer, Int index) -> Bool:
             index = index + 1
             if index == buffer.size():
                 return false
-            if buffer[index] == '"':
-                result.append('"')
+            if buffer[index] == '"' or buffer[index] == '\\':
+                result.append(buffer[index])
                 index = index + 1
                 continue
-             
+            # a backslash that escapes nothing stands for itself
+            result.append('\\')
+
         result.append(buffer[index])
         index = index + 1
 
@@ -502,12 +502,10 @@ fun parse_string(Bool result, String buffer, Int index) -> Bool:
     if buffer.size() == index: 
         return false
 
-    if buffer.substring_matches("true", index):
+    if _consume_literal_token(buffer, "true", index):
         result = true
-        index = index + 4
-    else if buffer.substring_matches("false", index):
+    else if _consume_literal_token(buffer, "false", index):
         result = false
-        index = index + 5
     else:
         return false
 

@@ -227,7 +227,6 @@ EXPORT void rl_to_pyobject__int64_t_r_PyObject(PyObject **result, int64_t *in)
 {
 	PyGILState_STATE gstate = PyGILState_Ensure();
 	*result = PyLong_FromLong(*in);
-	Py_INCREF(*result);
 	PyGILState_Release(gstate);
 }
 
@@ -235,7 +234,6 @@ EXPORT void rl_to_pyobject__double_r_PyObject(PyObject **result, double *in)
 {
 	PyGILState_STATE gstate = PyGILState_Ensure();
 	*result = PyFloat_FromDouble(*in);
-	Py_INCREF(*result);
 	PyGILState_Release(gstate);
 }
 

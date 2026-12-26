@@ -66,6 +66,8 @@ cls<T> HiddenInformation:
 fun<T> write_in_observation_tensor(HiddenInformation<T> obj, Int observer_id, Vector<Float> output, Int index):
     if observer_id == obj.owner or obj.owner == -1:
         to_observation_tensor(obj.value, observer_id, output, index)
+    else:
+        write_zeros_in_observation_tensor(observation_tensor_size(obj.value), output, index)
 
 fun<T> size_as_observation_tensor(HiddenInformation<T> obj) -> Int:
     return observation_tensor_size(obj.value)

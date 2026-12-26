@@ -14,6 +14,7 @@
 
 import collections.vector
 import enum_utils
+import string
 
 # Trait that must be implemented by a type 
 # to override the standad way it is added to
@@ -95,6 +96,10 @@ fun<T> as_byte_vector(T to_convert) -> Vector<Byte>:
 trait<T> ByteVectorParsable:
     fun parse_from_vector(T result, Vector<Byte> input, Int index) -> Bool
 
+# The remainder of `value` divided by `size`, which is never negative.
+fun wrapped(Int value, Int size) -> Int:
+    return ((value % size) + size) % size
+
 fun parse_from_vector(Int result, Vector<Byte> input, Int index) -> Bool:
     if index + 8 > input.size():
         return false
@@ -150,11 +155,38 @@ fun<T> parse_from_vector(Vector<T> output, Vector<Byte> input, Int index) -> Boo
         counter = counter + 1 
     return true
 
+# fails if there are more elements than the vector can hold
+fun<T, Int max_size> parse_from_vector(BoundedVector<T, max_size> output, Vector<Byte> input, Int index) -> Bool:
+    let elements : Vector<T>
+    if !parse_from_vector(elements, input, index):
+        return false
+    if elements.size() > max_size:
+        return false
+    output.clear()
+    for element in elements:
+        output.append(element)
+    return true
+
+# fails if the null terminator is missing
+fun parse_from_vector(String output, Vector<Byte> input, Int index) -> Bool:
+    let characters : Vector<Byte>
+    if !parse_from_vector(characters, input, index):
+        return false
+    if characters.empty():
+        return false
+    if characters.back() != '\0':
+        return false
+    characters.pop()
+    output = ""s
+    for character in characters:
+        output.append(character)
+    return true
+
 fun<Enum X> parse_from_vector(X to_add, Vector<Byte> input, Int index) -> Bool:
     let value = 0
     let success = _from_vector_impl(value, input, index)
     if success:
-        value = value % (to_add.max() + 1)
+        value = wrapped(value, to_add.max() + 1)
     to_add.from_int(value)
     
     return success

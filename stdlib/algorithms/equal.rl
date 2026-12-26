@@ -1,3 +1,6 @@
+import collections.vector
+import string
+
 trait<T> Comparable:
     fun custom_equal(T lhs, T rhs) -> Bool
 
@@ -13,22 +16,45 @@ fun custom_equal(Byte lhs, Byte rhs) -> Bool:
 fun custom_equal(Float lhs, Float rhs) -> Bool:
     return lhs == rhs
 
+fun custom_equal(StringLiteral lhs, StringLiteral rhs) -> Bool:
+    return s(lhs) == rhs
+
 fun<T, Int X> custom_equal(T[X] lhs, T[X] rhs) -> Bool:
     let counter = 0
     while counter < X:
-        if !equal(lhs, rhs):
+        if !equal(lhs[counter], rhs[counter]):
             return false
         counter = counter + 1
     return true
 
-# Nof fully impelemted, do not use
+fun<T> custom_equal(Vector<T> lhs, Vector<T> rhs) -> Bool:
+    if lhs.size() != rhs.size():
+        return false
+    let counter = 0
+    while counter < lhs.size():
+        if !equal(lhs.get(counter), rhs.get(counter)):
+            return false
+        counter = counter + 1
+    return true
+
+# Whether two values are the same, comparing their fields, or using
+# custom_equal for the types that implement Comparable. Two alternatives are
+# the same if they hold the same type and the same value.
 fun<T> equal(T lhs, T rhs) -> Bool:
     if lhs is Comparable:
-        if rhs is Comparable:
-            return custom_equal(lhs, rhs)
-    for field, field2 of lhs, rhs:
-        using T2 = type(field)
-        if field2 is T2:
-          if !equal(field, field2):
-            return false
-    return true
+        return custom_equal(lhs, rhs)
+    else if lhs is Alternative:
+        for field of lhs:
+            using Type = type(field)
+            if lhs is Type:
+                if rhs is Type:
+                    return equal(lhs, rhs)
+                return false
+        return false
+    else:
+        for left, right of lhs, rhs:
+            using Type = type(left)
+            if right is Type:
+                if !equal(left, right):
+                    return false
+        return true

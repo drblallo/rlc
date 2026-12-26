@@ -13,11 +13,9 @@
 ## limitations under the License.
 
 
-# A memory contiguous datastructure similar to cpp vector.
-# A vector is a list of elements. Just like cpp vector,
-# the contents may be reallocated when added or deleated,
-# so references elements are invalidated if the 
-# vector is modified.
+# Stores elements contiguously, as the vector of C++. Operations that
+# reallocate storage invalidate references to its elements. Retrieve an
+# element again after changing the vector.
 cls<T> Vector:
     OwningPtr<T> _data
     Int _size
@@ -204,6 +202,8 @@ cls<T> Vector:
     # removes `quantity` elements
     # from the back of the vector
     fun drop_back(Int quantity):
+        assert(quantity >= 0, "cannot drop a negative number of elements")
+        assert(quantity <= self._size, "out of bound vector access")
         let counter = self._size - quantity
         while counter < self._size: 
             __builtin_destroy_do_not_use(self._data[counter])

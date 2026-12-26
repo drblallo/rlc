@@ -17,6 +17,7 @@ cls RNG:
       r = self.next() & int_max
     return min + (r % span)
 
+  # moves `value` to the next state of the generator of the seeds
   fun _splitmax(Int value) -> Int:
     value = value + 0x9e3779b97f4a7c15
     let z = value
@@ -25,9 +26,11 @@ cls RNG:
     return z ^ (z >> 31)
 
   fun set_seed(Int new_seed):
+    # a copy, since arguments are references
+    let state = new_seed
     let i = 0
     while i != 4:
-      self.s[i] = self._splitmax(new_seed)
+      self.s[i] = self._splitmax(state)
       i = i + 1
     ref s = self.s
     if (s[0] | s[1] | s[2] | s[3]) == 0:

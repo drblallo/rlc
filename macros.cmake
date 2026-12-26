@@ -180,6 +180,8 @@ endMacro(rlcAddBenchmark)
 ##############################
 function(rlcRuntime target)
 cmake_parse_arguments(RUNTIME "" "" "MERGE" ${ARGN})
+# the source comes first, before the other options of the compiler
+list(GET RUNTIME_UNPARSED_ARGUMENTS 0 RUNTIME_SRC)
 set (RUNTIME_LIB ${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}${target}${CMAKE_STATIC_LIBRARY_SUFFIX})
 if (WIN32)
     # position independent code is not an option on windows. The C runtime is

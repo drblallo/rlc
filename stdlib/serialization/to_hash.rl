@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import collections.vector
+import string
 
 trait<T> Hashable:
     fun compute_hash(T to_hash) -> Int
@@ -100,15 +101,7 @@ fun<T> _hash_impl(T value) -> Int:
     else:
         # Improved struct hashing that's more resilient across platforms
         let hash = 17  # Start with a prime number
-        let field_count = 0
-        
         for field of value:
-            # Use a prime number multiplier for better distribution
-            # and limit to a reasonable number of fields to avoid excessive computation
-            field_count = field_count + 1
-            if field_count > 100:  # Safeguard against structs with too many fields
-                return hash  # Early return instead of break
-                
             # Mix the field hash more carefully to avoid bits canceling each other
             let field_hash = _hash_impl(field)
             # Rotate the hash a bit to spread influence of each field

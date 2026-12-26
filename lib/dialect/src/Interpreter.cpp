@@ -24,6 +24,7 @@ limitations under the License.
 // construction or a constant, owns a slot, and accesses to fields, elements,
 // alternatives and references bind their result to the slot they designate.
 
+#include <cstdlib>
 #include <cctype>
 #include <cinttypes>
 #include <cmath>
@@ -531,9 +532,17 @@ namespace
 		}
 		if (name == "append_to_string" and arguments.size() == 2)
 		{
-			char buffer[256];
+			char buffer[512];
 			if (arguments[0]->getKind() == CtValue::Kind::real)
-				std::snprintf(buffer, sizeof(buffer), "%f", arguments[0]->getReal());
+			{
+				// as rl_append_to_string__double_String of the runtime does
+				double real = arguments[0]->getReal();
+				std::snprintf(buffer, sizeof(buffer), "%f", real);
+				for (int digits = 6;
+						 digits <= 17 and std::strtod(buffer, nullptr) != real;
+						 digits++)
+					std::snprintf(buffer, sizeof(buffer), "%.*g", digits, real);
+			}
 			else if (isByte(0))
 				std::snprintf(
 						buffer,
