@@ -27,7 +27,7 @@ fun main() -> Int:
   let quit : GameQuit
   action = quit
   append_to_byte_vector(action, bytes)
-  if bytes.size() != 8 or parse_actions(action, bytes).size() != 1:
+  if bytes.size() != 1 or parse_actions(action, bytes).size() != 1:
     return 2
 
   let count : GameCount
@@ -49,4 +49,7 @@ fun main() -> Int:
   bytes.pop()
   if parse_actions(action, bytes).size() != 1:
     return 5
+  bytes.pop()
+  if parse_actions(action, bytes).size() != 0:
+    return 6
   return 0

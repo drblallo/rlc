@@ -58,7 +58,8 @@ Appends one byte.
 fun<Enum T> append_to_vector(T to_add, Vector<Byte> output)
 ```
 
-Appends the position of the member, as an Int.
+Appends the position of the member, in one byte if there are at most 256
+members and in eight otherwise.
 
 ```rlc
 fun<T> append_to_vector(Vector<T> to_add, Vector<Byte> output)
@@ -82,7 +83,8 @@ Appends to `out` what `as_byte_vector` returns.
 fun<T> as_byte_vector(T to_convert) -> Vector<Byte>
 ```
 
-Returns a value of any type as bytes, which `from_byte_vector` can read.
+Returns a value of any type as bytes, which `from_byte_vector` can read. An
+alternative is the position of its type, as for an enum, and then the value.
 
 ```rlc
 fun wrapped(Int value, Int size) -> Int
@@ -99,6 +101,11 @@ Reads eight bytes.
 
 ```rlc
 fun parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool
+```
+
+Reads one byte, which is false if it is zero and true otherwise.
+
+```rlc
 fun parse_from_vector(Byte result, Vector<Byte> input, Int index) -> Bool
 ```
 

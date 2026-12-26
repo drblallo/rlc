@@ -1,5 +1,35 @@
 # Unreleased
 
+## Standard library
+
+Bytes that were saved before cannot be read: `as_byte_vector` writes enums and
+the kind of an alternative, as the one of an action, in one byte instead of
+eight. Any number gives one of the kinds. `parse_actions` and
+`parse_and_execute` stop at the first action that cannot be read.
+
+These modules changed name or are gone:
+
+* `serialization.to_hash` is `algorithms.hash`.
+* `serialization.key_equal` is part of `algorithms.equal`. `Dict` compares
+  its keys with `equal`, and the trait `Comparable` is `CustomEqual`.
+* `machine_learning` still works, and is now `hidden` and `observation`.
+  Programs that import only `action` must import `observation` to use its
+  functions.
+* `collections.graph` and `collections.pair` were removed.
+
+Other changes that can be noticed:
+
+* A `Dict` is written with its keys and values, and `get` returns a reference.
+* Equal vectors have the same hash, whatever memory they reserve.
+* `BoundedVector.append` returns whether the element was added.
+* An `Int` or a `Byte` that is out of range and a list too long for a
+  `BoundedVector` are not read from text.
+* `load_file` replaces the string instead of adding to it.
+* `Byte`, arrays and vectors are reported as not enumerable, and a `Vector` in
+  a state is always reported as ignored by machine learning.
+* `BInt` and `LinearlyDistributedInt` can be divided, and a `String` can be
+  added to a literal.
+
 ## Arithmetic compatibility
 
 Multiplication, division and remainder now group from left to right at the

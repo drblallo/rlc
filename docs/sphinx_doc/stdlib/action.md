@@ -91,9 +91,9 @@ fun<FrameType, AllActionsVariant> parse_and_execute(
 ```
 
 Reads actions from `input`, from the byte at `read_bytes` on, and applies to
-`state` those that it allows. The others are skipped. `variant` tells the
-type of the actions, as `AnyGameAction`, and holds the last one that was
-read.
+`state` those that it allows. The others are skipped. Stops at the first
+that cannot be read. `variant` tells the type of the actions, as
+`AnyGameAction`, and holds the last one that was read.
 
 ```rlc
 fun<AllActionsVariant> parse_actions(
@@ -103,8 +103,9 @@ fun<AllActionsVariant> parse_actions(
 ) -> Vector<AllActionsVariant>
 ```
 
-Returns the actions written in `input` from the byte at `read_bytes` on.
-`variant` tells their type, as `AnyGameAction`.
+Returns the actions written in `input` from the byte at `read_bytes` on, up
+to the first that cannot be read. `variant` tells their type, as
+`AnyGameAction`.
 
 ```rlc
 fun<AllActionsVariant> parse_actions(

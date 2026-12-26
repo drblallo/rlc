@@ -49,14 +49,18 @@ fun append_to_vector(Bool to_add, Vector<Byte> output):
 fun append_to_vector(Byte to_add, Vector<Byte> output):
     output.append(to_add)
 
-# Appends the position of the member, as an Int.
+# Appends the position of one of `count` choices, in one byte if they are at
+# most 256 and in eight otherwise.
+fun _append_choice(Int position, Int count, Vector<Byte> output):
+    if count <= 256:
+        output.append(byte(position))
+    else:
+        append_to_vector(position, output)
+
+# Appends the position of the member, in one byte if there are at most 256
+# members and in eight otherwise.
 fun<Enum T> append_to_vector(T to_add, Vector<Byte> output):
-    let value = to_add.as_int()
-    let array = __builtin_to_array(value)  
-    let counter = 0
-    while counter < 8:
-        output.append(array[counter])
-        counter = counter + 1 
+    _append_choice(to_add.as_int(), to_add.max() + 1, output)
 
 # Appends the number of elements, as an Int, and then the elements.
 fun<T> append_to_vector(Vector<T> to_add, Vector<Byte> output):
@@ -77,11 +81,14 @@ fun<T> _to_vector_impl(T to_add, Vector<Byte> output):
     if to_add is ByteVectorSerializable:
         to_add.append_to_vector(output)
     else if to_add is Alternative:
+        let count = 0
+        for field of to_add:
+            count = count + 1
         let counter = 0
         for field of to_add:
             using Type = type(field)
             if to_add is Type:
-                _to_vector_impl(counter, output)
+                _append_choice(counter, count, output)
                 _to_vector_impl(to_add, output)
             counter = counter + 1
     else:
@@ -92,7 +99,8 @@ fun<T> _to_vector_impl(T to_add, Vector<Byte> output):
 fun<T> append_to_byte_vector(T to_convert, Vector<Byte> out):
     _to_vector_impl(to_convert, out)
 
-# Returns a value of any type as bytes, which `from_byte_vector` can read.
+# Returns a value of any type as bytes, which `from_byte_vector` can read. An
+# alternative is the position of its type, as for an enum, and then the value.
 fun<T> as_byte_vector(T to_convert) -> Vector<Byte>:
     let vec : Vector<Byte>
     _to_vector_impl(to_convert, vec)
@@ -136,14 +144,12 @@ fun parse_from_vector(Float result, Vector<Byte> input, Int index) -> Bool:
     result = __builtin_from_array<Float>(to_parse)  
     return true
 
-# Reads one byte.
+# Reads one byte, which is false if it is zero and true otherwise.
 fun parse_from_vector(Bool result, Vector<Byte> input, Int index) -> Bool:
     if input.size() <= index:
         return false
-    let to_parse : Byte[1]
-    to_parse[0] = input.get(index)
-    index = index + 1   
-    result = __builtin_from_array<Bool>(to_parse)   
+    result = input.get(index) != byte(0)
+    index = index + 1
     return true
 
 # Reads one byte.
@@ -197,15 +203,27 @@ fun parse_from_vector(String output, Vector<Byte> input, Int index) -> Bool:
         output.append(character)
     return true
 
+# Reads what _append_choice writes. Any number gives one of the choices.
+fun _parse_choice(Int position, Int count, Vector<Byte> input, Int index) -> Bool:
+    if count <= 256:
+        let read : Byte
+        if !parse_from_vector(read, input, index):
+            return false
+        position = (int(read) & 255) % count
+        return true
+    let read : Int
+    if !parse_from_vector(read, input, index):
+        return false
+    position = wrapped(read, count)
+    return true
+
 # Reads a member of an enum. Any number gives one.
 fun<Enum X> parse_from_vector(X to_add, Vector<Byte> input, Int index) -> Bool:
-    let value = 0
-    let success = _from_vector_impl(value, input, index)
-    if success:
-        value = wrapped(value, to_add.max() + 1)
-    to_add.from_int(value)
-    
-    return success
+    let position : Int
+    if !_parse_choice(position, to_add.max() + 1, input, index):
+        return false
+    to_add.from_int(position)
+    return true
 
 # Reads as many elements as the array has.
 fun<T, Int X> parse_from_vector(T[X] to_add, Vector<Byte> input, Int index) -> Bool:
@@ -220,8 +238,11 @@ fun<T> _from_vector_impl(T to_add, Vector<Byte> input, Int index) -> Bool:
     if to_add is ByteVectorParsable:
         return to_add.parse_from_vector(input, index)
     else if to_add is Alternative:
-        let counter = 0
-        if !_from_vector_impl(counter, input, index):
+        let count = 0
+        for field of to_add:
+            count = count + 1
+        let counter : Int
+        if !_parse_choice(counter, count, input, index):
             return false
         for field of to_add:
             if counter == 0:

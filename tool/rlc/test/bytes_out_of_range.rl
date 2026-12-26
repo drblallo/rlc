@@ -23,8 +23,23 @@ cls Third:
 fun main() -> Int:
   let bytes = as_byte_vector(-1)
   let fruit : Fruit
-  if !from_byte_vector(fruit, bytes) or fruit.as_int() != 2:
+  if !from_byte_vector(fruit, bytes) or fruit.as_int() != 255 % 3:
     return 1
+  let nothing : Vector<Byte>
+  fruit = Fruit::pear
+  if from_byte_vector(fruit, nothing) or fruit.as_int() != 1:
+    return 12
+  let choice : First | Second
+  let flags : Vector<Byte>
+  flags.append(byte(4))
+  flags.append(byte(2))
+  if !from_byte_vector(choice, flags):
+    return 13
+  if choice is First:
+    if choice.x != true or as_byte_vector(choice.x).get(0) != byte(1):
+      return 14
+  else:
+    return 15
   let large : BInt<10, 1000>
   if !from_byte_vector(large, bytes) or large.value != 999:
     return 2

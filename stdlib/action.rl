@@ -54,24 +54,30 @@ fun<FrameType, ActionType> apply(Vector<ActionType> action, FrameType frame) -> 
   return true
 
 # Reads actions from `input`, from the byte at `read_bytes` on, and applies to
-# `state` those that it allows. The others are skipped. `variant` tells the
-# type of the actions, as `AnyGameAction`, and holds the last one that was
-# read.
+# `state` those that it allows. The others are skipped. Stops at the first
+# that cannot be read. `variant` tells the type of the actions, as
+# `AnyGameAction`, and holds the last one that was read.
 fun<FrameType, AllActionsVariant> parse_and_execute(FrameType state, AllActionsVariant variant, Vector<Byte> input, Int read_bytes):
-  while read_bytes + 8 <= input.size():
-    if from_byte_vector(variant, input, read_bytes):
-      if variant is ApplicableTo<FrameType>:
-        if can apply(variant, state):
-          apply(variant, state)
+  let before = -1
+  while read_bytes < input.size() and read_bytes != before:
+    before = read_bytes
+    if !from_byte_vector(variant, input, read_bytes):
+      return
+    if variant is ApplicableTo<FrameType>:
+      if can apply(variant, state):
+        apply(variant, state)
 
-# Returns the actions written in `input` from the byte at `read_bytes` on.
-# `variant` tells their type, as `AnyGameAction`.
+# Returns the actions written in `input` from the byte at `read_bytes` on, up
+# to the first that cannot be read. `variant` tells their type, as
+# `AnyGameAction`.
 fun<AllActionsVariant> parse_actions(AllActionsVariant variant, Vector<Byte> input, Int read_bytes) -> Vector<AllActionsVariant>:
   let to_return : Vector<AllActionsVariant>
-  # an action without arguments is only the 8 bytes that say which one it is
-  while read_bytes + 8 <= input.size():
-    if from_byte_vector(variant, input, read_bytes):
-      to_return.append(variant)
+  let before = -1
+  while read_bytes < input.size() and read_bytes != before:
+    before = read_bytes
+    if !from_byte_vector(variant, input, read_bytes):
+      return to_return
+    to_return.append(variant)
 
   return to_return
 
