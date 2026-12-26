@@ -13,7 +13,7 @@ enum Color3:
 cls Token:
     BInt<0, 4> x
     BInt<0, 2> y
-    BInt<0, 2> owner
+    BInt<0, 3> owner
 
 cls Player:
     Int score
