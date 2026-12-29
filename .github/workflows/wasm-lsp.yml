@@ -1,0 +1,77 @@
+name: WebAssembly language server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/wasm-lsp]
+
+concurrency:
+  group: wasm-lsp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: true
+        path: rlc
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: install
+      env:
+        HOMEBREW_NO_INSTALL_CLEANUP: 1
+      run: |
+        brew update --quiet
+        brew install --quiet llvm lld ninja
+        echo "$(brew --prefix llvm)/bin" >> $GITHUB_PATH
+        echo "SDKROOT=$(xcrun --sdk macosx --show-sdk-path)" >> $GITHUB_ENV
+    - name: build rlc-tblgen
+      run: |
+        cmake -S rlc -B native -G Ninja -DCMAKE_BUILD_TYPE=Release \
+          "-DCMAKE_PREFIX_PATH=$(brew --prefix llvm);$(brew --prefix lld)" \
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+          -DPython3_EXECUTABLE=$(which python)
+        cmake --build native --target rlc-tblgen
+    - name: build rlc-lsp for WebAssembly
+      run: python rlc/.github/wasm_lsp.py $(brew --prefix llvm) native/tool/rlc-tblgen/rlc-tblgen
+    - uses: actions/upload-artifact@v4
+      with:
+        name: wasm-macos
+        path: install
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: cmd
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: true
+        path: rlc
+    - uses: mamba-org/setup-micromamba@v2
+      with:
+        environment-file: rlc/.github/windows/build-env.yml
+        cache-environment: true
+        init-shell: none
+    - name: build rlc-tblgen
+      run: |
+        call rlc\.github\windows\env.bat || exit /b 1
+        cmake -S rlc -B native -G Ninja -DCMAKE_BUILD_TYPE=Release ^
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ ^
+          -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld ^
+          -DCMAKE_PREFIX_PATH="%CONDA_PREFIX%\Library" -DPython3_ROOT_DIR="%CONDA_PREFIX%" || exit /b 1
+        cmake --build native --target rlc-tblgen || exit /b 1
+    - name: build rlc-lsp for WebAssembly
+      run: |
+        call rlc\.github\windows\env.bat || exit /b 1
+        python rlc\.github\wasm_lsp.py "%CONDA_PREFIX%\Library" native\tool\rlc-tblgen\rlc-tblgen.exe || exit /b 1
+    - uses: actions/upload-artifact@v4
+      with:
+        name: wasm-windows
+        path: install
